@@ -25,7 +25,9 @@ export function handler({service,catalog,store,status,limit=100,clock=Date.now})
       if (req.headers['sec-fetch-site']==='cross-site') throw new ApiError(403,'Cross-site access denied');
       if (req.url.length>6000) throw new ApiError(414,'Request too long');
       if (clock()>=reset) {clients.clear();globalCount=0;reset=clock()+60000;}
-      const ip=req.socket.remoteAddress, count=(clients.get(ip) || 0)+1;
+      const vercelIp = process.env.VERCEL === '1' && req.headers['x-vercel-forwarded-for'];
+      const ip = typeof vercelIp === 'string' ? vercelIp.split(',')[0].trim() : req.socket.remoteAddress;
+      const count = (clients.get(ip) || 0)+1;
       if (count>limit || ++globalCount>1200) {res.setHeader('Retry-After',String(Math.ceil((reset-clock())/1000)));throw new ApiError(429,'Too many catalogue requests');}
       clients.set(ip,count);
       const {pathname,searchParams}=new URL(req.url,'http://localhost');
@@ -45,7 +47,7 @@ export function handler({service,catalog,store,status,limit=100,clock=Date.now})
           if (part==='community') {
             const token=req.headers.authorization?.match(/^Bearer ([^\s]+)$/)?.[1];
             if (!token) throw new ApiError(401,'Sign in to see community journals');
-            try {await store.auth.verifyIdToken(token);} catch {throw new ApiError(401,'Sign in again');}
+            try {await store.auth.verifyIdToken(token,true);} catch {throw new ApiError(401,'Sign in again');}
             const game=await catalog.get(id);
             if (!game) throw new ApiError(404,'Game not found');
             result=await communityFor(store,game);

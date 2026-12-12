@@ -31,14 +31,16 @@ function getLocalUserProfile(uid) {
 
 function saveLocalUserProfile(uid, data) {
   try {
-    localStorage.setItem(`cp_user_${uid}`, JSON.stringify(data));
+    const publicData = {uid, ...selectFields(data, PUBLIC_PROFILE_FIELDS)};
+    localStorage.setItem(`cp_user_${uid}`, JSON.stringify(publicData));
     const allRaw = localStorage.getItem('cp_all_registered_users');
     let all = allRaw ? JSON.parse(allRaw) : [];
+    all = all.map(profile => ({uid:profile.uid,...selectFields(profile,PUBLIC_PROFILE_FIELDS)}));
     const idx = all.findIndex(u => u.uid === uid);
     if (idx >= 0) {
-      all[idx] = { ...all[idx], ...data };
+      all[idx] = publicData;
     } else {
-      all.push(data);
+      all.push(publicData);
     }
     localStorage.setItem('cp_all_registered_users', JSON.stringify(all));
   } catch {}
@@ -293,6 +295,7 @@ export async function logoutUser() {
 }
 
 export async function getUserProfile(uid) {
+  if (auth.currentUser?.uid !== uid) return null;
   try {
     const profile = await readUserProfileFromFirestore(uid);
     if (profile) {

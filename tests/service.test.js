@@ -82,3 +82,38 @@ test('the typed title outranks a DLC alias, prefix and related games',async()=>{
   const page=await gameService(catalogue(memoryStore()),providers).list(options('persona 3 reload'));
   assert.deepEqual(page.games.map(g=>g.title),[base.title,pack.title,related.title]);
 });
+
+test('community checks the caller before Admin reads and exposes only journal fields', async () => {
+  const verified = [];
+  const catalog = {get:async id => ({id,externalIds:{rawg:[]}})};
+  const query = {
+    where(){return this;}, select(){return this;}, limit(){return this;},
+    async *stream() {
+      yield {ref:{path:'users/member/reviews/cp_rawg_7'},data:()=>({
+        rating:4.5,text:'Fixture review',email:'private fixture',createdAt:'2026-01-01'
+      })};
+    }
+  };
+  const store = {db:{collectionGroup:()=>query}, auth:{async verifyIdToken(token,checkRevoked) {
+    assert.equal(checkRevoked,true);
+    verified.push(token);
+    if (token !== 'fixture-valid') throw new Error('invalid fixture');
+    return {uid:'reader'};
+  }}};
+  const run = handler({service:{},catalog,store,status:{}});
+  async function call(path, token) {
+    const res = {statusCode:200,setHeader(){},end(s){this.body=JSON.parse(s);}};
+    await run({url:path,method:'GET',socket:{remoteAddress:'fixture'},headers:{authorization:'Bearer '+token}},res);
+    return res;
+  }
+  const route='/api/catalog/games/cp_rawg_7/community';
+  assert.equal((await call(route,'fixture-invalid')).statusCode,401);
+  const allowed=await call(route,'fixture-valid');
+  assert.equal(allowed.statusCode,200);
+  assert.equal(allowed.body.reviews[0].text,'Fixture review');
+  assert.equal('email' in allowed.body.reviews[0],false);
+  assert.deepEqual(verified,['fixture-invalid','fixture-valid']);
+  for (const path of ['approve','merge','migrate','private/account']) {
+    assert.equal((await call('/api/catalog/'+path,'fixture-valid')).statusCode,404);
+  }
+});

@@ -23,8 +23,11 @@ export function useUser() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
+        setLoadingAuth(true);
+        setUser(null);
         try {
           let profile = await getUserProfile(firebaseUser.uid);
+          if (auth.currentUser?.uid !== firebaseUser.uid) return;
           if (!profile) {
             profile = {
               uid: firebaseUser.uid,
@@ -36,6 +39,7 @@ export function useUser() {
           }
           setUser(profile);
         } catch (e) {
+          if (auth.currentUser?.uid !== firebaseUser.uid) return;
           console.error("Failed to load user profile", e);
           const fallback = {
             uid: firebaseUser.uid,
@@ -141,7 +145,7 @@ export function useReviews(user) {
 export function useRatings(user) {
   const [ratings,write]=useArchive(user,'ratings');
   const values=Object.values(ratings);
-  return {ratings,setRating:(id,rating,gameName,gameImage)=>write(id,{rating,gameName,gameImage,ratedAt:now()}),
+  return {ratings,setRating:(id,rating,gameName,gameImage)=>write(id,rating ? {rating,gameName,gameImage,ratedAt:now()} : null),
     removeRating:id=>write(id,null),getRating:id=>ratings[gameId(id)]?.rating || 0,
     getAverageRating:()=>values.length ? values.reduce((sum,r)=>sum+r.rating,0)/values.length : 0};
 }

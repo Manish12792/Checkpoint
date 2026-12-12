@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, writeBatch, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../config/firebase';
 export default function MissingGame({user,title}) {
   const [state,setState]=useState('');
@@ -9,9 +9,13 @@ export default function MissingGame({user,title}) {
     const fields=Object.fromEntries(new FormData(event.currentTarget));
     setState('Submitting…');
     try {
-      await addDoc(collection(db,'gameRequests'),{...fields,title:fields.title.trim(),year:fields.year?Number(fields.year):null,uid:user.uid,status:'pending',createdAt:serverTimestamp()});
+      const request = doc(collection(db,'gameRequests'));
+      const batch = writeBatch(db);
+      batch.set(doc(db,'requestLimits',user.uid),{id:request.id,at:serverTimestamp()});
+      batch.set(request,{...fields,title:fields.title.trim(),year:fields.year?Number(fields.year):null,uid:user.uid,status:'pending',createdAt:serverTimestamp()});
+      await batch.commit();
       setState('Submitted for review');
-    } catch {setState('Submission failed. Please try again.');}
+    } catch {setState('Submission failed. Each account can submit one request per hour.');}
   }
   return <details><summary>Request a missing game</summary>
     {state==='Submitted for review'?<p role="status">{state}</p>:<form onSubmit={submit} className="game-request">

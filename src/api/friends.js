@@ -4,7 +4,9 @@ import {
   doc, 
   getDoc, 
   getDocs, 
-  setDoc, 
+  setDoc,
+  runTransaction,
+  serverTimestamp,
   deleteDoc, 
   query, 
   limit,
@@ -56,7 +58,7 @@ export function purgeDuplicateAndDummyAccounts() {
 
       seenUids.add(u.uid);
       if (normUsername) seenUsernames.add(normUsername);
-      cleaned.push(u);
+      cleaned.push(toPublicUser(u));
     }
 
     localStorage.setItem('cp_all_registered_users', JSON.stringify(cleaned));
@@ -103,6 +105,19 @@ function toPublicUser(user, uid = user?.uid) {
 // ============================================================================
 // SEARCH USERS BY USERNAME OR DISCOVER COMMUNITY
 // ============================================================================
+async function directoryProfiles(count, search = '') {
+  const directory = await getDocs(query(collection(db, 'usernames'), limit(count)));
+  const matches = directory.docs.map(entry => entry.data())
+    .filter(user => user.uid && user.username?.toLowerCase().includes(search) && !isDummyUser(user));
+  return Promise.all(matches.map(async entry => {
+    try {
+      const profile = await getDoc(doc(db, 'users', entry.uid));
+      if (profile.exists()) return toPublicUser(profile.data(), entry.uid);
+    } catch { /* Legacy mixed-visibility profiles expose only their directory entry. */ }
+    return { uid: entry.uid, username: entry.username };
+  }));
+}
+
 export async function searchArchivists(queryStr) {
   const q = (queryStr || '').trim().replace(/^@+/, '').toLowerCase();
   const resultsMap = new Map();
@@ -118,44 +133,12 @@ export async function searchArchivists(queryStr) {
     }
   });
 
-  // 2. Search Firestore `users` collection (live network sync)
   lastFriendNetworkError = null;
-  let loadedUserProfiles = false;
   try {
-    const usersCol = collection(db, 'users');
-    const qSnapshot = await getDocs(query(usersCol, limit(100)));
-    loadedUserProfiles = true;
-    qSnapshot.forEach((docSnap) => {
-      const data = docSnap.data();
-      const userUid = docSnap.id || data?.uid;
-      if (data && userUid && !isDummyUser({ ...data, uid: userUid })) {
-        const fullUser = toPublicUser(data, userUid);
-        const matchUser = !q || (data.username && data.username.toLowerCase().includes(q));
-        if (matchUser) {
-          resultsMap.set(userUid, { ...(resultsMap.get(userUid) || {}), ...fullUser });
-        }
-      }
-    });
-  } catch (err) {
-    lastFriendNetworkError = err?.code || err?.message || 'firestore-error';
-    console.warn("Firestore searchArchivists notice (offline or restricted):", err);
-  }
-
-  // Usernames contain no private profile fields and remain searchable during migration.
-  if (!loadedUserProfiles) {
-    try {
-      const usernameSnapshot = await getDocs(query(collection(db, 'usernames'), limit(100)));
-      usernameSnapshot.forEach((usernameDoc) => {
-        const data = usernameDoc.data();
-        const uid = data?.uid;
-        const username = data?.username || usernameDoc.id;
-        if (uid && (!q || username.toLowerCase().includes(q))) {
-          resultsMap.set(uid, { uid, username });
-        }
-      });
-    } catch (err) {
-      lastFriendNetworkError = err?.code || err?.message || lastFriendNetworkError;
-    }
+    const users = await directoryProfiles(100, q);
+    users.forEach(user => resultsMap.set(user.uid, user));
+  } catch (error) {
+    lastFriendNetworkError = error.code || 'firestore-error';
   }
 
   // 3. Direct exact lookup via `usernames` collection if query is specific
@@ -407,66 +390,35 @@ export async function toggleFollowUser(currentUser, targetUser) {
   if (!currentUser?.uid || !targetUser?.uid) return false;
   if (currentUser.uid === targetUser.uid) return false;
 
-  const followingKey = `cp_${currentUser.uid}_following`;
-  const currentFollowing = getLocal(followingKey, {});
-  const isFollowing = !!currentFollowing[targetUser.uid];
-
-  if (isFollowing) {
-    // UNFOLLOW
-    delete currentFollowing[targetUser.uid];
-    setLocal(followingKey, currentFollowing);
-
-    try {
-      await deleteDoc(doc(db, `users/${currentUser.uid}/following`, targetUser.uid));
-      await deleteDoc(doc(db, `users/${targetUser.uid}/followers`, currentUser.uid));
-    } catch {}
-
-    return false;
-  } else {
-    // FOLLOW
-    const followData = {
-      uid: targetUser.uid,
-      username: targetUser.username,
-      avatar: targetUser.avatar || targetUser.pfp || '',
-      followedAt: new Date().toISOString()
-    };
-    currentFollowing[targetUser.uid] = followData;
-    setLocal(followingKey, currentFollowing);
-
-    // Add to target user's followers
-    const targetFollowersKey = `cp_${targetUser.uid}_followers`;
-    const targetFollowers = getLocal(targetFollowersKey, {});
-    targetFollowers[currentUser.uid] = {
-      uid: currentUser.uid,
-      username: currentUser.username,
-      avatar: currentUser.avatar || currentUser.pfp || '',
-      followedAt: new Date().toISOString()
-    };
-    setLocal(targetFollowersKey, targetFollowers);
-
-    try {
-      await setDoc(doc(db, `users/${currentUser.uid}/following`, targetUser.uid), followData, { merge: true });
-      await setDoc(doc(db, `users/${targetUser.uid}/followers`, currentUser.uid), {
-        uid: currentUser.uid,
-        username: currentUser.username,
-        avatar: currentUser.avatar || currentUser.pfp || '',
-        followedAt: followData.followedAt
-      }, { merge: true });
-    } catch {}
-
-    // The target's follower record must exist before its notification is created.
-    await createNotification(targetUser.uid, {
-      type: 'follow',
-      fromUid: currentUser.uid,
-      fromUsername: currentUser.username,
-      fromAvatar: currentUser.avatar || currentUser.pfp || '',
-      title: 'New Follower',
-      message: `${currentUser.username} started following your game archive!`,
-      link: `/user/${currentUser.uid}`
+  const sender = currentUser.uid;
+  const target = targetUser.uid;
+  const following = doc(db, 'users', sender, 'following', target);
+  const follower = doc(db, 'users', target, 'followers', sender);
+  const receipt = doc(db, 'users', target, 'followReceipts', sender);
+  return runTransaction(db, async tx => {
+    if ((await tx.get(following)).exists()) {
+      tx.delete(following);
+      tx.delete(follower);
+      return false;
+    }
+    const notified = (await tx.get(receipt)).exists();
+    const row = user => ({
+      uid: user.uid, username: user.username, avatar: user.avatar || user.pfp || '',
+      followedAt: serverTimestamp()
     });
-
+    tx.set(following, row(targetUser));
+    tx.set(follower, row(currentUser));
+    if (!notified) {
+      tx.set(receipt, {at: serverTimestamp()});
+      tx.set(doc(db, 'users', target, 'notifications', sender), {
+        id: sender, createdAt: serverTimestamp(), read: false, type: 'follow',
+        fromUid: sender, fromUsername: currentUser.username, fromAvatar: row(currentUser).avatar,
+        title: 'New Follower', message: currentUser.username + ' started following your game archive!',
+        link: '/user/' + sender
+      });
+    }
     return true;
-  }
+  });
 }
 
 // ============================================================================
@@ -490,6 +442,7 @@ export async function getNotifications(uid) {
     const remoteList = [];
     snap.forEach((d) => {
       const data = { ...d.data(), id: d.id };
+      if (data.createdAt?.toDate) data.createdAt = data.createdAt.toDate().toISOString();
       if (!isDummyNotification(data)) {
         remoteList.push(data);
       }
@@ -505,28 +458,6 @@ export async function getNotifications(uid) {
   } catch {}
 
   return notifs.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-}
-
-export async function createNotification(targetUid, notificationData) {
-  if (!targetUid) return;
-  const notifId = `notif_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-  const notif = {
-    id: notifId,
-    createdAt: new Date().toISOString(),
-    read: false,
-    ...notificationData
-  };
-
-  const localKey = `cp_${targetUid}_notifications`;
-  const existing = getLocal(localKey, []);
-  const updated = [notif, ...existing];
-  setLocal(localKey, updated);
-
-  try {
-    await setDoc(doc(db, `users/${targetUid}/notifications`, notifId), notif);
-  } catch {}
-
-  return notif;
 }
 
 export async function markNotificationAsRead(uid, notifId) {
@@ -610,12 +541,9 @@ export async function getRecentCommunityReviews(currentUid = null, maxCount = 6)
 
   // Also query Firestore users (up to 20 users) in parallel to pick up any other users' reviews
   try {
-    const usersCol = collection(db, 'users');
-    const qSnapshot = await getDocs(query(usersCol, limit(20)));
     const remoteTasks = [];
-    qSnapshot.docs.forEach(docSnap => {
-      const uData = docSnap.data();
-      const uUid = docSnap.id || uData?.uid;
+    (await directoryProfiles(20)).forEach(uData => {
+      const uUid = uData.uid;
       if (!uUid || uUid === currentUid || processedUids.has(uUid) || isDummyUser({ ...uData, uid: uUid })) {
         return;
       }

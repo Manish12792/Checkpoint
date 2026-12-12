@@ -15,11 +15,21 @@ service cloud.firestore {
           'uid', 'username', 'usernameLower', 'avatarColor', 'avatar', 'pfp', 'createdAt'
         ])
         && request.resource.data.uid == userId
+        && request.resource.data.get('avatarColor','').matches('^(|#[a-fA-F0-9]{6}|linear-gradient[(]135deg, #[a-fA-F0-9]{6}, #[a-fA-F0-9]{6}[)])$')
+        && bounded(request.resource.data.get('avatar',''),900000)
+        && bounded(request.resource.data.get('pfp',''),900000)
+        && bounded(request.resource.data.get('createdAt',''),32)
         && request.resource.data.username is string
         && request.resource.data.username.matches('^[A-Za-z0-9_]{3,20}$')
         && request.resource.data.usernameLower is string
         && request.resource.data.usernameLower.matches('^[a-z0-9_]{3,20}$')
         && request.resource.data.usernameLower == request.resource.data.username.lower();
+    }
+
+    function ownsUsername(userId) {
+      let profile = request.resource.data;
+      let claim = getAfter(/databases/$(database)/documents/usernames/$(profile.usernameLower)).data;
+      return claim.uid == userId && claim.username == profile.username;
     }
 
     function profileIsPublic(userId) {
@@ -38,14 +48,49 @@ service cloud.firestore {
           || request.resource.data.avatar == profile.get('pfp', ''));
     }
 
+    function bounded(value, maximum) {
+      return value is string && value.size() <= maximum;
+    }
+
+    function validDate(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$');
+    }
+
+    function archiveKeys(fields) {
+      return request.resource.data.keys().hasOnly(fields) || (resource != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields));
+    }
+
+    function validArchive() {
+      let d = request.resource.data;
+      return d.gameId is string && d.gameId.matches('^cp_((rawg|igdb)_[1-9][0-9]{0,14}|manual_[A-Za-z0-9]{1,64})$')
+        && bounded(d.gameName, 500) && (d.gameImage == null || bounded(d.gameImage, 2048));
+    }
+
+    function validRating(value) {
+      return value in [0.5,1,1.5,2,2.5,3,3.5,4,4.5,5];
+    }
+
+    match /requestLimits/{uid} {
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['id','at'])
+        && request.resource.data.at == request.time
+        && (!exists(/databases/$(database)/documents/requestLimits/$(uid))
+          || request.time >= resource.data.at + duration.value(1,'h'))
+        && !exists(/databases/$(database)/documents/gameRequests/$(request.resource.data.id))
+        && getAfter(/databases/$(database)/documents/gameRequests/$(request.resource.data.id)).data.uid == uid;
+    }
+
     // Catalogue, identity and moderation writes use the backend service identity.
     match /gameRequests/{requestId} {
       allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if signedIn() && request.resource.data.keys().hasOnly([
           'title','year','platform','reference','info','uid','status','createdAt'
         ]) && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/requestLimits/$(request.auth.uid)).data.id == requestId
+        && getAfter(/databases/$(database)/documents/requestLimits/$(request.auth.uid)).data.at == request.time
         && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time
-        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 180
+        && request.resource.data.title is string && request.resource.data.title.matches('.*[^[:space:]].*') && request.resource.data.title.size() <= 180
         && (request.resource.data.year == null || (request.resource.data.year is int && request.resource.data.year >= 1950 && request.resource.data.year <= 2100))
         && request.resource.data.platform is string && request.resource.data.platform.size() <= 100
         && request.resource.data.info is string && request.resource.data.info.size() <= 1500
@@ -55,16 +100,18 @@ service cloud.firestore {
 
     match /usernames/{username} {
       allow get: if true;
-      allow list: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 100;
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'username', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
+        && bounded(request.resource.data.createdAt,32)
         && request.resource.data.username == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.usernameLower == username;
       allow update: if signedIn()
         && resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'username', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
+        && bounded(request.resource.data.createdAt,32)
         && request.resource.data.username == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.usernameLower == username;
       allow delete: if signedIn()
@@ -74,49 +121,97 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow get: if signedIn() && (isOwner(userId) || profileIsPublic(userId));
-      allow list: if signedIn() && profileIsPublic(userId);
+      allow list: if false; // Discover through usernames, then get individual public profiles.
       allow create: if isOwner(userId)
         && validPublicProfile(userId)
-        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.usernameLower)).data.uid == userId;
+        && ownsUsername(userId);
       allow update: if isOwner(userId)
         && validPublicProfile(userId)
-        && request.resource.data.uid == resource.data.uid
-        && (request.resource.data.usernameLower == resource.data.usernameLower
-          || getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.usernameLower)).data.uid == userId);
+        && request.resource.data.uid == resource.data.get('uid',userId)
+        && ownsUsername(userId)
+        && (resource.data.get('usernameLower', '') == '' || request.resource.data.usernameLower == resource.data.usernameLower
+          || !existsAfter(/databases/$(database)/documents/usernames/$(resource.data.usernameLower))
+          || getAfter(/databases/$(database)/documents/usernames/$(resource.data.usernameLower)).data.uid != userId);
       allow delete: if false;
 
       match /private/account {
-        allow read, write: if isOwner(userId);
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['email','birthDate','showMatureContent'])
+          && bounded(request.resource.data.get('email',''),320)
+          && bounded(request.resource.data.get('birthDate',''),10)
+          && request.resource.data.get('showMatureContent',false) is bool;
       }
 
       match /reviews/{gameId} {
         allow read: if signedIn();
-        allow create, update, delete: if isOwner(userId);
+        function validRow() {
+          let d = request.resource.data;
+          return validArchive() && archiveKeys(['gameId', 'gameName', 'gameImage', 'id', 'createdAt', 'rating', 'text', 'spoiler'])
+            && validDate(d.createdAt) && validRating(d.rating) && bounded(d.text,4000) && d.spoiler is bool && bounded(d.id,150);
+        }
+        allow create: if isOwner(userId) && validRow() && gameId == request.resource.data.gameId;
+        allow update: if isOwner(userId) && validRow();
+        allow delete: if isOwner(userId);
       }
 
       match /ratings/{gameId} {
         allow read: if signedIn();
-        allow create, update, delete: if isOwner(userId);
+        function validRow() {
+          let d = request.resource.data;
+          return validArchive() && archiveKeys(['gameId', 'gameName', 'gameImage', 'ratedAt', 'rating'])
+            && validDate(d.ratedAt) && validRating(d.rating);
+        }
+        allow create: if isOwner(userId) && validRow() && gameId == request.resource.data.gameId;
+        allow update: if isOwner(userId) && validRow();
+        allow delete: if isOwner(userId);
       }
 
       match /likes/{gameId} {
         allow read: if signedIn();
-        allow create, update, delete: if isOwner(userId);
+        function validRow() {
+          let d = request.resource.data;
+          return validArchive() && archiveKeys(['gameId', 'gameName', 'gameImage', 'likedAt'])
+            && validDate(d.likedAt) && true;
+        }
+        allow create: if isOwner(userId) && validRow() && gameId == request.resource.data.gameId;
+        allow update: if isOwner(userId) && validRow();
+        allow delete: if isOwner(userId);
       }
 
       match /playlist/{gameId} {
         allow read: if signedIn();
-        allow create, update, delete: if isOwner(userId);
+        function validRow() {
+          let d = request.resource.data;
+          return validArchive() && archiveKeys(['gameId', 'gameName', 'gameImage', 'addedAt', 'genres', 'platforms'])
+            && validDate(d.addedAt) && d.get('genres',[]) is list && d.get('genres',[]).size() <= 100 && d.get('platforms',[]) is list && d.get('platforms',[]).size() <= 100;
+        }
+        allow create: if isOwner(userId) && validRow() && gameId == request.resource.data.gameId;
+        allow update: if isOwner(userId) && validRow();
+        allow delete: if isOwner(userId);
       }
 
       match /statuses/{gameId} {
         allow read: if signedIn();
-        allow create, update, delete: if isOwner(userId);
+        function validRow() {
+          let d = request.resource.data;
+          return validArchive() && archiveKeys(['gameId', 'gameName', 'gameImage', 'updatedAt', 'status'])
+            && validDate(d.updatedAt) && d.status in ['playing','played','want-to-play'];
+        }
+        allow create: if isOwner(userId) && validRow() && gameId == request.resource.data.gameId;
+        allow update: if isOwner(userId) && validRow();
+        allow delete: if isOwner(userId);
       }
 
       match /topGames/{slotId} {
         allow read: if signedIn();
-        allow create, update, delete: if isOwner(userId);
+        function validRow() {
+          let d = request.resource.data;
+          return validArchive() && archiveKeys(['gameId', 'gameName', 'gameImage', 'slot', 'rating', 'released', 'genres', 'updatedAt'])
+            && validDate(d.updatedAt) && slotId.matches('^[0-4]$') && d.slot == int(slotId) && d.rating is number && d.rating >= 0 && d.rating <= 5 && bounded(d.released,30) && d.genres is list && d.genres.size() <= 100;
+        }
+        allow create, update: if isOwner(userId) && validRow();
+        allow delete: if isOwner(userId);
       }
 
       match /followers/{followerId} {
@@ -126,8 +221,10 @@ service cloud.firestore {
           && followerId != userId
           && exists(/databases/$(database)/documents/users/$(userId))
           && request.resource.data.keys().hasOnly(['uid', 'username', 'avatar', 'followedAt'])
-          && validRelationshipUser(followerId);
-        allow delete: if signedIn() && request.auth.uid == followerId;
+          && validRelationshipUser(followerId)
+          && request.resource.data.followedAt == request.time
+          && getAfter(/databases/$(database)/documents/users/$(followerId)/following/$(userId)).data.followedAt == request.time;
+        allow delete: if signedIn() && request.auth.uid == followerId && !existsAfter(/databases/$(database)/documents/users/$(followerId)/following/$(userId));
       }
 
       match /following/{targetId} {
@@ -136,8 +233,17 @@ service cloud.firestore {
           && targetId != userId
           && exists(/databases/$(database)/documents/users/$(targetId))
           && request.resource.data.keys().hasOnly(['uid', 'username', 'avatar', 'followedAt'])
-          && validRelationshipUser(targetId);
-        allow delete: if isOwner(userId);
+          && validRelationshipUser(targetId)
+          && request.resource.data.followedAt == request.time
+          && getAfter(/databases/$(database)/documents/users/$(targetId)/followers/$(userId)).data.followedAt == request.time;
+        allow delete: if isOwner(userId) && !existsAfter(/databases/$(database)/documents/users/$(targetId)/followers/$(userId));
+      }
+
+      match /followReceipts/{sender} {
+        allow get: if isOwner(sender);
+        allow create: if isOwner(sender) && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time
+          && getAfter(/databases/$(database)/documents/users/$(userId)/notifications/$(sender)).data.createdAt == request.time;
       }
 
       match /notifications/{notifId} {
@@ -147,18 +253,20 @@ service cloud.firestore {
             'id', 'createdAt', 'read', 'type', 'fromUid', 'fromUsername', 'fromAvatar', 'title', 'message', 'link'
           ])
           && request.resource.data.id == notifId
-          && request.resource.data.createdAt is string
+          && notifId == request.auth.uid && request.resource.data.createdAt == request.time
+          && !exists(/databases/$(database)/documents/users/$(userId)/followReceipts/$(notifId))
+          && getAfter(/databases/$(database)/documents/users/$(userId)/followReceipts/$(notifId)).data.at == request.time
           && request.resource.data.read == false
           && request.resource.data.type == 'follow'
           && request.resource.data.fromUid == request.auth.uid
           && request.auth.uid != userId
           && exists(/databases/$(database)/documents/users/$(userId))
           && request.resource.data.fromUsername == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username
-          && request.resource.data.fromAvatar is string
+          && request.resource.data.fromAvatar in ['',get(/databases/$(database)/documents/users/$(notifId)).data.get('avatar',''),get(/databases/$(database)/documents/users/$(notifId)).data.get('pfp','')]
           && request.resource.data.title == 'New Follower'
           && request.resource.data.message == request.resource.data.fromUsername + ' started following your game archive!'
           && request.resource.data.link == '/user/' + request.auth.uid
-          && exists(/databases/$(database)/documents/users/$(userId)/followers/$(request.auth.uid));
+          && getAfter(/databases/$(database)/documents/users/$(userId)/followers/$(request.auth.uid)).data.followedAt == request.time;
         allow update: if isOwner(userId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
           && request.resource.data.read is bool;

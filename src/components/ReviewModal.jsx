@@ -60,7 +60,7 @@ export default function ReviewModal({ game, existingReview, userRating = 0, onSu
           {/* Review text */}
           <div className="review-modal-section">
             <label htmlFor="review-text" className="review-modal-label">Your Review</label>
-            <textarea id="review-text" autoFocus
+            <textarea maxLength={4000} id="review-text" autoFocus
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="What did you think of this game? (optional)"
