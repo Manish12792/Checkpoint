@@ -1,0 +1,166 @@
+/* ============================================================
+   Stitch ReviewModal Component Styles
+   Supports both Checkpoint Dark Mode and Light Paper Edition
+   ============================================================ */
+
+.review-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(520px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  color: var(--text-primary);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+}
+
+.light-theme .review-modal {
+  background: #ffffff;
+  border: 1px solid var(--surface-border);
+}
+
+.review-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--surface-border);
+  padding-bottom: var(--space-md);
+}
+
+.light-theme .review-modal-header {
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.review-modal-game {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.review-modal-game-img {
+  width: 52px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--surface-border);
+  flex-shrink: 0;
+}
+
+.light-theme .review-modal-game-img {
+  border: 1px solid var(--surface-border);
+}
+
+.review-modal-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+  font-family: var(--font-pixel);
+  color: var(--pure-white);
+}
+
+.light-theme .review-modal-title {
+  color: #0d0d0d;
+}
+
+.review-modal-game-name {
+  font-size: 0.85rem;
+  color: var(--slate-gray);
+  font-family: var(--font-body);
+}
+
+.review-modal-close {
+  color: var(--slate-gray);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.review-modal-close:hover {
+  color: var(--text-accent);
+}
+
+.review-modal-section {
+  margin-bottom: var(--space-lg);
+}
+
+.review-modal-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-accent);
+  margin-bottom: var(--space-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: var(--font-mono);
+}
+
+.review-modal-textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 110px;
+  padding: var(--space-sm);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  color: var(--pure-white);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  transition: border-color var(--transition-fast);
+}
+
+.light-theme .review-modal-textarea {
+  background: #f5f5f5;
+  color: #0d0d0d;
+  border: 1px solid var(--surface-border);
+}
+
+.review-modal-textarea::placeholder {
+  color: var(--slate-gray);
+}
+
+.review-modal-textarea:focus {
+  border-color: var(--arcade-crimson);
+  outline: none;
+}
+
+.review-modal-spoiler {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.85rem;
+  color: var(--slate-gray);
+  cursor: pointer;
+  margin-bottom: var(--space-lg);
+}
+
+.review-modal-spoiler input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--arcade-crimson);
+  cursor: pointer;
+}
+
+.review-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--surface-border);
+}
+
+.light-theme .review-modal-actions {
+  border-top: 1px solid var(--surface-border);
+}
+
+.review-modal-actions .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.review-modal::backdrop { background: rgb(0 0 0 / 70%); }
+.review-modal-body { padding: clamp(1rem, 4vw, 2rem); }

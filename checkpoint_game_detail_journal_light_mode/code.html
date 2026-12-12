@@ -1,0 +1,856 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Cyberpunk 2077: Phantom Liberty - Journal &amp; Game Details | Checkpoint (Light Mode)</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Pixelify+Sans:wght@400..700&amp;family=Press+Start+2P&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#ffffff",
+            "ink-black": "#0d0d0d",
+            "slate-gray": "#7b7b7b",
+            "arcade-crimson": "#d92323",
+            "wine-crimson": "#732424",
+            "primary-container": "#d92323",
+            "status-played": "#059669",
+            "status-playing": "#2563eb",
+            "status-want": "#d92323",
+            "surface-subtle": "#f8f9fa",
+            "surface-card": "#f8f9fa",
+            "surface-container": "#f1f3f5",
+            "surface-container-high": "#e9ecef",
+            "surface-border": "#e2e8f0",
+            "pure-white": "#ffffff",
+            "tertiary": "#d97706",
+            "metacritic-high": "#16a34a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "fontFamily": {
+            "pixel": ["'Pixelify Sans'", "sans-serif"],
+            "retro": ["'Press Start 2P'", "monospace"],
+            "headline": ["'Pixelify Sans'", "Space Grotesk", "sans-serif"],
+            "body": ["Space Grotesk", "sans-serif"],
+            "mono": ["'JetBrains Mono'", "monospace"]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f3f5;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .spoiler-hidden {
+      filter: blur(7px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .pixel-box-shadow {
+      box-shadow: 3px 3px 0px 0px rgba(13, 13, 13, 0.9);
+    }
+    .pixel-box-shadow-sm {
+      box-shadow: 2px 2px 0px 0px rgba(13, 13, 13, 0.8);
+    }
+    .pixel-box-shadow-red {
+      box-shadow: 3px 3px 0px 0px #732424;
+    }
+  </style>
+</head>
+<body class="bg-background text-ink-black min-h-screen font-body antialiased selection:bg-arcade-crimson selection:text-white flex flex-col justify-between">
+<!-- Top Global Nav Bar -->
+<header class="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-sm border-b-2 border-surface-border">
+<div class="max-w-[80rem] mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
+<!-- Left: Logo & Search -->
+<div class="flex items-center gap-6 flex-1">
+<a class="flex items-center gap-2 text-2xl font-pixel font-bold tracking-wider text-ink-black hover:text-arcade-crimson transition-colors" href="#">
+<span class="w-8 h-8 bg-arcade-crimson flex items-center justify-center rounded border-2 border-ink-black text-white pixel-box-shadow-sm">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">flag</span>
+</span>
+<span class="tracking-wide">CHECKPOINT</span>
+</a>
+<!-- Search Bar -->
+<div class="relative w-full max-w-sm hidden sm:block">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-gray">
+<span class="material-symbols-outlined text-[18px]">search</span>
+</div>
+<input class="w-full bg-surface-subtle border-2 border-surface-border text-ink-black text-sm rounded-lg pl-9 pr-8 py-1.5 focus:outline-none focus:border-arcade-crimson focus:bg-white transition-all placeholder:text-slate-gray font-body" placeholder="Search RAWG catalog (title, series)..." type="text">
+<div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
+<span class="font-mono text-slate-gray bg-white border border-surface-border px-1.5 py-0.5 rounded text-[10px]">⌘K</span>
+</div>
+</div>
+</div>
+<!-- Center: Navigation Links -->
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-slate-gray font-medium hover:text-arcade-crimson transition-colors duration-150" href="#">Home</a>
+<a class="text-ink-black font-pixel font-bold tracking-wide border-b-2 border-arcade-crimson pb-1" href="#">Discover</a>
+<a class="text-slate-gray font-medium hover:text-arcade-crimson transition-colors duration-150" href="#">Playlists</a>
+<a class="text-slate-gray font-medium hover:text-arcade-crimson transition-colors duration-150" href="#">Reviews</a>
+</nav>
+<!-- Right: Trailing Actions -->
+<div class="flex items-center gap-3">
+<!-- Mature 18+ Indicator Badge -->
+<span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded border-2 border-wine-crimson/30 text-wine-crimson font-mono text-[11px] font-bold bg-rose-50">
+<span class="w-2 h-2 rounded-full bg-arcade-crimson"></span> 18+ MATURE
+</span>
+<!-- Theme Toggle Indicator: Light Mode Active -->
+<button class="flex items-center gap-1 px-2.5 py-1 rounded-lg border-2 border-surface-border bg-surface-subtle hover:border-arcade-crimson text-ink-black text-xs font-mono transition-colors" title="Theme Mode">
+<span class="material-symbols-outlined text-[16px] text-amber-500" style="font-variation-settings: 'FILL' 1;">light_mode</span>
+<span class="font-bold hidden sm:inline">LIGHT</span>
+</button>
+<!-- Trailing Icon Action: notifications -->
+<button class="w-9 h-9 flex items-center justify-center rounded-lg border-2 border-surface-border bg-white text-slate-gray hover:text-ink-black hover:border-ink-black transition-colors" title="Notifications">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<!-- Trailing Primary Action: Log Game -->
+<button class="hidden sm:inline-flex items-center gap-1.5 bg-arcade-crimson hover:bg-wine-crimson text-white px-4 py-1.5 rounded-lg font-pixel font-bold tracking-wide text-sm border-2 border-ink-black pixel-box-shadow-sm transition-all active:translate-x-0.5 active:translate-y-0.5" onclick="toggleLogDrawer()">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+        Log Game
+</button>
+<!-- User Profile Avatar -->
+<div class="w-9 h-9 rounded-lg overflow-hidden border-2 border-ink-black ml-1 ring-2 ring-transparent hover:ring-arcade-crimson transition-all cursor-pointer">
+<img alt="User Profile Avatar" class="w-full h-full object-cover" data-alt="Close up photographic headshot portrait of an edgy gamer in a studio room with rim lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9FbbGFd1ZvYRrwEuu9O6eO9jqiugT-ELtVhlodTjRn9Q-bgCQbOOpxEttUj9Cr_ySeNI2_aYdTtzYim3wzp_Y6OPh-NY1Xdf09193R6QgkoFWlnYe8_8ZcITZcoJm5G601J1qf7NlhMSsN75kIAFBEupj4SvvIXdU201ioWgiam7cPdiNwCrE49ZK_6deSaDj9M3aiQFq74UZdAx1KQbflC6C9McNv8JzL7-P4dxQ2kxFpwRSSdnCGQ">
+</div>
+</div>
+</div>
+</header>
+<!-- Hero Cinematic Game Banner (Light Mode Edition) -->
+<section class="relative w-full bg-surface-subtle overflow-hidden border-b-2 border-surface-border">
+<!-- Cinematic Backdrop Image with Light Gradient Overlay -->
+<div class="absolute inset-0 h-[460px] md:h-[500px] w-full overflow-hidden pointer-events-none">
+<div class="w-full h-full bg-cover bg-center opacity-25 scale-105 transform" data-alt="Atmospheric wide angle 16:9 cinematic videogame screenshot of Dogtown Night City from Cyberpunk Phantom Liberty filled with towering futuristic brutalist megastructures, glowing neon holograms, dense smoke and torrential rainfall under an obsidian sky with deep red highlights." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAYSf1If1DKHc5FyXRK-2qcY0YNP7SQUNN-3yDJ2NqAtJgUuUl1MqMLIB9H3ZYPdXQIyWbrMtf8sONOLj0qj3WwNBaBTtSLqKdupRDqDb9xHnCO67EKC13zEZ2g9eLGLeGuIQx0gInOzMSzFy3nwvInEkMybJDxTX5ON5couz9nn_AFZbTrP4ziYfUzHWYsLva0z7PDQY6viw8scZNGhgv1paZ019TT3iIjQj7h_lNP8XUuFYW-Ma5O2w')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-subtle via-surface-subtle/85 to-transparent"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-surface-subtle via-transparent to-surface-subtle"></div>
+</div>
+<!-- Hero Content Container -->
+<div class="relative max-w-[80rem] mx-auto px-4 md:px-6 pt-8 pb-10">
+<!-- Breadcrumbs & System Meta -->
+<div class="flex items-center gap-2 font-mono text-slate-gray mb-6 text-xs font-semibold">
+<a class="hover:text-arcade-crimson transition-colors" href="#">RAWG Database</a>
+<span>/</span>
+<a class="hover:text-arcade-crimson transition-colors" href="#">Games</a>
+<span>/</span>
+<span class="text-ink-black font-bold">Cyberpunk 2077: Phantom Liberty</span>
+</div>
+<!-- Split Layout: Cover Box Art (3:4) + Metadata Track -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-end">
+<!-- Cover Art (4 cols on desktop) -->
+<div class="md:col-span-4 lg:col-span-3">
+<div class="group relative aspect-[3/4] w-full max-w-[280px] mx-auto md:mx-0 rounded-lg overflow-hidden border-2 border-ink-black pixel-box-shadow transition-all duration-200 bg-white">
+<img alt="Cyberpunk 2077: Phantom Liberty Cover Box Art" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Official high fidelity 3:4 vertical cover box art of Cyberpunk 2077 Phantom Liberty showcasing agent Solomon Reed standing stoically with yellow and crimson cyberpunk glitch typography and dark moody aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZYTWXLog0Z3F2gpHnWGGShhkKKO3ARBuBOw-trU2a5Ae0A9yHOuw5LwNnHim4dujUUgqZHTYIi9ydd68RUTSw6LWoYvNr30I1TAITV9OMCyaOkaL4podjdOYUhW7Mju7uwiH4dWt6qq5GUdR9yK-sNf6qUOeWPCtaXgjYyqR1Xs6_tt-154CRmzxk8xYomtiejRTuQM8w-IzmdcyXQlW1lXt39gdo-tnavXU-tLTfZkJ06NQytoW8yg">
+<!-- Quick Cover Badges -->
+<div class="absolute top-3 left-3">
+<span class="px-2.5 py-1 bg-ink-black border border-white text-white font-mono font-bold text-[10px] rounded tracking-wider pixel-box-shadow-sm">
+                EXPANSION PACK
+              </span>
+</div>
+</div>
+</div>
+<!-- Meta Track (8 cols on desktop) -->
+<div class="md:col-span-8 lg:col-span-9 flex flex-col justify-end space-y-4">
+<!-- Tags & Series Info -->
+<div class="flex flex-wrap items-center gap-2 font-mono text-xs font-semibold">
+<span class="px-3 py-1 rounded bg-white border border-surface-border text-ink-black pixel-box-shadow-sm">
+              Action RPG
+            </span>
+<span class="px-3 py-1 rounded bg-white border border-surface-border text-ink-black pixel-box-shadow-sm">
+              Open World
+            </span>
+<span class="px-3 py-1 rounded bg-white border border-surface-border text-ink-black pixel-box-shadow-sm">
+              Cyberpunk
+            </span>
+<span class="px-3 py-1 rounded bg-rose-50 border border-wine-crimson/30 text-wine-crimson font-bold">
+              Espionage Thriller
+            </span>
+<span class="px-3 py-1 rounded bg-white border border-surface-border text-ink-black pixel-box-shadow-sm">
+              Single-Player
+            </span>
+</div>
+<!-- Game Title in Pixelated Gaming Style -->
+<h1 class="text-3xl sm:text-4xl lg:text-5xl font-pixel font-bold text-ink-black tracking-wide leading-tight">
+            Cyberpunk 2077: Phantom Liberty
+          </h1>
+<!-- Developer, Year, Publisher Line -->
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-gray font-medium text-sm">
+<span>By <strong class="text-ink-black font-bold font-pixel text-base">CD PROJEKT RED</strong></span>
+<span>•</span>
+<span>Released <strong class="text-ink-black font-semibold">September 26, 2023</strong></span>
+<span>•</span>
+<span class="text-slate-gray">Published by CD PROJEKT S.A.</span>
+</div>
+<!-- Key Metrics Row (Metacritic, Avg Playtime, Platforms) -->
+<div class="pt-3 flex flex-wrap items-center gap-6 border-t-2 border-surface-border">
+<!-- Metacritic Badge -->
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded border-2 border-ink-black bg-metacritic-high flex items-center justify-center font-pixel font-bold text-white text-xl pixel-box-shadow-sm">
+                89
+              </div>
+<div class="flex flex-col">
+<span class="text-[11px] font-mono font-bold text-slate-gray uppercase tracking-wider">Metascore</span>
+<span class="text-ink-black font-pixel font-bold text-sm">Universal Acclaim</span>
+</div>
+</div>
+<div class="h-8 w-[2px] bg-surface-border hidden sm:block"></div>
+<!-- RAWG Community Avg Playtime -->
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded border-2 border-surface-border bg-white flex items-center justify-center text-arcade-crimson pixel-box-shadow-sm">
+<span class="material-symbols-outlined text-[22px]">schedule</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[11px] font-mono font-bold text-slate-gray uppercase tracking-wider">Avg Playtime</span>
+<span class="text-ink-black font-mono font-bold text-sm">35 - 45 hrs</span>
+</div>
+</div>
+<div class="h-8 w-[2px] bg-surface-border hidden sm:block"></div>
+<!-- Supported Platforms -->
+<div class="flex flex-col">
+<span class="text-[11px] font-mono font-bold text-slate-gray uppercase tracking-wider mb-1">Available On</span>
+<div class="flex items-center gap-2 text-slate-gray">
+<span class="px-2.5 py-0.5 bg-white border border-surface-border rounded text-[11px] font-mono font-bold text-ink-black">PC / Windows</span>
+<span class="px-2.5 py-0.5 bg-white border border-surface-border rounded text-[11px] font-mono font-bold text-ink-black">PlayStation 5</span>
+<span class="px-2.5 py-0.5 bg-white border border-surface-border rounded text-[11px] font-mono font-bold text-ink-black">Xbox Series X/S</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Workspace -->
+<main class="max-w-[80rem] mx-auto px-4 md:px-6 py-8 w-full flex-grow">
+<!-- INTERACTIVE JOURNAL & TRACKING ACTION BOX -->
+<section class="w-full bg-surface-card border-2 border-ink-black rounded-lg p-5 md:p-6 mb-8 pixel-box-shadow relative overflow-hidden">
+<!-- Pixel accent bar -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-arcade-crimson via-wine-crimson to-arcade-crimson"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pt-1">
+<!-- Left Block: Status Selector Buttons -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<span class="font-pixel font-bold text-xs uppercase tracking-wider text-slate-gray">Game Status</span>
+<span class="text-xs font-mono text-slate-gray">• Stored in Firestore</span>
+</div>
+<div class="flex flex-wrap items-center gap-2" id="status-button-group">
+<!-- Playing (Active State) -->
+<button class="flex items-center gap-2 px-4 py-2 rounded border-2 border-ink-black bg-arcade-crimson text-white font-pixel font-bold text-sm tracking-wide transition-all pixel-box-shadow-sm" id="btn-playing" onclick="setStatus('playing')">
+<span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+<span>PLAYING</span>
+<span class="font-mono text-xs opacity-90">(Active)</span>
+</button>
+<!-- Played -->
+<button class="flex items-center gap-2 px-4 py-2 rounded border-2 border-surface-border bg-white hover:border-ink-black text-ink-black hover:text-arcade-crimson font-pixel font-bold text-sm tracking-wide transition-all" id="btn-played" onclick="setStatus('played')">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>PLAYED</span>
+</button>
+<!-- Want to Play -->
+<button class="flex items-center gap-2 px-4 py-2 rounded border-2 border-surface-border bg-white hover:border-ink-black text-ink-black hover:text-arcade-crimson font-pixel font-bold text-sm tracking-wide transition-all" id="btn-want" onclick="setStatus('want')">
+<span class="material-symbols-outlined text-[16px]">bookmark</span>
+<span>WANT TO PLAY</span>
+</button>
+<!-- Remove status option -->
+<button class="p-2 text-slate-gray hover:text-arcade-crimson transition-colors rounded hover:bg-white" onclick="setStatus('none')" title="Clear status">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Center Block: Star Rating -->
+<div class="flex flex-col gap-2 lg:border-l-2 lg:border-r-2 border-surface-border lg:px-6">
+<div class="flex items-center justify-between gap-4">
+<span class="font-pixel font-bold text-xs uppercase tracking-wider text-slate-gray">Your Rating</span>
+<span class="font-pixel font-bold text-arcade-crimson text-base" id="rating-score-label">4.5 / 5.0</span>
+</div>
+<!-- Star container -->
+<div class="flex items-center gap-1 cursor-pointer select-none" id="star-rating-container">
+<button class="text-amber-500 hover:scale-110 transition-transform focus:outline-none" onclick="setGameRating(1.0)">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+<button class="text-amber-500 hover:scale-110 transition-transform focus:outline-none" onclick="setGameRating(2.0)">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+<button class="text-amber-500 hover:scale-110 transition-transform focus:outline-none" onclick="setGameRating(3.0)">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+<button class="text-amber-500 hover:scale-110 transition-transform focus:outline-none" onclick="setGameRating(4.0)">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+<button class="text-amber-500 hover:scale-110 transition-transform focus:outline-none" onclick="setGameRating(4.5)" title="4.5 Stars">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">star_half</span>
+</button>
+</div>
+<span class="text-[11px] font-mono text-slate-gray">Click to assign 0.5 increments</span>
+</div>
+<!-- Right Block: Quick Action Toggles & Review Drawer Trigger -->
+<div class="flex items-center gap-3 flex-wrap">
+<!-- Quick Action: Like Heart Button -->
+<button class="flex items-center gap-2 px-3.5 py-2 rounded-lg border-2 border-arcade-crimson bg-rose-50 text-arcade-crimson hover:bg-rose-100 transition-all font-pixel font-bold text-sm tracking-wide pixel-box-shadow-sm" id="like-toggle-btn" onclick="toggleLikeState()" title="Like this game">
+<span class="material-symbols-outlined text-[18px]" id="like-icon" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span id="like-text">LIKED</span>
+</button>
+<!-- Quick Action: Add to Playlist -->
+<button class="flex items-center gap-2 px-3.5 py-2 rounded-lg border-2 border-surface-border bg-white hover:border-ink-black text-ink-black transition-all font-pixel font-bold text-sm tracking-wide" id="playlist-toggle-btn" onclick="togglePlaylistState()" title="Add to Playlist">
+<span class="material-symbols-outlined text-[18px]" id="playlist-icon">bookmark_add</span>
+<span id="playlist-text">IN PLAYLIST</span>
+</button>
+<!-- Primary Trigger: Write Review in Arcade Crimson -->
+<button class="flex items-center gap-2 bg-arcade-crimson hover:bg-wine-crimson text-white px-4 py-2 rounded-lg font-pixel font-bold text-sm tracking-wide border-2 border-ink-black pixel-box-shadow transition-all active:translate-x-0.5 active:translate-y-0.5" onclick="toggleLogDrawer()">
+<span class="material-symbols-outlined text-[18px]">rate_review</span>
+<span>WRITE REVIEW</span>
+</button>
+</div>
+</div>
+</section>
+<!-- REVIEW CREATION / LOG DRAWER SECTION -->
+<section class="bg-white border-2 border-ink-black rounded-lg p-6 mb-8 pixel-box-shadow transition-all duration-300" id="review-log-drawer">
+<div class="flex items-center justify-between pb-4 border-b-2 border-surface-border mb-4">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-arcade-crimson text-[26px]">edit_document</span>
+<h2 class="text-xl md:text-2xl font-pixel font-bold text-ink-black tracking-wide">Personal Game Journal Log</h2>
+<span class="px-2 py-0.5 rounded bg-surface-subtle border border-surface-border text-slate-gray font-mono text-[11px] font-bold">Syncs to Firestore</span>
+</div>
+<button class="text-slate-gray hover:text-ink-black transition-colors" onclick="toggleLogDrawer()">
+<span class="material-symbols-outlined text-[22px]">close</span>
+</button>
+</div>
+<form class="space-y-4" onsubmit="handleReviewSubmit(event)">
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<!-- Rating in Drawer -->
+<div>
+<label class="block text-xs font-mono font-bold text-slate-gray mb-1 uppercase tracking-wider">Rating (Required)</label>
+<select class="w-full bg-surface-subtle border-2 border-surface-border rounded px-3 py-2 text-ink-black font-mono text-sm focus:border-arcade-crimson focus:bg-white focus:outline-none">
+<option value="5.0">★★★★★ 5.0 - Masterpiece</option>
+<option selected="" value="4.5">★★★★½ 4.5 - Exceptional</option>
+<option value="4.0">★★★★☆ 4.0 - Great</option>
+<option value="3.5">★★★½☆ 3.5 - Very Good</option>
+<option value="3.0">★★★☆☆ 3.0 - Good</option>
+<option value="2.5">★★½☆☆ 2.5 - Mediocre</option>
+<option value="2.0">★★☆☆☆ 2.0 - Poor</option>
+</select>
+</div>
+<!-- Play Date Logged -->
+<div>
+<label class="block text-xs font-mono font-bold text-slate-gray mb-1 uppercase tracking-wider">Date Logged / Completed</label>
+<input class="w-full bg-surface-subtle border-2 border-surface-border rounded px-3 py-2 text-ink-black font-mono text-sm focus:border-arcade-crimson focus:bg-white focus:outline-none" type="date" value="2024-03-24">
+</div>
+<!-- Platform Played Selector Dropdown -->
+<div>
+<label class="block text-xs font-mono font-bold text-slate-gray mb-1 uppercase tracking-wider">Platform Played</label>
+<select class="w-full bg-surface-subtle border-2 border-surface-border rounded px-3 py-2 text-ink-black font-mono text-sm focus:border-arcade-crimson focus:bg-white focus:outline-none">
+<option selected="" value="pc">PC / Windows (GOG Galaxy)</option>
+<option value="ps5">PlayStation 5</option>
+<option value="xbox">Xbox Series X/S</option>
+<option value="steam_deck">PC / Steam Deck</option>
+</select>
+</div>
+</div>
+<!-- Review Text Box -->
+<div>
+<label class="block text-xs font-mono font-bold text-slate-gray mb-1 uppercase tracking-wider">Journal Entry &amp; Critique</label>
+<textarea class="w-full bg-surface-subtle border-2 border-surface-border rounded p-3.5 text-ink-black text-sm font-body placeholder:text-slate-gray focus:border-arcade-crimson focus:bg-white focus:outline-none transition-colors custom-scrollbar resize-none leading-relaxed" placeholder="Share your thoughts on this journey..." rows="4"></textarea>
+</div>
+<!-- Spoiler Toggle & Submission Button -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+<!-- Spoiler Checkbox -->
+<label class="flex items-center gap-2.5 cursor-pointer select-none">
+<input class="w-4 h-4 rounded border-2 border-surface-border text-arcade-crimson focus:ring-0 focus:ring-offset-0" id="spoiler-check" type="checkbox">
+<span class="text-sm font-body text-slate-gray hover:text-ink-black font-medium">
+              Contains Spoilers (warn other players)
+            </span>
+</label>
+<!-- Form Buttons -->
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 rounded-lg border-2 border-surface-border bg-white text-ink-black hover:border-ink-black font-pixel font-bold text-sm tracking-wide transition-colors" onclick="toggleLogDrawer()" type="button">
+              CANCEL
+            </button>
+<button class="px-5 py-2 rounded-lg bg-arcade-crimson hover:bg-wine-crimson text-white font-pixel font-bold text-sm tracking-wide border-2 border-ink-black pixel-box-shadow-sm transition-all" type="submit">
+              SAVE TO JOURNAL
+            </button>
+</div>
+</div>
+</form>
+</section>
+<!-- 12-Column Content Track -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Left Track: Synopsis, Screenshots Gallery, Community (8 Cols) -->
+<div class="lg:col-span-8 space-y-8">
+<!-- Game Overview & Expandable Synopsis -->
+<section class="bg-surface-card border-2 border-surface-border rounded-lg p-6 pixel-box-shadow-sm">
+<h2 class="text-xl font-pixel font-bold text-ink-black mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-arcade-crimson">notes</span>
+            Synopsis &amp; Overview
+          </h2>
+<div class="space-y-3 font-body text-sm text-ink-black leading-relaxed">
+<p>
+<strong class="font-bold text-ink-black">Cyberpunk 2077: Phantom Liberty</strong> is a spy-thriller adventure for the open-world action-RPG Cyberpunk 2077. As cyber-enhanced mercenary V, dive deep into the treacherous district of Dogtown to rescue the NUS President after her orbital shuttle is brought down.
+            </p>
+<div class="space-y-3" id="synopsis-full">
+<p>
+                In a web of shattered loyalties and political machinations, infiltrate a ruined sovereign combat enclave governed by warlord Kurt Hansen. Forge an uneasy alliance with Solomon Reed (portrayed by Idris Elba), an experienced FIA sleeper agent whose dedication to duty is tested to its breaking point.
+              </p>
+<p>
+                The expansion introduces completely overhauled perks, vehicular combat with mounted heavy artillery, improved police response AI, and the deadly Relic ability tree powered by Militech combat tech.
+              </p>
+</div>
+</div>
+<button class="mt-4 inline-flex items-center gap-1.5 text-arcade-crimson hover:text-wine-crimson font-pixel font-bold text-sm tracking-wide transition-colors" id="synopsis-toggle-btn" onclick="toggleSynopsis()">
+<span>Show Less</span>
+<span class="material-symbols-outlined text-[18px]" id="synopsis-icon">expand_less</span>
+</button>
+</section>
+<!-- Media Gallery: High-Res Horizontal Screenshot Carousel -->
+<section class="space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="text-xl font-pixel font-bold text-ink-black flex items-center gap-2">
+<span class="material-symbols-outlined text-arcade-crimson">photo_library</span>
+              Official RAWG Screenshots
+            </h2>
+<div class="flex items-center gap-2">
+<button class="w-8 h-8 rounded border-2 border-surface-border bg-white text-ink-black hover:border-ink-black flex items-center justify-center transition-colors" onclick="scrollGallery(-1)">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded border-2 border-surface-border bg-white text-ink-black hover:border-ink-black flex items-center justify-center transition-colors" onclick="scrollGallery(1)">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="flex gap-4 overflow-x-auto custom-scrollbar pb-3 snap-x snap-mandatory" id="screenshot-carousel">
+<!-- Screenshot 1 -->
+<div class="flex-none w-[320px] md:w-[420px] aspect-[16/9] rounded-lg overflow-hidden border-2 border-ink-black pixel-box-shadow-sm group relative snap-start bg-black">
+<img alt="Solomon Reed cinematic cutscene Dogtown" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="High contrast 16:9 cinematic screenshot of cybernetic FIA agent Solomon Reed holding a silenced assault rifle inside an abandoned dystopian concrete safehouse in Dogtown with neon crimson accent lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLon-1pWfAEUQt0yXW6fAx_VP_GYteswBzvPekREeMPV4aoVSgsfK3qTFNVU4vpgoZhiEB3Onj4Y3H0sb5qspz0qRU35J_rMs1LhtI7Hm2Au_4fh0VnSB--z53yxAX1Yo8_45R954aRNMV4vlAksLbP9pdeDZn0vruyHqkPG-2IFza_kkfo0RKa5LOZ132J1xw3HlKHiNLUsV2e2v3FvvXaSqQqdjJ7rfXmU6b01ol0gui7EOHoVZQvw">
+<div class="absolute bottom-2 left-2 px-2.5 py-0.5 bg-white/95 border border-ink-black rounded font-mono font-bold text-[11px] text-ink-black pixel-box-shadow-sm">
+                Dogtown Safehouse
+              </div>
+</div>
+<!-- Screenshot 2 -->
+<div class="flex-none w-[320px] md:w-[420px] aspect-[16/9] rounded-lg overflow-hidden border-2 border-ink-black pixel-box-shadow-sm group relative snap-start bg-black">
+<img alt="Vehicular combat high speed pursuit on Pacifica highway" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Intense high speed cyberpunk vehicle chase screenshot on a rain slicked futuristic highway at midnight with muzzle flashes, missile trails, and armored muscle cars in brutal high contrast framing." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3OMIS4RBX9-Vnw-Fc_RBTRue3hQy9srrJ8cdh-h5a8ax0aBwqdrblKzQUd8qNrKx_iCP21SynNkqFh5BHR0Da3AIRQt3EGelJzv4JN1iZGwpS50izMIXxqFQ7oqFs2oucNX8gxllgE6s1Kub7bIhoElbYC5ObU8SMwbIDpYavD1JJLCGkp9D2SiRs0hx3UCRLOvr8apP01HfFM8eISIObz8nfcsKlEBumCcUiVgEl9_nSylbq5S5eTg">
+<div class="absolute bottom-2 left-2 px-2.5 py-0.5 bg-white/95 border border-ink-black rounded font-mono font-bold text-[11px] text-ink-black pixel-box-shadow-sm">
+                Vehicular Combat
+              </div>
+</div>
+<!-- Screenshot 3 -->
+<div class="flex-none w-[320px] md:w-[420px] aspect-[16/9] rounded-lg overflow-hidden border-2 border-ink-black pixel-box-shadow-sm group relative snap-start bg-black">
+<img alt="Black Sapphire neon rooftop espionage gala" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Vibrant wide view of a lavish dystopian skyscraper casino ballroom illuminated in deep electric crimson and golden holographic displays with masked party guests drinking champagne overlooking Night City." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA59G35G7NFTaJrH2hF5CA_igScM7DNPVDde6d-Qou99crkmtqOuEv-VzWxM0bNV9lPswS9m-f0vJGX7B9_tYEXLgAiXo-PVmidS1JjO415_3Nfquscr8qeoQf3FiieHDzI6-8mkPCElc8-uTlI1g5zOsXgMZj85mJAlaOcAo8IkuEYO4liXBIOD6YJDwlquG2XzfAplr-4U-jzuBOGE8t0dnj87m0j0EsyirxNNG7cMyMpHa_eFmNPbg">
+<div class="absolute bottom-2 left-2 px-2.5 py-0.5 bg-white/95 border border-ink-black rounded font-mono font-bold text-[11px] text-ink-black pixel-box-shadow-sm">
+                The Black Sapphire
+              </div>
+</div>
+<!-- Screenshot 4 -->
+<div class="flex-none w-[320px] md:w-[420px] aspect-[16/9] rounded-lg overflow-hidden border-2 border-ink-black pixel-box-shadow-sm group relative snap-start bg-black">
+<img alt="Relic combat tree cyberware activation" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="First person combat perspective screenshot inside a ruined subterranean bunker with glowing mantis blades and digital HUD glitch indicators activating cyberware abilities in dark ambient mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0Xfn2VOpU3mmCEokdl-sKSbudKe-FCrwQjutSrs9MGCQV0Pb7ojwAUNxjY6tnrJCZDy_V6tM7gqPMONugmAWP_p3Yom1l4UNnQsu__-0nHnQ52MfVnMnIwdBS7J99hNF2Y57vdtuDH3hYnFMNCMIbF20SGu1kCKkHupXm7dPR20-XMTbRy1EZ8YBA4xUPTVCdM_yWO8xcUZGVPxMQCpc9niBMeseAEprRBhfJ7m9R7GrraZzbVAHPGw">
+<div class="absolute bottom-2 left-2 px-2.5 py-0.5 bg-white/95 border border-ink-black rounded font-mono font-bold text-[11px] text-ink-black pixel-box-shadow-sm">
+                Militech Chimera Facility
+              </div>
+</div>
+</div>
+</section>
+<!-- Community Reviews & Journal Activity -->
+<section class="space-y-4">
+<div class="flex items-center justify-between pb-2 border-b-2 border-surface-border">
+<div class="flex items-center gap-2">
+<h2 class="text-xl font-pixel font-bold text-ink-black">Member Reviews &amp; Logs</h2>
+<span class="font-mono text-slate-gray font-bold text-sm">(2,841)</span>
+</div>
+<div class="flex items-center gap-2 font-mono text-xs text-slate-gray font-semibold">
+<span>Sort:</span>
+<button class="text-ink-black font-bold underline">Most Helpful</button>
+<span>•</span>
+<button class="text-slate-gray hover:text-ink-black">Newest</button>
+</div>
+</div>
+<!-- Review Card 1 (With Interactive Spoiler Blur Tag) -->
+<article class="bg-surface-card border-2 border-surface-border rounded-lg p-5 space-y-3 pixel-box-shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg overflow-hidden border-2 border-ink-black">
+<img alt="Reviewer Avatar - AkiraK" class="w-full h-full object-cover" data-alt="Photographic portrait avatar of a stylish young critic with cybernetic glasses in a studio with red keylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAidD0yq9lnR0kaTHAy_falDAQLXLb1bAcE5OvnfKuv3Ak6ZH7sOQRjZPi2XKJfo3puJzT0BsVhWNHLJeY1wurPvlgUnp1SlqzuKeu0Xpt3Gg0TgvVAbsPXgrDBpk7sFFwRz1jz5zlth9hOY0ivzMg5VPAyaedwDlP4UQfdQx9dgGbjyodsf9s056qf413H12u8RvPeA2BZWYLkbXeiJldoYECYp1tyZZvJ7uWsfUqseZPBwnO9clZGpQ">
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-ink-black font-pixel font-bold text-base">AkiraK</span>
+<span class="px-2 py-0.5 bg-emerald-100 border border-status-played text-status-played font-mono text-[10px] font-bold rounded">PLAYED</span>
+</div>
+<span class="font-mono text-slate-gray text-xs">Logged March 18, 2024 via PC / Windows</span>
+</div>
+</div>
+<!-- Rating Badge -->
+<div class="flex items-center gap-1 text-amber-500">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-pixel font-bold text-ink-black text-sm ml-1.5">5.0</span>
+</div>
+</div>
+<!-- Spoiler Warning Strip & Content -->
+<div class="bg-white rounded border-2 border-surface-border p-3.5 relative">
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1 text-arcade-crimson font-pixel font-bold text-xs uppercase tracking-wider">
+<span class="material-symbols-outlined text-[15px]">warning</span> Spoiler Warning
+                </span>
+<button class="font-mono text-xs text-ink-black underline hover:text-arcade-crimson font-bold transition-colors" onclick="revealSpoiler(this)">
+                  Click to reveal spoiler
+                </button>
+</div>
+<p class="spoiler-text spoiler-hidden font-body text-sm text-ink-black leading-relaxed">
+                The moral dilemma in the finale between Songbird and Reed hurts so intensely. Choosing to send Songbird to the Tycho Moon colony while having to put Reed down directly in the torrential rain felt like the truest embodiment of cyberpunk tragedy. CDPR delivered their finest espionage writing to date.
+              </p>
+</div>
+<!-- Review Card Footer -->
+<div class="flex items-center justify-between pt-1 text-xs text-slate-gray font-mono">
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-1 text-ink-black hover:text-arcade-crimson transition-colors font-bold" onclick="incrementLike(this)">
+<span class="material-symbols-outlined text-[16px]">thumb_up</span>
+<span class="like-counter">142</span>
+</button>
+<button class="flex items-center gap-1 text-ink-black hover:text-arcade-crimson transition-colors font-bold">
+<span class="material-symbols-outlined text-[16px]">chat_bubble_outline</span>
+<span>28</span>
+</button>
+</div>
+<span class="text-slate-gray">Playtime: 54 hours</span>
+</div>
+</article>
+<!-- Review Card 2 -->
+<article class="bg-surface-card border-2 border-surface-border rounded-lg p-5 space-y-3 pixel-box-shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg overflow-hidden border-2 border-ink-black">
+<img alt="Reviewer Avatar - CinephileGamer" class="w-full h-full object-cover" data-alt="Editorial close portrait of a thoughtful gamer wearing headphones against a dark textured graphite backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHY4EowWJlP9LAVUWfoa9DDqSHsPbwlKFNYTK5rI1hvxC8DyNDOnURQzAHDfp2J1xn9Yk6IuZSIEaf6QWgVwwRzbmN1Hr6WqFVyjF0ZVAUftXQa4McHbTftOgUqLD_0vTLCgLYUMurkG6aQWTTEmz7g4_C-DO00Mq8OQuAMEoIRM8r_1vAdkTL0ZOalXPFIVSWYAh2Pxa0E3epD6-uCPfs8C53Eff01fZJlduSadbdCvADzVDVfUZQVg">
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-ink-black font-pixel font-bold text-base">CinephileGamer</span>
+<span class="px-2 py-0.5 bg-blue-100 border border-status-playing text-status-playing font-mono text-[10px] font-bold rounded">PLAYING</span>
+</div>
+<span class="font-mono text-slate-gray text-xs">Logged 2 days ago via PS5</span>
+</div>
+</div>
+<!-- Rating Badge -->
+<div class="flex items-center gap-1 text-amber-500">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star_half</span>
+<span class="font-pixel font-bold text-ink-black text-sm ml-1.5">4.5</span>
+</div>
+</div>
+<p class="font-body text-sm text-ink-black leading-relaxed">
+              Dogtown is the most cohesive urban playground I've explored since Deus Ex: Mankind Divided's Prague. The verticality is astonishing; every derelict resort and black-market bazaar feels loaded with history. The overhaul to vehicular weapon mechanics and police chases finally fulfills the launch promise.
+            </p>
+<!-- Review Card Footer -->
+<div class="flex items-center justify-between pt-1 text-xs text-slate-gray font-mono">
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-1 text-ink-black hover:text-arcade-crimson transition-colors font-bold" onclick="incrementLike(this)">
+<span class="material-symbols-outlined text-[16px]">thumb_up</span>
+<span class="like-counter">89</span>
+</button>
+<button class="flex items-center gap-1 text-ink-black hover:text-arcade-crimson transition-colors font-bold">
+<span class="material-symbols-outlined text-[16px]">chat_bubble_outline</span>
+<span>9</span>
+</button>
+</div>
+<span class="text-slate-gray">Playtime: 31 hours</span>
+</div>
+</article>
+</section>
+</div>
+<!-- Right Track: Metadata, Storefront Links & Series Hub (4 Cols) -->
+<aside class="lg:col-span-4 space-y-6">
+<!-- Store Purchase Links (Steam, PlayStation, GOG) -->
+<div class="bg-surface-card border-2 border-surface-border rounded-lg p-5 space-y-3 pixel-box-shadow-sm">
+<h3 class="text-xl font-pixel font-bold text-ink-black flex items-center gap-2">
+<span class="material-symbols-outlined text-arcade-crimson">shopping_cart</span>
+            Available Stores
+          </h3>
+<p class="font-mono text-xs text-slate-gray">
+            External catalog links provided via RAWG API integration.
+          </p>
+<div class="space-y-2.5 pt-1">
+<!-- GOG.com (Official CDPR Store) -->
+<a class="flex items-center justify-between p-3 rounded-lg bg-white border-2 border-surface-border hover:border-ink-black transition-all group pixel-box-shadow-sm" href="https://www.gog.com" target="_blank">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded bg-ink-black flex items-center justify-center font-pixel font-bold text-white text-xs">GOG</span>
+<div>
+<div class="text-ink-black font-pixel font-bold text-sm group-hover:text-arcade-crimson transition-colors">GOG Galaxy</div>
+<div class="font-mono text-[11px] text-slate-gray font-semibold">DRM-Free Edition</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-slate-gray group-hover:text-ink-black">open_in_new</span>
+</a>
+<!-- Steam -->
+<a class="flex items-center justify-between p-3 rounded-lg bg-white border-2 border-surface-border hover:border-ink-black transition-all group pixel-box-shadow-sm" href="https://store.steampowered.com" target="_blank">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded bg-ink-black flex items-center justify-center font-pixel font-bold text-white text-xs">STM</span>
+<div>
+<div class="text-ink-black font-pixel font-bold text-sm group-hover:text-arcade-crimson transition-colors">Steam Store</div>
+<div class="font-mono text-[11px] text-slate-gray font-semibold">Deck Verified</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-slate-gray group-hover:text-ink-black">open_in_new</span>
+</a>
+<!-- PlayStation Store -->
+<a class="flex items-center justify-between p-3 rounded-lg bg-white border-2 border-surface-border hover:border-ink-black transition-all group pixel-box-shadow-sm" href="https://store.playstation.com" target="_blank">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded bg-ink-black flex items-center justify-center font-pixel font-bold text-white text-xs">PSN</span>
+<div>
+<div class="text-ink-black font-pixel font-bold text-sm group-hover:text-arcade-crimson transition-colors">PlayStation Store</div>
+<div class="font-mono text-[11px] text-slate-gray font-semibold">PS5 Native Digital</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-slate-gray group-hover:text-ink-black">open_in_new</span>
+</a>
+</div>
+</div>
+<!-- Archival Game Metadata Card -->
+<div class="bg-surface-card border-2 border-surface-border rounded-lg p-5 space-y-3 pixel-box-shadow-sm">
+<h3 class="text-xl font-pixel font-bold text-ink-black">Game Archival Details</h3>
+<dl class="divide-y divide-surface-border text-sm font-body">
+<div class="py-2.5 flex justify-between">
+<dt class="text-slate-gray font-medium">Developer</dt>
+<dd class="text-ink-black font-bold text-right font-pixel text-base">CD PROJEKT RED</dd>
+</div>
+<div class="py-2.5 flex justify-between">
+<dt class="text-slate-gray font-medium">Game Director</dt>
+<dd class="text-ink-black font-semibold text-right">Gabe Amatangelo</dd>
+</div>
+<div class="py-2.5 flex justify-between">
+<dt class="text-slate-gray font-medium">Engine</dt>
+<dd class="text-ink-black font-semibold text-right">REDengine 4</dd>
+</div>
+<div class="py-2.5 flex justify-between">
+<dt class="text-slate-gray font-medium">Age Rating</dt>
+<dd class="text-wine-crimson font-mono font-bold text-right text-xs">ESRB Mature 17+ / PEGI 18</dd>
+</div>
+<div class="py-2.5 flex justify-between">
+<dt class="text-slate-gray font-medium">Original Release</dt>
+<dd class="text-ink-black font-semibold text-right">Sept 26, 2023</dd>
+</div>
+<div class="py-2.5 flex justify-between">
+<dt class="text-slate-gray font-medium">Database ID</dt>
+<dd class="text-ink-black font-mono font-bold text-xs">RAWG-892182</dd>
+</div>
+</dl>
+</div>
+<!-- Related Games in the Same Series -->
+<div class="bg-surface-card border-2 border-surface-border rounded-lg p-5 space-y-3 pixel-box-shadow-sm">
+<h3 class="text-xl font-pixel font-bold text-ink-black flex items-center gap-2">
+<span class="material-symbols-outlined text-arcade-crimson">hub</span>
+            In This Franchise
+          </h3>
+<div class="space-y-3">
+<!-- Cyberpunk 2077 Base -->
+<a class="flex items-center gap-3 p-2.5 rounded-lg bg-white hover:border-arcade-crimson border-2 border-surface-border transition-all group pixel-box-shadow-sm" href="#">
+<div class="w-12 h-16 rounded overflow-hidden flex-shrink-0 border border-ink-black">
+<img alt="Cyberpunk 2077 Base Game Cover" class="w-full h-full object-cover" data-alt="Vertical 3:4 box cover art for the base Cyberpunk 2077 game featuring male V in his iconic illuminated samurai jacket against deep yellow and black background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuASR1euz0RxR6NRrfXr9mYN1MJVauDFHAQh6UEmr2Jvkd-J0q0tEkhExHfoLjs6-ES7IBbpyH3kjWpAEyzdJYmbCbW6mKmjH016JN6BeAg4hFbBP_NY86YwhdPH5VT0nzGIiydJ7min6ANLrOqy2yElEySGpHYaWcVXbTeKJAcN6ukZKw85ikqo3yPmUGnA10uoEhYAPLenDkn6zhvL2ExB4dGwKEbmAn5xhnGHw8dHm_QFX1n5B4lOHg">
+</div>
+<div class="flex-1 min-w-0">
+<div class="text-ink-black font-pixel font-bold text-sm truncate group-hover:text-arcade-crimson transition-colors">
+                  Cyberpunk 2077
+                </div>
+<div class="text-slate-gray font-mono text-[11px]">2020 • Base Game</div>
+<div class="flex items-center gap-1 text-emerald-700 text-xs font-mono font-bold">
+<span>★ 86 Metascore</span>
+</div>
+</div>
+</a>
+<!-- The Witcher 3 Wild Hunt -->
+<a class="flex items-center gap-3 p-2.5 rounded-lg bg-white hover:border-arcade-crimson border-2 border-surface-border transition-all group pixel-box-shadow-sm" href="#">
+<div class="w-12 h-16 rounded overflow-hidden flex-shrink-0 border border-ink-black">
+<img alt="The Witcher 3 Wild Hunt Cover" class="w-full h-full object-cover" data-alt="Vertical 3:4 box art of Geralt of Rivia with silver sword on dark moody background from The Witcher 3 Wild Hunt by CD Projekt Red." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwuwC3PyOM0icjssuUXWqOnW_n2KoJ4vhkUQvaFMTsBlox2ksMlqJLinBVLA8c-AcbaapooRHeIZxgJ1CPwEphpdukcf9OPaY0sPpb1gl0gkJwA5NEOgXxgZsapj3Ntr3n91cFmfrY9p37fgX3_O3DiF3lzaHgVZnhwh9wWHgHhz-Dk7xEQKrPUUU9LMoGYsH9xAw37WPpVS813Ld37fykwOlrrmg9C0JOaVc2y2puBhtLp44raOoiCA">
+</div>
+<div class="flex-1 min-w-0">
+<div class="text-ink-black font-pixel font-bold text-sm truncate group-hover:text-arcade-crimson transition-colors">
+                  The Witcher 3: Wild Hunt
+                </div>
+<div class="text-slate-gray font-mono text-[11px]">2015 • Same Studio</div>
+<div class="flex items-center gap-1 text-emerald-700 text-xs font-mono font-bold">
+<span>★ 93 Metascore</span>
+</div>
+</div>
+</a>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Web Footer -->
+<footer class="w-full border-t-2 border-surface-border mt-12 py-8 bg-surface-subtle">
+<div class="max-w-[80rem] mx-auto px-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+<!-- Brand & Copyright -->
+<div class="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
+<a class="text-lg font-pixel font-bold text-ink-black flex items-center gap-2" href="#">
+<span class="w-6 h-6 bg-arcade-crimson rounded border border-ink-black flex items-center justify-center text-white text-[12px] pixel-box-shadow-sm">
+<span class="material-symbols-outlined text-[14px]">flag</span>
+</span>
+          Checkpoint
+        </a>
+<span class="text-slate-gray text-xs font-body font-medium">
+          © 2024 Checkpoint. Powered by RAWG Video Games Database. All rights reserved.
+        </span>
+</div>
+<!-- Footer Links -->
+<div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-mono font-semibold text-slate-gray">
+<a class="hover:text-arcade-crimson transition-colors duration-150" href="#">About</a>
+<a class="hover:text-arcade-crimson transition-colors duration-150" href="#">RAWG API Data</a>
+<a class="hover:text-arcade-crimson transition-colors duration-150" href="#">Privacy Policy</a>
+<a class="hover:text-arcade-crimson transition-colors duration-150" href="#">Terms of Service</a>
+<a class="hover:text-arcade-crimson transition-colors duration-150" href="#">Community Guidelines</a>
+<a class="hover:text-arcade-crimson transition-colors duration-150" href="#">Support</a>
+</div>
+</div>
+</footer>
+<!-- Micro-Interactions -->
+<script>
+    // Status Selector Interactive State Logic
+    function setStatus(status) {
+      const btnPlaying = document.getElementById('btn-playing');
+      const btnPlayed = document.getElementById('btn-played');
+      const btnWant = document.getElementById('btn-want');
+
+      // Reset all buttons to default inactive
+      [btnPlaying, btnPlayed, btnWant].forEach(b => {
+        b.className = "flex items-center gap-2 px-4 py-2 rounded border-2 border-surface-border bg-white hover:border-ink-black text-ink-black hover:text-arcade-crimson font-pixel font-bold text-sm tracking-wide transition-all";
+      });
+
+      if (status === 'playing') {
+        btnPlaying.className = "flex items-center gap-2 px-4 py-2 rounded border-2 border-ink-black bg-arcade-crimson text-white font-pixel font-bold text-sm tracking-wide transition-all pixel-box-shadow-sm";
+      } else if (status === 'played') {
+        btnPlayed.className = "flex items-center gap-2 px-4 py-2 rounded border-2 border-ink-black bg-status-played text-white font-pixel font-bold text-sm tracking-wide transition-all pixel-box-shadow-sm";
+      } else if (status === 'want') {
+        btnWant.className = "flex items-center gap-2 px-4 py-2 rounded border-2 border-ink-black bg-arcade-crimson text-white font-pixel font-bold text-sm tracking-wide transition-all pixel-box-shadow-sm";
+      }
+    }
+
+    // Toggle Review Drawer Visibility
+    function toggleLogDrawer() {
+      const drawer = document.getElementById('review-log-drawer');
+      if (drawer.classList.contains('hidden')) {
+        drawer.classList.remove('hidden');
+        drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    // Like Quick Action Toggle
+    let isLiked = true;
+    function toggleLikeState() {
+      isLiked = !isLiked;
+      const btn = document.getElementById('like-toggle-btn');
+      const text = document.getElementById('like-text');
+      const icon = document.getElementById('like-icon');
+
+      if (isLiked) {
+        btn.className = "flex items-center gap-2 px-3.5 py-2 rounded-lg border-2 border-arcade-crimson bg-rose-50 text-arcade-crimson hover:bg-rose-100 transition-all font-pixel font-bold text-sm tracking-wide pixel-box-shadow-sm";
+        text.innerText = "LIKED";
+        icon.style.fontVariationSettings = "'FILL' 1";
+      } else {
+        btn.className = "flex items-center gap-2 px-3.5 py-2 rounded-lg border-2 border-surface-border bg-white hover:border-ink-black text-ink-black transition-all font-pixel font-bold text-sm tracking-wide";
+        text.innerText = "LIKE";
+        icon.style.fontVariationSettings = "'FILL' 0";
+      }
+    }
+
+    // Playlist Quick Action Toggle
+    let inPlaylist = true;
+    function togglePlaylistState() {
+      inPlaylist = !inPlaylist;
+      const btn = document.getElementById('playlist-toggle-btn');
+      const text = document.getElementById('playlist-text');
+      const icon = document.getElementById('playlist-icon');
+
+      if (inPlaylist) {
+        btn.className = "flex items-center gap-2 px-3.5 py-2 rounded-lg border-2 border-ink-black bg-surface-container-high text-ink-black font-pixel font-bold text-sm tracking-wide transition-all pixel-box-shadow-sm";
+        text.innerText = "IN PLAYLIST";
+        icon.innerText = "bookmark_added";
+      } else {
+        btn.className = "flex items-center gap-2 px-3.5 py-2 rounded-lg border-2 border-surface-border bg-white hover:border-ink-black text-ink-black transition-all font-pixel font-bold text-sm tracking-wide";
+        text.innerText = "ADD TO PLAYLIST";
+        icon.innerText = "bookmark_add";
+      }
+    }
+
+    // Interactive Star Rating
+    function setGameRating(val) {
+      document.getElementById('rating-score-label').innerText = val.toFixed(1) + " / 5.0";
+    }
+
+    // Expandable Synopsis Toggle
+    let synopsisExpanded = true;
+    function toggleSynopsis() {
+      const full = document.getElementById('synopsis-full');
+      const btn = document.getElementById('synopsis-toggle-btn');
+      const icon = document.getElementById('synopsis-icon');
+      
+      synopsisExpanded = !synopsisExpanded;
+      if (synopsisExpanded) {
+        full.classList.remove('hidden');
+        btn.firstElementChild.innerText = "Show Less";
+        icon.innerText = "expand_less";
+      } else {
+        full.classList.add('hidden');
+        btn.firstElementChild.innerText = "Read Full Synopsis";
+        icon.innerText = "expand_more";
+      }
+    }
+
+    // Screenshot Carousel Controls
+    function scrollGallery(direction) {
+      const carousel = document.getElementById('screenshot-carousel');
+      carousel.scrollBy({ left: direction * 380, behavior: 'smooth' });
+    }
+
+    // Spoiler Click-to-Reveal
+    function revealSpoiler(btn) {
+      const text = btn.closest('.bg-white').querySelector('.spoiler-text');
+      if (text.classList.contains('spoiler-hidden')) {
+        text.classList.remove('spoiler-hidden');
+        btn.innerText = "Hide spoiler";
+      } else {
+        text.classList.add('spoiler-hidden');
+        btn.innerText = "Click to reveal spoiler";
+      }
+    }
+
+    // Like Counter Increment
+    function incrementLike(btn) {
+      const counter = btn.querySelector('.like-counter');
+      let val = parseInt(counter.innerText, 10);
+      counter.innerText = val + 1;
+      btn.classList.add('text-arcade-crimson');
+    }
+
+    // Review Submission
+    function handleReviewSubmit(e) {
+      e.preventDefault();
+      alert("Journal entry recorded successfully to your Checkpoint profile!");
+      toggleLogDrawer();
+    }
+  </script>
+</body></html>

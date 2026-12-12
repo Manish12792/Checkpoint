@@ -1,0 +1,63 @@
+import { ApiError } from './transport.js';
+import { validRef } from './catalog.js';
+import { communityFor } from './community.js';
+
+const integer=(s,min,max) => /^\d+$/.test(s) && Number(s)>=min && Number(s)<=max;
+export function listOptions(params) {
+  const q=(params.get('q') || '').trim(), genre=params.get('genre') || '',feature=params.get('feature') || '',yearRange=params.get('years') || '';
+  const page=params.get('page') || '1', size=params.get('size') || '16',ordering=params.get('ordering') || '-added';
+  if (q.length>100 || Array.from(q).some(c=>c.charCodeAt(0)<32) || !integer(page,1,250) || !integer(size,1,40) ||
+      (genre && !/^[a-z0-9-]{1,60}$/.test(genre)) ||
+      (feature && !/^(platform:[1237]|tag:(full-controller-support|singleplayer|multiplayer|co-op|open-world|atmospheric))$/.test(feature)) ||
+      (yearRange && (!/^\d{4}-\d\d-\d\d,\d{4}-\d\d-\d\d$/.test(yearRange) || !yearRange.split(',').every(s=>Number.isFinite(Date.parse(s))) || yearRange.slice(0,10)>yearRange.slice(11))) ||
+      !['-added','-rating','rating','-released','released','name','-name','-metacritic'].includes(ordering)) throw new ApiError(400,'Invalid catalogue filters');
+  return {q,genre,feature,yearRange,page:Number(page),size:Number(size),ordering};
+}
+export function handler({service,catalog,store,status,limit=100,clock=Date.now}) {
+  const clients=new Map();
+  let globalCount=0, reset=0;
+  return async (req,res)=>{
+    res.setHeader('Content-Type','application/json; charset=utf-8');
+    res.setHeader('Cache-Control','no-store');
+    res.setHeader('X-Content-Type-Options','nosniff');
+    try {
+      if (req.method!=='GET') throw new ApiError(405,'GET required');
+      if (req.headers['sec-fetch-site']==='cross-site') throw new ApiError(403,'Cross-site access denied');
+      if (req.url.length>6000) throw new ApiError(414,'Request too long');
+      if (clock()>=reset) {clients.clear();globalCount=0;reset=clock()+60000;}
+      const ip=req.socket.remoteAddress, count=(clients.get(ip) || 0)+1;
+      if (count>limit || ++globalCount>1200) {res.setHeader('Retry-After',String(Math.ceil((reset-clock())/1000)));throw new ApiError(429,'Too many catalogue requests');}
+      clients.set(ip,count);
+      const {pathname,searchParams}=new URL(req.url,'http://localhost');
+      let result;
+      if (pathname==='/api/catalog/status') result=status;
+      else {
+        if (!service) throw new ApiError(503,'Configure CATALOG_PROJECT_ID for catalogue storage');
+        if (pathname==='/api/catalog/games') result=await service.list(listOptions(searchParams));
+        else if (pathname==='/api/catalog/resolve') {
+          const ids=[...new Set((searchParams.get('ids') || '').split(','))];
+          if (ids.length>80 || !ids.every(validRef)) throw new ApiError(400,'Invalid game IDs');
+          result=Object.fromEntries(await Promise.all(ids.map(async id=>[id,(await catalog.get(id))?.id || (/^\d+$/.test(id)?'cp_rawg_'+id:id)])));
+        } else {
+          const route=pathname.match(/^\/api\/catalog\/games\/([^/]+)(?:\/(artwork|related|community))?$/);
+          if (!route || !validRef(route[1])) throw new ApiError(404,'Unknown catalogue route');
+          const [,id,part]=route;
+          if (part==='community') {
+            const token=req.headers.authorization?.match(/^Bearer ([^\s]+)$/)?.[1];
+            if (!token) throw new ApiError(401,'Sign in to see community journals');
+            try {await store.auth.verifyIdToken(token);} catch {throw new ApiError(401,'Sign in again');}
+            const game=await catalog.get(id);
+            if (!game) throw new ApiError(404,'Game not found');
+            result=await communityFor(store,game);
+          } else if (part==='artwork') result=await service.artwork(id,searchParams.get('kind')==='cover');
+          else if (part==='related') result=await service.related(id);
+          else result=await service.detail(id);
+        }
+      }
+      res.end(JSON.stringify(result));
+    } catch (error) {
+      res.statusCode=error instanceof ApiError ? error.status : 503;
+      res.end(JSON.stringify({error:error instanceof ApiError ? error.message : 'Catalogue temporarily unavailable'}));
+    }
+  };
+}

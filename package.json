@@ -1,0 +1,31 @@
+{
+  "name": "checkpoint-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "api": "node --env-file-if-exists=server/.env server/index.js",
+    "test": "node --import ./tests/offline.js --test tests/*.test.js",
+    "migrate:games": "node --env-file-if-exists=server/.env scripts/migrate-games.js",
+    "moderate:games": "node --env-file-if-exists=server/.env scripts/moderate-games.js"
+  },
+  "dependencies": {
+    "firebase": "^12.16.0",
+    "firebase-admin": "^13.10.0",
+    "lucide-react": "^1.25.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-router-dom": "^7.18.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "oxlint": "^1.71.0",
+    "vite": "^8.1.1"
+  }
+}

@@ -1,0 +1,267 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useState } from 'react';
+import { 
+  useUser, 
+  useReviews, 
+  useRatings, 
+  useLikes, 
+  usePlaylist, 
+  useGameStatus, 
+  useTopGames,
+  useFriends,
+  useNotifications
+} from './store/useStore';
+import Navbar from './components/Navbar';
+import Home from './pages/Home';
+import Discover from './pages/Discover';
+import GameDetail from './pages/GameDetail';
+import Profile from './pages/Profile';
+import SettingsPage from './pages/Settings';
+import Onboarding from './pages/Onboarding';
+import Friends from './pages/Friends';
+import UserProfile from './pages/UserProfile';
+import AuthPrompt from './components/AuthPrompt';
+
+export default function App() {
+  const { user, saveUser, isLoggedIn, loadingAuth } = useUser();
+  const { reviews, addReview, removeReview, getReview, getAllReviews } = useReviews(user);
+  const { ratings, setRating, removeRating, getRating, getAverageRating } = useRatings(user);
+  const { likes, toggleLike, isLiked } = useLikes(user);
+  const { playlist, addToPlaylist, removeFromPlaylist, isInPlaylist, getPlaylistItems } = usePlaylist(user);
+  const { statuses, setGameStatus, removeGameStatus, getGameStatus, getGamesByStatus, getStats } = useGameStatus(user);
+  const { topGames, setTopGame, removeTopGame } = useTopGames(user);
+  const { following, followers, followingCount, followersCount, friendsFeed, toggleFollow, isFollowing } = useFriends(user);
+  const { notifications, unreadCount, markRead, markAllRead, clearAll } = useNotifications(user);
+
+  if (loadingAuth) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
+  return (
+    <BrowserRouter>
+      {/* Show navbar on all pages except onboarding */}
+      <Routes>
+        <Route
+          path="/onboarding"
+          element={
+            isLoggedIn ? <Navigate to="/" replace /> : <Onboarding onComplete={saveUser} />
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <AppLayout
+              user={user}
+              saveUser={saveUser}
+              isLoggedIn={isLoggedIn}
+              reviews={reviews}
+              addReview={addReview}
+              removeReview={removeReview}
+              getReview={getReview}
+              getAllReviews={getAllReviews}
+              ratings={ratings}
+              setRating={setRating}
+              removeRating={removeRating}
+              getRating={getRating}
+              getAverageRating={getAverageRating}
+              likes={likes}
+              toggleLike={toggleLike}
+              isLiked={isLiked}
+              playlist={playlist}
+              addToPlaylist={addToPlaylist}
+              removeFromPlaylist={removeFromPlaylist}
+              isInPlaylist={isInPlaylist}
+              getPlaylistItems={getPlaylistItems}
+              statuses={statuses}
+              setGameStatus={setGameStatus}
+              removeGameStatus={removeGameStatus}
+              getGameStatus={getGameStatus}
+              getGamesByStatus={getGamesByStatus}
+              getStats={getStats}
+              topGames={topGames}
+              setTopGame={setTopGame}
+              removeTopGame={removeTopGame}
+              following={following}
+              followers={followers}
+              followingCount={followingCount}
+              followersCount={followersCount}
+              friendsFeed={friendsFeed}
+              toggleFollow={toggleFollow}
+              isFollowing={isFollowing}
+              notifications={notifications}
+              unreadCount={unreadCount}
+              markRead={markRead}
+              markAllRead={markAllRead}
+              clearAll={clearAll}
+            />
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+function AppLayout(props) {
+  const [showAuthPrompt, setShowAuthPrompt] = useState(false);
+
+  const onRequireAuth = () => {
+    if (props.user) return true;
+    setShowAuthPrompt(true);
+    return false;
+  };
+
+  const guarded = (action) => (...args) => {
+    if (onRequireAuth()) action(...args);
+  };
+
+  return (
+    <>
+      <Navbar 
+        user={props.user} 
+        notifications={props.notifications}
+        unreadCount={props.unreadCount}
+        onMarkRead={props.markRead}
+        onMarkAllRead={props.markAllRead}
+        onClearAll={props.clearAll}
+        onFollowBack={props.toggleFollow}
+        isFollowing={props.isFollowing}
+      />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <Home
+              user={props.user}
+              likes={props.likes}
+              toggleLike={guarded(props.toggleLike)}
+              isLiked={props.isLiked}
+              ratings={props.ratings}
+              getRating={props.getRating}
+              setRating={guarded(props.setRating)}
+              statuses={props.statuses}
+              setGameStatus={guarded(props.setGameStatus)}
+              getGameStatus={props.getGameStatus}
+              playlist={props.playlist}
+              addToPlaylist={guarded(props.addToPlaylist)}
+              removeFromPlaylist={guarded(props.removeFromPlaylist)}
+              isInPlaylist={props.isInPlaylist}
+              reviews={props.reviews}
+              getAllReviews={props.getAllReviews}
+              getStats={props.getStats}
+              onRequireAuth={onRequireAuth}
+            />
+          }
+        />
+        <Route
+          path="/discover"
+          element={
+            <Discover
+              user={props.user}
+              toggleLike={guarded(props.toggleLike)}
+              isLiked={props.isLiked}
+              getRating={props.getRating}
+            />
+          }
+        />
+        <Route
+          path="/friends"
+          element={
+            <Friends
+              user={props.user}
+              following={props.following}
+              followers={props.followers}
+              friendsFeed={props.friendsFeed}
+              toggleFollow={guarded(props.toggleFollow)}
+              isFollowing={props.isFollowing}
+              onRequireAuth={onRequireAuth}
+            />
+          }
+        />
+        <Route
+          path="/user/:uid"
+          element={
+            <UserProfile
+              currentUser={props.user}
+              isFollowing={props.isFollowing}
+              toggleFollow={guarded(props.toggleFollow)}
+              isInPlaylist={props.isInPlaylist}
+              addToPlaylist={guarded(props.addToPlaylist)}
+              onRequireAuth={onRequireAuth}
+            />
+          }
+        />
+        <Route
+          path="/profile/:uid"
+          element={
+            <UserProfile
+              currentUser={props.user}
+              isFollowing={props.isFollowing}
+              toggleFollow={guarded(props.toggleFollow)}
+              isInPlaylist={props.isInPlaylist}
+              addToPlaylist={guarded(props.addToPlaylist)}
+              onRequireAuth={onRequireAuth}
+            />
+          }
+        />
+        <Route
+          path="/game/:id"
+          element={
+            <GameDetail
+              user={props.user}
+              getRating={props.getRating}
+              setRating={guarded(props.setRating)}
+              isLiked={props.isLiked}
+              toggleLike={guarded(props.toggleLike)}
+              getReview={props.getReview}
+              addReview={guarded(props.addReview)}
+              isInPlaylist={props.isInPlaylist}
+              addToPlaylist={guarded(props.addToPlaylist)}
+              removeFromPlaylist={guarded(props.removeFromPlaylist)}
+              getGameStatus={props.getGameStatus}
+              setGameStatus={guarded(props.setGameStatus)}
+              onRequireAuth={onRequireAuth}
+            />
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <Profile
+              user={props.user}
+              reviews={props.reviews}
+              getAllReviews={props.getAllReviews}
+              ratings={props.ratings}
+              getAverageRating={props.getAverageRating}
+              likes={props.likes}
+              playlist={props.playlist}
+              getPlaylistItems={props.getPlaylistItems}
+              statuses={props.statuses}
+              getStats={props.getStats}
+              getGamesByStatus={props.getGamesByStatus}
+              topGames={props.topGames}
+              setTopGame={props.setTopGame}
+              removeTopGame={props.removeTopGame}
+              followingCount={props.followingCount}
+              followersCount={props.followersCount}
+            />
+          }
+        />
+        <Route
+          path="/settings"
+          element={<SettingsPage user={props.user} saveUser={props.saveUser} />}
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <footer className="catalog-credits">Game data and artwork
+        <a href="https://www.igdb.com/">IGDB</a>
+        <a href="https://rawg.io/">RAWG</a>
+        <a href="https://www.steamgriddb.com/">SteamGridDB</a>
+      </footer>
+      {showAuthPrompt && <AuthPrompt onClose={() => setShowAuthPrompt(false)} />}
+    </>
+  );
+}

@@ -1,0 +1,679 @@
+/* ==========================================================================
+   USER PROFILE / FRIEND DOSSIER PAGE STYLES
+   ========================================================================== */
+
+.stitch-user-profile-page {
+  min-height: 100vh;
+  background: var(--bg-primary, #09090b);
+  padding-bottom: 80px;
+}
+
+.stitch-profile-breadcrumb-bar {
+  background: var(--bg-surface, #121217);
+  border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  padding: 12px 0;
+}
+
+.stitch-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary, #94a3b8);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.stitch-back-btn:hover {
+  color: var(--text-accent);
+}
+
+.stitch-icon-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--surface-card, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.1));
+  border-radius: var(--radius-sm, 6px);
+  color: var(--text-secondary, #94a3b8);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.stitch-icon-pill-btn:hover {
+  background: var(--surface-container, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary, #ffffff);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ==========================================================================
+   HEADER SECTION
+   ========================================================================== */
+
+.stitch-friend-header {
+  padding: 40px 0 24px;
+  background: var(--surface-base);
+  border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+}
+
+.stitch-friend-header-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.stitch-friend-meta-cluster {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  flex: 1;
+  min-width: 280px;
+}
+
+.stitch-friend-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.stitch-friend-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1e1b4b, #312e81);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--surface-border, rgba(255, 255, 255, 0.15));
+}
+
+.stitch-friend-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stitch-friend-status-dot {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--status-playing, #22c55e);
+  border: 2px solid var(--bg-primary, #09090b);
+}
+
+.stitch-friend-info {
+  flex: 1;
+}
+
+.stitch-friend-username {
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--text-primary, #ffffff);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.stitch-friend-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  background: rgba(225, 29, 72, 0.15);
+  border: 1px solid rgba(225, 29, 72, 0.35);
+  border-radius: 4px;
+  color: var(--text-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.stitch-friend-subline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary, #94a3b8);
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.stitch-friend-bio {
+  max-width: 580px;
+  line-height: 1.5;
+}
+
+/* Follow Button */
+.stitch-friend-follow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  background: var(--arcade-crimson, #e11d48);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stitch-friend-follow-btn:hover {
+  background: #f43f5e;
+}
+
+.stitch-friend-follow-btn--following {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.stitch-friend-follow-btn--following:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+/* Metrics Ribbon */
+.stitch-friend-metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+  padding: 16px;
+  background: var(--surface-card, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 8px);
+}
+
+.stitch-metric-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.stitch-metric-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary, #ffffff);
+}
+
+.stitch-metric-lbl {
+  font-size: 10px;
+  color: var(--text-secondary, #94a3b8);
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+   TABS NAVIGATION
+   ========================================================================== */
+
+.stitch-friend-tabs-nav {
+  position: sticky;
+  top: 60px;
+  z-index: 40;
+  background: var(--bg-surface, #101015);
+  border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  backdrop-filter: blur(12px);
+}
+
+.stitch-tabs-scroll-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.stitch-tab-btn {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 6px);
+  color: var(--text-secondary, #94a3b8);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.stitch-tab-btn:hover {
+  color: var(--text-primary, #ffffff);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.stitch-tab-btn--active {
+  color: var(--text-primary, #ffffff);
+  background: var(--arcade-crimson, #e11d48);
+  border-color: var(--arcade-crimson, #e11d48);
+}
+
+/* ==========================================================================
+   CONTENT CANVAS & CARDS
+   ========================================================================== */
+
+.stitch-friend-content-canvas {
+  margin-top: 32px;
+}
+
+.stitch-friend-section-box {
+  background: var(--surface-card, rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 8px);
+  padding: 24px;
+}
+
+.stitch-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.stitch-see-all-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-accent);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.stitch-see-all-btn:hover {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
+/* Top 5 Grid */
+.stitch-friend-top5-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, min(100%, var(--profile-cover-width)));
+  gap: 16px;
+}
+
+.stitch-friend-top5-card {
+  display: block;
+  text-decoration: none;
+  background: var(--bg-surface, #14141c);
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.stitch-friend-top5-card:hover {
+  border-color: rgba(225, 29, 72, 0.4);
+}
+
+.stitch-top5-poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: #181820;
+}
+
+.stitch-top5-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.stitch-top5-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.stitch-top5-rank-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: var(--arcade-crimson, #e11d48);
+  color: #ffffff;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.stitch-top5-rating-badge {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  color: var(--amber-rating, #fbbf24);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.stitch-top5-info,
+.stitch-playlist-caption {
+  padding: 6px;
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+/* Playing Cards */
+.stitch-playing-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 18rem));
+  gap: 12px;
+}
+
+.stitch-playing-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface-container, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+}
+
+.stitch-playing-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #1e1e24;
+  flex-shrink: 0;
+}
+
+.stitch-playing-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stitch-card-link-btn {
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--surface-card, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.12));
+  color: var(--text-primary, #ffffff);
+  border-radius: 4px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.stitch-card-link-btn:hover {
+  background: var(--arcade-crimson, #e11d48);
+  border-color: var(--arcade-crimson, #e11d48);
+}
+
+/* Reviews Cards */
+.stitch-friend-review-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px;
+  background: var(--surface-container, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-sm, 6px);
+}
+
+.stitch-friend-review-poster {
+  width: 60px;
+  height: 75px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #181820;
+}
+
+.stitch-friend-review-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stitch-critique-full-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px;
+  background: var(--surface-container, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 8px);
+}
+
+.stitch-critique-poster {
+  width: 90px;
+  height: 120px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #181820;
+}
+
+.stitch-critique-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stitch-spoiler-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(225, 29, 72, 0.1);
+  border: 1px dashed rgba(225, 29, 72, 0.4);
+  border-radius: 4px;
+  color: var(--text-accent);
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+/* Timeline Activity */
+.stitch-timeline {
+  position: relative;
+  padding-left: 20px;
+  border-left: 2px solid var(--surface-border, rgba(255, 255, 255, 0.1));
+}
+
+.stitch-timeline-item {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.stitch-timeline-dot {
+  position: absolute;
+  left: -27px;
+  top: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--arcade-crimson, #e11d48);
+  border: 2px solid var(--bg-primary, #09090b);
+}
+
+.stitch-timeline-card {
+  padding: 14px 16px;
+  background: var(--surface-container, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-sm, 6px);
+}
+
+.stitch-activity-badge {
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.stitch-activity-badge--review {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.stitch-activity-badge--status {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.stitch-activity-badge--playlist {
+  background: rgba(14, 165, 233, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(14, 165, 233, 0.3);
+}
+
+/* Playlist Grid */
+.stitch-playlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, min(100%, var(--profile-cover-width)));
+  gap: 16px;
+}
+
+.stitch-playlist-item-card {
+  background: var(--bg-surface, #14141c);
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 6px);
+  overflow: hidden;
+}
+
+.stitch-playlist-thumb {
+  aspect-ratio: 2 / 3;
+  background: #1c1c24;
+  overflow: hidden;
+}
+
+.stitch-playlist-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stitch-playlist-sync-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 11px;
+  background: var(--surface-card, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.12));
+  color: var(--text-primary, #ffffff);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.stitch-playlist-sync-btn:hover {
+  background: var(--arcade-crimson, #e11d48);
+  border-color: var(--arcade-crimson, #e11d48);
+}
+
+.stitch-playlist-sync-btn--active {
+  background: rgba(34, 197, 94, 0.15);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #4ade80;
+  cursor: default;
+}
+
+/* Loading & Error States */
+.stitch-user-profile-loading,
+.stitch-user-profile-error {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.stitch-loading-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(225, 29, 72, 0.2);
+  border-top-color: var(--arcade-crimson, #e11d48);
+  border-radius: 50%;
+  animation: spinner-rot 0.8s linear infinite;
+}
+
+@keyframes spinner-rot {
+  to { transform: rotate(360deg); }
+}
+
+/* Light Theme Overrides */
+.light-theme .stitch-user-profile-page {
+  background: #f8fafc;
+}
+
+.light-theme .stitch-profile-breadcrumb-bar {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.light-theme .stitch-friend-header {
+  background: var(--surface-base);
+  border-color: #e2e8f0;
+}
+
+.light-theme .stitch-friend-username {
+  color: #0f172a;
+}
+
+.light-theme .stitch-friend-metrics-bar,
+.light-theme .stitch-friend-section-box,
+.light-theme .stitch-friend-top5-card,
+.light-theme .stitch-playing-card,
+.light-theme .stitch-friend-review-card,
+.light-theme .stitch-critique-full-card,
+.light-theme .stitch-timeline-card,
+.light-theme .stitch-playlist-item-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.light-theme .stitch-friend-tabs-nav {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.stitch-playing-card > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stitch-playing-card > div:nth-child(2) > *,
+.stitch-playlist-caption > * {
+  display: block;
+}
+
+.stitch-playing-card > div:nth-child(2) > span,
+.stitch-playlist-caption > div {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+.stitch-playlist-caption .stitch-playlist-sync-btn {
+  display: flex;
+  padding: 4px 2px;
+  margin-top: 6px;
+  line-height: 1.2;
+}

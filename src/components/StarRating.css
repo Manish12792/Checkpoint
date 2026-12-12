@@ -1,0 +1,61 @@
+/* StarRating styles — Stitch Gaming Journal */
+
+.star-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star-btn {
+  position: relative;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.star-btn:not(:disabled) {
+  cursor: pointer;
+}
+
+.star-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.star-icon {
+  display: block;
+}
+
+.star-fill-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  overflow: hidden;
+  transition: width var(--transition-fast);
+}
+
+.star-icon--filled {
+  filter: none;
+}
+
+.star-value {
+  margin-left: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--amber-rating);
+  font-family: var(--font-retro-badge);
+}
+
+/* Sizes */
+.star-rating--sm .star-btn { padding: 1px; }
+.star-rating--sm .star-value { font-size: 0.72rem; }
+
+.star-rating--lg .star-btn { padding: 3px; }
+.star-rating--lg .star-value { font-size: 1rem; }
+
+/* Read-only */
+.star-rating--readonly .star-btn {
+  cursor: default;
+}

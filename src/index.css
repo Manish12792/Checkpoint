@@ -1,0 +1,529 @@
+/* Checkpoint theme and shared interface styles */
+
+/* --- Google Fonts & Icons are imported in index.html --- */
+
+/* --- CSS Custom Properties (Design Tokens) --- */
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --font-pixel: var(--font-headline);
+  --font-retro-badge: var(--font-mono);
+  --font-headline: 'Space Grotesk', sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-heading: 'Space Grotesk', sans-serif;
+
+  /* Stitch Dark Mode Palette */
+  --surface-base: #0d0d0d;
+  --surface-card: #181818;
+  --surface-elevated: #222222;
+  --surface-container: #1c1c1c;
+  --surface-container-low: #141414;
+  --surface-container-high: #262626;
+  --surface-border: #333333;
+  --surface-border-subtle: #1f1f1f;
+  
+  --on-surface: #e5e2e1;
+  --on-surface-variant: #e6bdb8;
+  --pure-white: #ffffff;
+  --slate-gray: #a5a2a2;
+
+  /* Accents */
+  --arcade-crimson: #d92323;
+  --wine-crimson: #732424;
+  --primary: #ffb4ab;
+  --primary-container: #d92323;
+  --tertiary: #ffba20;
+  --amber-rating: #ffb800;
+
+  /* Status Colors */
+  --status-playing: #3b82f6;
+  --status-playing-bg: rgba(59, 130, 246, 0.15);
+  --status-playing-border: rgba(59, 130, 246, 0.4);
+  --status-played: #10b981;
+  --status-played-bg: rgba(16, 185, 129, 0.15);
+  --status-played-border: rgba(16, 185, 129, 0.4);
+  --status-want: #d92323;
+  --status-want-bg: rgba(217, 35, 35, 0.15);
+  --status-want-border: rgba(217, 35, 35, 0.4);
+
+  /* Metacritic */
+  --metacritic-high: #10b981;
+  --metacritic-high-bg: rgba(16, 185, 129, 0.18);
+  --metacritic-high-border: rgba(16, 185, 129, 0.5);
+  --metacritic-med: #ffcc33;
+  --metacritic-med-bg: rgba(255, 204, 51, 0.18);
+  --metacritic-med-border: rgba(255, 204, 51, 0.5);
+  --metacritic-low: #ff0000;
+  --metacritic-low-bg: rgba(255, 0, 0, 0.18);
+  --metacritic-low-border: rgba(255, 0, 0, 0.5);
+
+  /* Functional Mappings */
+  --bg-surface: var(--surface-card);
+  --bg-primary: var(--surface-base);
+  --bg-secondary: var(--surface-card);
+  --bg-tertiary: var(--surface-container);
+  --bg-card: var(--surface-card);
+  --bg-card-hover: var(--surface-elevated);
+  --bg-glass: rgba(13, 13, 13, 0.95);
+  --bg-overlay: rgba(13, 13, 13, 0.88);
+
+  --text-primary: var(--pure-white);
+  --text-secondary: var(--slate-gray);
+  --text-tertiary: #989594;
+  --text-accent: #f27b74;
+
+  --border-subtle: var(--surface-border);
+  --border-light: #383838;
+  --border-accent: var(--arcade-crimson);
+
+  --accent-primary: var(--arcade-crimson);
+  --accent-primary-light: #ff6b6b;
+  --accent-secondary: var(--wine-crimson);
+  --accent-gradient: linear-gradient(135deg, #d92323 0%, #732424 100%);
+  --accent-gradient-hover: linear-gradient(135deg, #e63939 0%, #8f2c2c 100%);
+
+  --star-filled: var(--amber-rating);
+  --star-empty: #333333;
+
+  --heart-color: var(--arcade-crimson);
+
+  /* Shapes & Shadows */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-full: 9999px;
+  
+  --card-radius: 5px;
+
+  --btn-radius: 6px;
+
+  /* Layout */
+  --navbar-height: 64px;
+  --profile-cover-width: clamp(5rem, calc((100vw - 4rem) / 3), 7rem);
+  --max-width: 80rem; /* 1280px */
+  --space-xxs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --- Light theme --- */
+.light-theme {
+  color-scheme: light;
+
+  --surface-base: #ffffff;
+  --surface-card: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-container: #f5f5f5;
+  --surface-container-low: #fafafa;
+  --surface-container-high: #ebebeb;
+  --surface-border: #d9d6d5;
+  --surface-border-subtle: #dcdcdc;
+
+  --on-surface: #0d0d0d;
+  --on-surface-variant: #5c3f3c;
+  --pure-white: #0d0d0d; /* Ink black replaces pure white for primary text */
+  --slate-gray: #635f5e;
+
+  --bg-primary: #ffffff;
+  --bg-secondary: #fbf9f9;
+  --bg-tertiary: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-card-hover: #fafafa;
+  --bg-glass: rgba(255, 255, 255, 0.95);
+  --bg-overlay: rgba(255, 255, 255, 0.92);
+
+  --text-primary: #0d0d0d;
+  --text-secondary: #555555;
+  --text-tertiary: #696665;
+  --text-accent: #ad2525;
+
+  --border-subtle: #dcdcdc;
+  --border-light: #b8b4b3;
+  --border-accent: var(--arcade-crimson);
+
+  --amber-rating: #965e00;
+  --star-filled: #ae7000;
+  --star-empty: #dcdcdc;
+
+  --heart-color: var(--arcade-crimson);
+
+  --status-playing-bg: #eff6ff;
+  --status-playing-border: #93c5fd;
+  --status-playing: #1d4ed8;
+
+  --status-played-bg: #ecfdf5;
+  --status-played-border: #6ee7b7;
+  --status-played: #047857;
+
+  --status-want-bg: #fef2f2;
+  --status-want-border: #fca5a5;
+  --status-want: #b91c1c;
+
+  --metacritic-high: #15803d;
+  --metacritic-high-bg: #dcfce7;
+  --metacritic-high-border: #86efac;
+
+  --metacritic-med: #b45309;
+  --metacritic-med-bg: #fef3c7;
+  --metacritic-med-border: #fcd34d;
+
+  --metacritic-low: #b91c1c;
+  --metacritic-low-bg: #fee2e2;
+  --metacritic-low-border: #fca5a5;
+}
+
+/* --- Reset & Base --- */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  color: var(--text-primary);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-xs) var(--space-sm);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.light-theme input,
+.light-theme textarea,
+.light-theme select {
+  border: 1px solid var(--surface-border);
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--arcade-crimson);
+}
+
+.light-theme input:focus,
+.light-theme textarea:focus,
+.light-theme select:focus {
+  border-color: var(--arcade-crimson);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+/* --- Material Symbols Outlined Icon Standard --- */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-block;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-base);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--surface-border);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--arcade-crimson);
+}
+
+/* Shared layout and type used by captions, summaries and controls. */
+:where(.flex) { display: flex; }
+:where(.flex-wrap) { flex-wrap: wrap; }
+:where(.flex-col) { flex-direction: column; }
+:where(.items-center) { align-items: center; }
+:where(.justify-center) { justify-content: center; }
+:where(.justify-between) { justify-content: space-between; }
+:where(.gap-1) { gap: 0.25rem; }
+:where(.gap-2) { gap: 0.5rem; }
+:where(.gap-3) { gap: 0.75rem; }
+:where(.flex-1) { flex: 1; }
+:where(.min-w-0) { min-width: 0; }
+:where(.text-xs) { font-size: 0.75rem; }
+:where(.text-sm) { font-size: 0.875rem; }
+:where(.font-semibold) { font-weight: 600; }
+:where(.font-bold) { font-weight: 700; }
+:where(.text-slate-gray) { color: var(--text-secondary); }
+:where(.text-arcade-crimson) { color: var(--text-accent); }
+:where(.text-status-playing) { color: var(--status-playing); }
+:where(.text-status-played) { color: var(--status-played); }
+:where(.text-amber-rating) { color: var(--amber-rating); }
+:where(.text-\[9px\], .text-\[10px\]) { font-size: 0.625rem; }
+:where(.text-\[11px\]) { font-size: 0.6875rem; }
+.material-symbols-outlined:is(.text-\[13px\], .text-\[14px\], .text-\[15px\], .text-\[16px\]) {
+  font-size: 1rem;
+}
+
+/* --- Typography Helper Classes --- */
+.font-pixel {
+  font-family: var(--font-pixel) !important;
+}
+
+.font-retro-badge {
+  font-family: var(--font-retro-badge) !important;
+}
+
+.font-mono, .font-code {
+  font-family: var(--font-mono) !important;
+}
+
+.font-headline {
+  font-family: var(--font-headline) !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.15rem; }
+
+/* --- Container --- */
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-md);
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0 var(--space-lg);
+  }
+}
+
+/* --- Primary & Secondary Buttons --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: 8px 16px;
+  border-radius: var(--btn-radius);
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn--primary, .btn-arcade-crimson {
+  background: var(--arcade-crimson);
+  color: #ffffff !important;
+  border: 1px solid var(--arcade-crimson);
+}
+
+.btn--primary:hover, .btn-arcade-crimson:hover {
+  background: var(--wine-crimson);
+  border-color: var(--wine-crimson);
+}
+
+.btn--primary:active, .btn-arcade-crimson:active {
+  transform: translateY(0);
+}
+
+.btn--secondary {
+  background: var(--surface-card);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+}
+
+.btn--secondary:hover {
+  background: var(--surface-elevated);
+  border-color: var(--slate-gray);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--slate-gray);
+}
+
+.btn--ghost:hover {
+  color: var(--pure-white);
+  background: var(--surface-card);
+}
+
+.btn--sm {
+  padding: 5px 12px;
+  font-size: 0.8rem;
+}
+
+.btn--lg {
+  padding: 12px 24px;
+  font-size: 1.05rem;
+}
+
+/* --- Metacritic Pills --- */
+.metacritic-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-retro-badge);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  line-height: 1;
+}
+
+.metacritic-badge--high {
+  background: var(--metacritic-high-bg);
+  color: var(--metacritic-high);
+  border: 1px solid var(--metacritic-high-border);
+}
+
+.metacritic-badge--med {
+  background: var(--metacritic-med-bg);
+  color: var(--metacritic-med);
+  border: 1px solid var(--metacritic-med-border);
+}
+
+.metacritic-badge--low {
+  background: var(--metacritic-low-bg);
+  color: var(--metacritic-low);
+  border: 1px solid var(--metacritic-low-border);
+}
+
+/* --- Status Badges --- */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-retro-badge);
+  font-size: 8px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-badge--playing {
+  background: var(--status-playing-bg);
+  color: var(--status-playing);
+  border: 1px solid var(--status-playing-border);
+}
+
+.status-badge--played {
+  background: var(--status-played-bg);
+  color: var(--status-played);
+  border: 1px solid var(--status-played-border);
+}
+
+.status-badge--want {
+  background: var(--status-want-bg);
+  color: var(--status-want);
+  border: 1px solid var(--status-want-border);
+}
+
+/* --- Page wrapper --- */
+.page {
+  flex: 1;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Animations --- */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in-up {
+  animation: fadeInUp 300ms ease forwards;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.game-request { display: grid; gap: .7rem; margin: 1rem auto; max-width: 30rem; text-align: left; }
+.game-request label { display: grid; gap: .2rem; }
+.game-request input, .game-request textarea { padding: .5rem; color: var(--text-primary); background: var(--bg-primary); border: 1px solid currentColor; }
+.catalog-credits { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; padding: 1rem; font-size: .8rem; }

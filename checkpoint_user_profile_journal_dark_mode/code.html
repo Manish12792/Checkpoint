@@ -1,0 +1,801 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>AlexVance_99 | Checkpoint Gaming Journal &amp; Library</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&amp;family=Pixelify+Sans:wght@400..700&amp;family=Press+Start+2P&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind Script -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "arcade-crimson": "#d92323",
+            "wine-crimson": "#732424",
+            "ink-black": "#0d0d0d",
+            "slate-gray": "#7b7b7b",
+            "surface-base": "#0d0d0d",
+            "surface-card": "#161616",
+            "surface-elevated": "#1e1e1e",
+            "surface-container": "#201f1f",
+            "surface-border": "#2c2c2c",
+            "status-played": "#10b981",
+            "status-playing": "#3b82f6",
+            "status-want": "#d92323",
+            "metacritic-high": "#66cc33",
+            "pure-white": "#ffffff"
+          },
+          "fontFamily": {
+            "pixel": ["'Pixelify Sans'", "sans-serif"],
+            "arcade": ["'Press Start 2P'", "monospace"],
+            "grotesk": ["'Space Grotesk'", "sans-serif"],
+            "mono": ["'JetBrains Mono'", "monospace"]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-surface-base text-[#e5e2e1] antialiased min-h-screen selection:bg-arcade-crimson selection:text-pure-white flex flex-col font-grotesk">
+<!-- ========================================== -->
+<!-- TOP NAVIGATION -->
+<!-- ========================================== -->
+<header class="sticky top-0 z-50 w-full bg-surface-base/95 backdrop-blur-md border-b border-surface-border">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+<!-- Brand & Left Search Cluster -->
+<div class="flex items-center gap-6">
+<a class="font-pixel text-2xl font-bold tracking-tight text-pure-white flex items-center gap-2 group" href="#">
+<span class="w-3.5 h-3.5 bg-arcade-crimson inline-block shadow-sm group-hover:rotate-45 transition-transform"></span>
+<span class="tracking-wide">Checkpoint</span>
+</a>
+<!-- Live Quick Search -->
+<div class="relative hidden sm:block w-72">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-gray">
+<span class="material-symbols-outlined text-[18px]">search</span>
+</div>
+<input class="w-full bg-surface-card border border-surface-border text-pure-white placeholder-slate-gray pl-9 pr-3 py-1.5 rounded text-xs font-grotesk focus:outline-none focus:border-arcade-crimson focus:bg-surface-elevated transition-colors" placeholder="Search 800,000+ games..." type="text">
+</div>
+</div>
+<!-- Center Links -->
+<nav class="hidden md:flex items-center space-x-6">
+<a class="text-slate-gray font-medium text-sm hover:text-pure-white transition-colors" href="#">Home</a>
+<a class="text-slate-gray font-medium text-sm hover:text-pure-white transition-colors" href="#">Discover</a>
+<a class="text-slate-gray font-medium text-sm hover:text-pure-white transition-colors" href="#">Playlists</a>
+<a class="text-slate-gray font-medium text-sm hover:text-pure-white transition-colors" href="#">Reviews</a>
+</nav>
+<!-- Trailing Badges & Actions -->
+<div class="flex items-center gap-3">
+<!-- Mature 18+ Indicator -->
+<span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-surface-card border border-surface-border font-mono text-[11px] text-pure-white">
+<span class="w-1.5 h-1.5 rounded-full bg-arcade-crimson"></span>
+        Mature 18+
+      </span>
+<!-- Log Game Primary Button -->
+<button type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono font-semibold bg-surface-card text-slate-300 border border-surface-border hover:border-slate-gray hover:text-pure-white transition-colors cursor-pointer" title="Switch to Light Mode"><span class="text-amber-400">☀️</span><span class="">Light Mode</span></button><button class="bg-arcade-crimson hover:bg-red-700 text-pure-white px-3.5 py-1.5 rounded font-pixel text-sm font-bold flex items-center gap-1.5 transition-all shadow-[0_2px_8px_rgba(217,35,35,0.35)] active:scale-95">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span class="">Log Game</span>
+</button>
+<!-- Notification Bell Icon -->
+<button class="p-2 text-slate-gray hover:text-pure-white hover:bg-surface-card rounded-md transition-colors">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<!-- Profile Avatar -->
+<div class="w-8 h-8 rounded border-2 border-arcade-crimson overflow-hidden ring-2 ring-surface-border">
+<img alt="User Profile Avatar" class="w-full h-full object-cover" data-alt="Close-up cyberpunk style gamer avatar portrait featuring intense neon red side-lighting, subtle mechanical augmented eye implants, and a dark tactical hoodie set against deep obsidian shadows in high contrast brutalist visual style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP0t6yPPPZfC2lDSCfXjVo8ZKsT7EbA9tUuq98YgQDv7oZNVW5S-eztgmGtV55tgIpEHKrTwWF4s8Fjwy6pvHgnCy6K2HGEmBeXXbBQcevuUweL4K0bVrLuwmw58yttfUWmFMiWgcxdzC562uUz_Pykygx8VeAJrPxSjcnHLK2ZLQgA_oNrhAU3mwEpiKXf0SseUJIqEfMal_hT1BNYjstR-INw6W1pge5OKgWpEydRxCL4xyCgONKqw">
+</div>
+</div>
+</div>
+</header>
+<!-- ========================================== -->
+<!-- HERO BANNER & PROFILE IDENTIFIER -->
+<!-- ========================================== -->
+<section class="relative border-b border-surface-border bg-gradient-to-b from-surface-card via-surface-base to-surface-base">
+<!-- Subtle Retro Grid Texture Backdrop -->
+<div class="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#2c2c2c_1px,transparent_1px)] [background-size:16px_16px]"></div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 relative z-10">
+<div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+<!-- Left Column: User Identity & Level Badge -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+<!-- Avatar Frame with Retro Arcade Corner Border -->
+<div class="relative group">
+<div class="w-24 h-24 sm:w-28 sm:h-28 rounded-md overflow-hidden border-2 border-surface-border group-hover:border-arcade-crimson transition-colors bg-surface-elevated shadow-md ring-4 ring-surface-card">
+<img alt="AlexVance_99 Avatar" class="w-full h-full object-cover" data-alt="Digital cinematic character portrait of an archivist gamer with dark hair, a thoughtful gaze, soft dramatic rim lighting, wearing an obsidian headset in an intimate glowing game room setting filled with subtle red LED accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcc1AYuxb7AVNefBrAcY0UNodUlc5SN7yKD1yplNb1ij_DYTNIRSsZkGIidVL13wDrZ7EyCBoSgOJIzxKquBdFzVr5jcPIzW3UjsboJOX4elzt7cRz69dCzkRFGYW_lgUnFQ19euzFSelVFjDuSIC_p5OtUd3De4qhwuTVQ93rxCbz4G2KNVVS1OsZSpvIJsgE6--yEiUQVviLH5NXr3vCtxqOjJm2xQj_OICa2siCq03QMongmYtoWg">
+</div>
+<!-- Pixel Level Badge -->
+<div class="absolute -bottom-2 -right-2 bg-arcade-crimson text-pure-white font-arcade text-[10px] px-2 py-1 rounded shadow-md border-2 border-surface-card tracking-tight">
+            LVL 34
+          </div>
+</div>
+<!-- User Details Metadata -->
+<div class="space-y-1.5">
+<div class="flex flex-wrap items-center gap-2">
+<h1 class="font-pixel text-3xl sm:text-4xl text-pure-white tracking-wide font-bold">AlexVance_99</h1>
+<span class="px-2.5 py-0.5 bg-wine-crimson text-pure-white rounded font-pixel text-xs tracking-wider font-semibold uppercase shadow-xs">
+              ARCHIVIST
+            </span>
+<span class="px-2 py-0.5 bg-surface-card border border-surface-border text-slate-gray font-mono text-xs rounded">
+              Age 26
+            </span>
+</div>
+<p class="text-sm font-normal text-slate-gray max-w-xl leading-relaxed">
+            Cataloging narrative CRPGs, retro survival horror, and deep atmospheric immersive sims. Firebase cloud-synced reviewer.
+          </p>
+<div class="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-gray pt-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-slate-gray">calendar_today</span>
+<span class="">Joined Oct 2023</span>
+</div>
+<div class="flex items-center gap-1 text-emerald-400 font-semibold">
+<span class="material-symbols-outlined text-[16px]">cloud_done</span>
+<span class="">Firestore Synced</span>
+</div>
+<div class="flex items-center gap-1 text-arcade-crimson font-medium">
+<span class="material-symbols-outlined text-[16px]">lock_open</span>
+<span class="">RAWG 18+ Unlocked</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Secondary Actions -->
+<div class="flex items-center gap-2 w-full sm:w-auto">
+<button class="flex-1 sm:flex-none px-4 py-2 bg-surface-card hover:bg-surface-elevated border border-surface-border hover:border-slate-gray text-pure-white rounded font-medium text-xs flex items-center justify-center gap-2 transition-all shadow-xs">
+<span class="material-symbols-outlined text-[18px] text-slate-gray">settings</span>
+<span class="">Edit Profile &amp; Settings</span>
+</button>
+<button class="p-2 bg-surface-card hover:bg-surface-elevated border border-surface-border hover:border-slate-gray text-slate-gray hover:text-pure-white rounded transition-colors shadow-xs" title="Share Archival Log">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- JOURNAL SUMMARY STATS & RATING HISTOGRAM -->
+<!-- ========================================== -->
+<section class="border-b border-surface-border bg-surface-card">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+<!-- Numerical Key Metrics with Pixel Typography -->
+<div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-5 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-surface-border">
+<!-- Stat: Played -->
+<div class="px-2 py-1 text-left sm:text-center">
+<div class="font-pixel text-3xl sm:text-4xl text-pure-white leading-none font-bold">142</div>
+<div class="text-[11px] font-mono text-slate-gray uppercase tracking-wider mt-1.5 flex items-center sm:justify-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-status-played">check_circle</span>
+<span class="">Played</span>
+</div>
+</div>
+<!-- Stat: Playing -->
+<div class="px-2 py-1 text-left sm:text-center">
+<div class="font-pixel text-3xl sm:text-4xl text-status-playing leading-none font-bold">4</div>
+<div class="text-[11px] font-mono text-slate-gray uppercase tracking-wider mt-1.5 flex items-center sm:justify-center gap-1">
+<span class="w-2 h-2 rounded-full bg-status-playing animate-pulse"></span>
+<span class="">Playing</span>
+</div>
+</div>
+<!-- Stat: Reviews -->
+<div class="px-2 py-1 text-left sm:text-center">
+<div class="font-pixel text-3xl sm:text-4xl text-pure-white leading-none font-bold">38</div>
+<div class="text-[11px] font-mono text-slate-gray uppercase tracking-wider mt-1.5 flex items-center sm:justify-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-slate-gray">rate_review</span>
+<span class="">Reviews</span>
+</div>
+</div>
+<!-- Stat: Liked -->
+<div class="px-2 py-1 text-left sm:text-center">
+<div class="font-pixel text-3xl sm:text-4xl text-arcade-crimson leading-none font-bold">89</div>
+<div class="text-[11px] font-mono text-slate-gray uppercase tracking-wider mt-1.5 flex items-center sm:justify-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-arcade-crimson">favorite</span>
+<span class="">Liked</span>
+</div>
+</div>
+<!-- Stat: Avg Rating -->
+<div class="px-2 py-1 text-left sm:text-center">
+<div class="font-pixel text-3xl sm:text-4xl text-pure-white leading-none flex items-center sm:justify-center font-bold">
+<span class="">4.1</span>
+<span class="text-xs font-mono text-slate-gray font-normal">/5</span>
+</div>
+<div class="text-[11px] font-mono text-slate-gray uppercase tracking-wider mt-1.5 flex items-center sm:justify-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-amber-400">star</span>
+<span class="">Avg Rating</span>
+</div>
+</div>
+</div>
+<!-- Rating Distribution Histogram (Col 5) -->
+<div class="lg:col-span-5 bg-surface-base border border-surface-border p-4 rounded-lg shadow-inner">
+<div class="flex items-center justify-between mb-2">
+<span class="font-pixel text-xs text-pure-white tracking-wider uppercase font-bold">Rating Spread (142 Logs)</span>
+<div class="flex items-center gap-1 text-amber-400 font-mono text-xs font-semibold">
+<span class="material-symbols-outlined text-[15px] fill-current">star</span>
+<span class="">Weighted 4.1</span>
+</div>
+</div>
+<!-- Pixel-styled Micro Histogram Graphic -->
+<div class="flex items-end gap-1.5 h-16 pt-2 px-1 border-b border-surface-border">
+<!-- 0.5 -->
+<div class="flex-1 flex flex-col items-center gap-1 group relative">
+<div class="w-full bg-[#2a2a2a] rounded-t group-hover:bg-arcade-crimson transition-all" style="height: 6%;"></div>
+<div class="hidden group-hover:block absolute -top-7 bg-surface-elevated text-pure-white text-[10px] px-1 py-0.5 rounded shadow z-20 font-mono border border-surface-border">2</div>
+</div>
+<!-- 1.0 -->
+<div class="flex-1 flex flex-col items-center gap-1 group relative">
+<div class="w-full bg-[#2a2a2a] rounded-t group-hover:bg-arcade-crimson transition-all" style="height: 10%;"></div>
+<div class="hidden group-hover:block absolute -top-7 bg-surface-elevated text-pure-white text-[10px] px-1 py-0.5 rounded shadow z-20 font-mono border border-surface-border">4</div>
+</div>
+<!-- 1.5 -->
+<div class="flex-1 flex flex-col items-center gap-1 group relative">
+<div class="w-full bg-[#2a2a2a] rounded-t group-hover:bg-arcade-crimson transition-all" style="height: 8%;"></div>
+<div class="hidden group-hover:block absolute -top-7 bg-surface-elevated text-pure-white text-[10px] px-1 py-0.5 rounded shadow z-20 font-mono border border-surface-border">3</div>
+</div>
+<!-- 2.0 -->
+<div class="flex-1 flex flex-col items-center gap-1 group relative">
+<div class="w-full bg-[#2a2a2a] rounded-t group-hover:bg-arcade-crimson transition-all" style="height: 18%;"></div>
+<div class="hidden group-hover:block absolute -top-7 bg-surface-elevated text-pure-white text-[10px] px-1 py-0.5 rounded shadow z-20 font-mono border border-surface-border">8</div>
+</div>
+<!-- 2.5 -->
+<div class="flex-1 flex flex-col items-center gap-1 group relative">
+<div class="w-full bg-[#2a2a2a] rounded-t group-hover:bg-arcade-crimson transition-all" style="height: 24%;"></div>
+<div class="hidden group-hover:block absolute -top-7 bg-surface-elevated text-pure-white text-[10px] px-1 py-0.5 rounded shadow z-20 font-mono border border-surface-border">11</div>
+</div>
+<!-- 3.0 -->
+<div class="flex-1 flex flex-col items-center gap-1 group relative">
+<div class="w-full bg-[#2a2a2a] rounded-t group-hover:bg-arcade-crimson transition-all" style="height: 42%;"></div>
+<div class="hidden group-hover:block absolute -top-7 bg-surface-elevated text-pure-white text-[10px] px-1 py-0.5 rounded shadow z-20 font-mono border border-surface-border">19</div>
+</div>
+<!-- 3.5 -->
+<div class="flex-1 flex flex-col items-center gap-1 group relative">
+<div class="w-full bg-[#353534] rounded-t group-hover:bg-arcade-crimson transition-all" style="height: 58%;"></div>
+<div class="hidden group-hover:block absolute -top-7 bg-surface-elevated text-pure-white text-[10px] px-1 py-0.5 rounded shadow z-20 font-mono border border-surface-border">26</div>
+</div>
+<!-- 4.0 -->
+<div class="flex-1 flex flex-col items-center gap-1 group relative">
+<div class="w-full bg-arcade-crimson rounded-t shadow-[0_0_8px_rgba(217,35,35,0.4)]" style="height: 85%;"></div>
+<div class="hidden group-hover:block absolute -top-7 bg-surface-elevated text-pure-white text-[10px] px-1 py-0.5 rounded shadow z-20 font-mono border border-surface-border">38</div>
+</div>
+<!-- 4.5 -->
+<div class="flex-1 flex flex-col items-center gap-1 group relative">
+<div class="w-full bg-arcade-crimson/85 rounded-t shadow-[0_0_8px_rgba(217,35,35,0.3)]" style="height: 64%;"></div>
+<div class="hidden group-hover:block absolute -top-7 bg-surface-elevated text-pure-white text-[10px] px-1 py-0.5 rounded shadow z-20 font-mono border border-surface-border">29</div>
+</div>
+<!-- 5.0 -->
+<div class="flex-1 flex flex-col items-center gap-1 group relative">
+<div class="w-full bg-[#353534] rounded-t group-hover:bg-arcade-crimson transition-all" style="height: 32%;"></div>
+<div class="hidden group-hover:block absolute -top-7 bg-surface-elevated text-pure-white text-[10px] px-1 py-0.5 rounded shadow z-20 font-mono border border-surface-border">14</div>
+</div>
+</div>
+<div class="flex justify-between text-slate-gray font-mono text-[10px] pt-1">
+<span class="">0.5★</span>
+<span class="">2.5★</span>
+<span class="text-arcade-crimson font-bold">4.0★ (Peak)</span>
+<span class="">5.0★</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- TABBED LIBRARY & JOURNAL NAVIGATION -->
+<!-- ========================================== -->
+<div class="border-b border-surface-border bg-surface-base sticky top-16 z-40">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto no-scrollbar">
+<nav class="flex items-center space-x-8 min-w-max h-12">
+<button class="text-pure-white font-pixel text-base font-bold border-b-2 border-arcade-crimson h-full flex items-center gap-2">
+<span class="">Overview</span>
+</button>
+<button class="text-slate-gray hover:text-pure-white font-medium text-sm transition-colors duration-150 h-full flex items-center gap-1.5">
+<span class="">Currently Playing</span>
+<span class="px-1.5 py-0.2 bg-blue-950/60 border border-blue-800 text-status-playing font-mono text-[11px] rounded">4</span>
+</button>
+<button class="text-slate-gray hover:text-pure-white font-medium text-sm transition-colors duration-150 h-full flex items-center gap-1.5">
+<span class="">Played</span>
+<span class="px-1.5 py-0.2 bg-emerald-950/60 border border-emerald-800 text-status-played font-mono text-[11px] rounded">142</span>
+</button>
+<button class="text-slate-gray hover:text-pure-white font-medium text-sm transition-colors duration-150 h-full flex items-center gap-1.5">
+<span class="">Playlist / Want to Play</span>
+<span class="px-1.5 py-0.2 bg-red-950/60 border border-red-800 text-arcade-crimson font-mono text-[11px] rounded">27</span>
+</button>
+<button class="text-slate-gray hover:text-pure-white font-medium text-sm transition-colors duration-150 h-full flex items-center gap-1.5">
+<span class="">Reviews</span>
+<span class="px-1.5 py-0.2 bg-surface-card border border-surface-border text-slate-gray font-mono text-[11px] rounded">38</span>
+</button>
+<button class="text-slate-gray hover:text-pure-white font-medium text-sm transition-colors duration-150 h-full flex items-center gap-2">
+<span class="">Activity Feed</span>
+</button>
+</nav>
+</div>
+</div>
+<!-- ========================================== -->
+<!-- MAIN EDITORIAL CONTENT CANVAS -->
+<!-- ========================================== -->
+<main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full space-y-10">
+<!-- 1. FAVORITE 4 SHOWCASE -->
+<section>
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-4 bg-arcade-crimson inline-block"></span>
+<h2 class="font-pixel text-xl sm:text-2xl text-pure-white font-bold tracking-tight">Favorite 4 Showcase</h2>
+</div>
+<button class="text-slate-gray hover:text-pure-white font-mono text-xs flex items-center gap-1 transition-colors">
+<span class="">Edit Spotlight</span>
+<span class="material-symbols-outlined text-[14px]">edit</span>
+</button>
+</div>
+<!-- 4-Poster Responsive Grid with Crisp Dark Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<!-- Showcase Poster 1 -->
+<div class="group relative bg-surface-card rounded-lg overflow-hidden border border-surface-border hover:border-arcade-crimson transition-all duration-200 shadow-sm hover:shadow-md">
+<div class="aspect-[3/4] relative overflow-hidden bg-surface-elevated">
+<img alt="Signalis cover art" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Cinematic vertical box art poster of a gritty sci-fi psychological thriller featuring a solitary astronaut explorer gazing into a colossal fractured crimson monolith floating in obsidian outer space, rendered in sharp hyper-detailed high contrast dark mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGnvaMEEZBOFisZMgjreCL78-ubkEd2GJIevq_f3pbTclSKJdDIm7Gy8QP0axOUUr4e8QJvr3rlgRMvHjxF9TzWvaONdYzw_dwSl-YerGPOvVw7NLvyP6vxMdEDHibAwrRx9OJdhjfCyNSUFST1sEu6sY3vs2GCd-Q46yryuOBGSw946RVx0sEj1sT4ijXqQCsqI5ARP55dI0GIhpxLVnjU4B0OhJ8igw3Kibswjjoi3i_RyFXVWVCmA">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-base/90 via-surface-base/20 to-transparent"></div>
+<div class="absolute top-2 right-2 bg-surface-elevated/95 backdrop-blur px-1.5 py-0.5 rounded text-[11px] font-mono text-metacritic-high border border-surface-border font-bold shadow-xs">
+            88
+          </div>
+<div class="absolute bottom-2.5 left-2.5 right-2.5 space-y-1">
+<span class="px-1.5 py-0.5 bg-arcade-crimson text-pure-white font-pixel text-[10px] rounded uppercase tracking-wider font-semibold">
+              All-Time Fav
+            </span>
+<h3 class="font-pixel text-base text-pure-white leading-tight truncate drop-shadow-sm font-bold">Signalis</h3>
+<div class="flex items-center text-amber-400 text-xs">
+              ★★★★★ <span class="text-slate-300 ml-1 font-mono text-[10px]">5.0</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Showcase Poster 2 -->
+<div class="group relative bg-surface-card rounded-lg overflow-hidden border border-surface-border hover:border-arcade-crimson transition-all duration-200 shadow-sm hover:shadow-md">
+<div class="aspect-[3/4] relative overflow-hidden bg-surface-elevated">
+<img alt="Disco Elysium The Final Cut" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Atmospheric vertical box art poster of an industrial dark fantasy roleplaying game depicting a scarred detective detective standing under a solitary rain-slicked sodium vapor street lamp in an abandoned European coastal city with muted slate and dark red highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBO0nbj8TeXOvJKUDIJyWevIrvGy8H1diKslklxq7UySswh8q1fWpFlvlSuwUDyw82fRgJjcu3bfX-s4dbv-QGnV2hqL4YxavdvROHYYfW-sUG_AUO3aOnA0qQatxEb_WKxgNEsc9Ux0pto0v18_NOVsB1rKcs7gHNMQGKd4kmcoyT38349DC9walk3dWNQFi00TFPDf2IQwMvB6PltbhtNtMUmnYeqYTkX1eVhxmclIIVuEXr46hYLeg">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-base/90 via-surface-base/20 to-transparent"></div>
+<div class="absolute top-2 right-2 bg-surface-elevated/95 backdrop-blur px-1.5 py-0.5 rounded text-[11px] font-mono text-metacritic-high border border-surface-border font-bold shadow-xs">
+            97
+          </div>
+<div class="absolute bottom-2.5 left-2.5 right-2.5 space-y-1">
+<span class="px-1.5 py-0.5 bg-wine-crimson text-pure-white font-pixel text-[10px] rounded uppercase tracking-wider font-semibold">
+              Masterpiece
+            </span>
+<h3 class="font-pixel text-base text-pure-white leading-tight truncate drop-shadow-sm font-bold">Disco Elysium: Final Cut</h3>
+<div class="flex items-center text-amber-400 text-xs">
+              ★★★★★ <span class="text-slate-300 ml-1 font-mono text-[10px]">5.0</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Showcase Poster 3 -->
+<div class="group relative bg-surface-card rounded-lg overflow-hidden border border-surface-border hover:border-arcade-crimson transition-all duration-200 shadow-sm hover:shadow-md">
+<div class="aspect-[3/4] relative overflow-hidden bg-surface-elevated">
+<img alt="BioShock Remastered" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Vertical dramatic game box cover illustrating an eerie underwater sunken art-deco city submerged in deep abyssal dark waters with glowing biological amber lights and vintage bathysphere silhouettes in an uncompromising archival gaming art style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRV_Z-tgfRbunrSI03FPKxG1YwPtMvkYV3xjx08PzIgMmJyKRd9Vtk2zJ0257B8w1WIVOBvBjLmxn4FIyXqqbLo3_PmIY9TPYUNrQqegzCWljGe7mUOS-eDhAGUfXRcTMHGnW4nGEruDS82jm6P73k6g41IB2QlizJFW_jgf7MAYO1EEU0P-8z-Zp21mAzNlqYzZ8olQFHt5XNtisGmWP-vqji_F0f7WyrQXN_kP5MrKLX1kIAs_vNpA">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-base/90 via-surface-base/20 to-transparent"></div>
+<div class="absolute top-2 right-2 bg-surface-elevated/95 backdrop-blur px-1.5 py-0.5 rounded text-[11px] font-mono text-metacritic-high border border-surface-border font-bold shadow-xs">
+            96
+          </div>
+<div class="absolute bottom-2.5 left-2.5 right-2.5 space-y-1">
+<span class="px-1.5 py-0.5 bg-wine-crimson text-pure-white font-pixel text-[10px] rounded uppercase tracking-wider font-semibold">
+              Core Influence
+            </span>
+<h3 class="font-pixel text-base text-pure-white leading-tight truncate drop-shadow-sm font-bold">BioShock Remastered</h3>
+<div class="flex items-center text-amber-400 text-xs">
+              ★★★★★ <span class="text-slate-300 ml-1 font-mono text-[10px]">5.0</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Showcase Poster 4 -->
+<div class="group relative bg-surface-card rounded-lg overflow-hidden border border-surface-border hover:border-arcade-crimson transition-all duration-200 shadow-sm hover:shadow-md">
+<div class="aspect-[3/4] relative overflow-hidden bg-surface-elevated">
+<img alt="Elden Ring" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Grimdark epic fantasy vertical cover art featuring a mysterious knight knelt before a massive incandescent golden glowing spectral erdtree amidst an obsidian stormy cliffside terrain with fiery embers and dark red velvet accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbohoydcCbmLg4kuShwsnm88ILlva1-LXoTleSMYoseHNhhyLy6OhKYCW0JxZCYRstyiprgJgj2LLBaIJ-ds_dtSGXN9cI3IMiny8pyOU4H5xKNQ4D8OX2smmcbm8mnXU5tbvHxqOTmUqqQMLHC-5Mk2VKzoOpQLx586zGP7FXOCKh4_iIj9_B4zWboNoJZT0MsOTBXkeg9wv2eig5Xu65VsRA0FJCPalm0mAUJw-REG5N181aF3YSOA">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-base/90 via-surface-base/20 to-transparent"></div>
+<div class="absolute top-2 right-2 bg-surface-elevated/95 backdrop-blur px-1.5 py-0.5 rounded text-[11px] font-mono text-metacritic-high border border-surface-border font-bold shadow-xs">
+            96
+          </div>
+<div class="absolute bottom-2.5 left-2.5 right-2.5 space-y-1">
+<span class="px-1.5 py-0.5 bg-wine-crimson text-pure-white font-pixel text-[10px] rounded uppercase tracking-wider font-semibold">
+              GOTY 2022
+            </span>
+<h3 class="font-pixel text-base text-pure-white leading-tight truncate drop-shadow-sm font-bold">Elden Ring</h3>
+<div class="flex items-center text-amber-400 text-xs">
+              ★★★★★ <span class="text-slate-300 ml-1 font-mono text-[10px]">4.5</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. CURRENTLY PLAYING ACTIVE SHELF -->
+<section>
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-status-playing animate-pulse"></span>
+<h2 class="font-pixel text-xl sm:text-2xl text-pure-white font-bold tracking-tight">Currently Playing Shelf (4)</h2>
+</div>
+<a class="text-status-playing hover:underline font-mono text-xs flex items-center gap-1 font-medium" href="#">
+<span class="">View Detailed Logs</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</a>
+</div>
+<!-- Active Track Cards in Dark Mode -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Active 1: Cyberpunk 2077 -->
+<div class="bg-surface-card border border-surface-border rounded-lg p-3 hover:border-status-playing hover:shadow-sm transition-all flex flex-col justify-between space-y-3">
+<div class="flex gap-3">
+<div class="w-16 h-20 shrink-0 rounded overflow-hidden border border-surface-border bg-surface-elevated">
+<img alt="Cyberpunk 2077" class="w-full h-full object-cover" data-alt="Vertical game cover featuring a neon-drenched dystopian espionage agent in a damaged cybernetic coat against a shadowy futuristic megacity with laser sights and intense crimson light beams." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjiSHxeC9CSrC65dwrewN9Rq47Wd9Wv7JC5auWPTqEDPcogTNb1wrwQtfj2Gr0-Ll6LBUas98Thy9J2eq6Xoq9D2l96dIScgpEtuxCg8Q9yCXvlcNyVC1brW987pDWTeIPCTJioy-ZE1BxxS0K_GMtC4Cp5SviArz3SogkN16IWjumpZDzfYVs8wJjgMwqKrQ_GGX7pOQ7wUQQfLuBWka8rfphNggvYYXBpQaKgyTwhWcHLs7SxFP8xw">
+</div>
+<div class="space-y-1 min-w-0">
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-950/60 border border-blue-800 text-status-playing font-mono text-[10px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-playing"></span>
+              PC / Steam
+            </span>
+<h4 class="font-pixel text-sm text-pure-white truncate font-bold">Cyberpunk 2077</h4>
+<p class="text-xs font-mono text-slate-gray">54.2 hrs logged</p>
+</div>
+</div>
+<div class="pt-2 border-t border-surface-border flex items-center justify-between text-xs">
+<span class="text-[11px] font-mono text-slate-gray">Updated 2 days ago</span>
+<button class="text-pure-white hover:text-status-playing font-mono text-[11px] font-semibold flex items-center gap-1 transition-colors">
+<span class="">Log Progress</span>
+<span class="material-symbols-outlined text-[14px]">edit_note</span>
+</button>
+</div>
+</div>
+<!-- Active 2: Alan Wake 2 -->
+<div class="bg-surface-card border border-surface-border rounded-lg p-3 hover:border-status-playing hover:shadow-sm transition-all flex flex-col justify-between space-y-3">
+<div class="flex gap-3">
+<div class="w-16 h-20 shrink-0 rounded overflow-hidden border border-surface-border bg-surface-elevated">
+<img alt="Alan Wake 2" class="w-full h-full object-cover" data-alt="Moody vertical psychological horror game poster with dual faces overlapping in double exposure surrounded by misty dense pine woods and deep surreal red nightfall lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJdElMGXK0SRGaB_IavZ0LpEtiWdVVSxMTzUWzzgzph8T6_s85OVKv-VL1TKBUfFzDL2ZLq7Nlc7FRoNJFzjYgvcGlkd2tIMKdhvnJ7EkOoc8lG-QN669JGii4KSq0CDn5lP_69bAiAyEFdHXoAvIO__Nt3H8oW_YDnmQ_EkVextk-6WKxGotkhogJ9z0E30OxqKPnLFIL_lgIAJ5DF5VcC8ihrJK1OjhVp5N0LMG-PoDbI5W4F4ySOg">
+</div>
+<div class="space-y-1 min-w-0">
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-950/60 border border-blue-800 text-status-playing font-mono text-[10px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-playing"></span>
+              PS5 / DualSense
+            </span>
+<h4 class="font-pixel text-sm text-pure-white truncate font-bold">Alan Wake 2</h4>
+<p class="text-xs font-mono text-slate-gray">18.5 hrs logged</p>
+</div>
+</div>
+<div class="pt-2 border-t border-surface-border flex items-center justify-between text-xs">
+<span class="text-[11px] font-mono text-slate-gray">Updated yesterday</span>
+<button class="text-pure-white hover:text-status-playing font-mono text-[11px] font-semibold flex items-center gap-1 transition-colors">
+<span class="">Log Progress</span>
+<span class="material-symbols-outlined text-[14px]">edit_note</span>
+</button>
+</div>
+</div>
+<!-- Active 3: Armored Core VI -->
+<div class="bg-surface-card border border-surface-border rounded-lg p-3 hover:border-status-playing hover:shadow-sm transition-all flex flex-col justify-between space-y-3">
+<div class="flex gap-3">
+<div class="w-16 h-20 shrink-0 rounded overflow-hidden border border-surface-border bg-surface-elevated">
+<img alt="Armored Core VI" class="w-full h-full object-cover" data-alt="High tech mech combat game cover with a heavily armed industrial bipedal robot standing on a scorched snowy planetary wasteland facing a towering fiery explosion in a darkroom brutalist color tone." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCutoVfdRhCO_q09Fw9osdDqkKy9v8kdwXKDdYkxo4PbS1A_fEaZ3h_hh4R96AI7_bItD8YyieNoVRJoQ1b-3-ASkvhSDDwBuqyyr2sNsnx4JlSbSejav0nnbsEC7dHvTRjn3Vl1AoeaY228kQi84Sc3GizwtKKH2ZnYuWli3yTQpGNFSl1PP-KhLMSn5KEUBeuKvmZBTqDBHSlVfyMZ5NXyZrLsST189UBSMoQoURrTGOkmQT5W0aA4w">
+</div>
+<div class="space-y-1 min-w-0">
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-950/60 border border-blue-800 text-status-playing font-mono text-[10px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-playing"></span>
+              PC / Steam Deck
+            </span>
+<h4 class="font-pixel text-sm text-pure-white truncate font-bold">Armored Core VI</h4>
+<p class="text-xs font-mono text-slate-gray">32.0 hrs logged</p>
+</div>
+</div>
+<div class="pt-2 border-t border-surface-border flex items-center justify-between text-xs">
+<span class="text-[11px] font-mono text-slate-gray">Updated 4 days ago</span>
+<button class="text-pure-white hover:text-status-playing font-mono text-[11px] font-semibold flex items-center gap-1 transition-colors">
+<span class="">Log Progress</span>
+<span class="material-symbols-outlined text-[14px]">edit_note</span>
+</button>
+</div>
+</div>
+<!-- Active 4: Baldur's Gate 3 -->
+<div class="bg-surface-card border border-surface-border rounded-lg p-3 hover:border-status-playing hover:shadow-sm transition-all flex flex-col justify-between space-y-3">
+<div class="flex gap-3">
+<div class="w-16 h-20 shrink-0 rounded overflow-hidden border border-surface-border bg-surface-elevated">
+<img alt="Baldur's Gate 3" class="w-full h-full object-cover" data-alt="Epic fantasy vertical poster featuring charismatic adventurers and an ominous mind flayer nautiloid ship flying in a stormy sunset sky with dramatic cinematic lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBY-o_gB3DxWS0Cxe0rRJa7KOkChlOawUGjWT8XfxrAloDjjMGSRhlqyKmEj04p07u-aIFj0zt64JInXTJH0HeLydsqV0Ox5H7w3vTUiLw0j92B1aI5gUhMW3ltrpQTnRLQNXKiV0H0L-CtxUZgC9htdiac9ednSDQLbQZ5JrgGsbjmDhXTT6QiVD9u4JVkcxUifgbdiZqOrrJmoxu3SRmjHp7xHTfR8fEUmHb9xI708gvhXrkO3Rf4uQ">
+</div>
+<div class="space-y-1 min-w-0">
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-950/60 border border-blue-800 text-status-playing font-mono text-[10px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-playing"></span>
+              PC / GOG
+            </span>
+<h4 class="font-pixel text-sm text-pure-white truncate font-bold">Baldur's Gate 3</h4>
+<p class="text-xs font-mono text-slate-gray">114.6 hrs logged</p>
+</div>
+</div>
+<div class="pt-2 border-t border-surface-border flex items-center justify-between text-xs">
+<span class="text-[11px] font-mono text-slate-gray">Updated 6 hours ago</span>
+<button class="text-pure-white hover:text-status-playing font-mono text-[11px] font-semibold flex items-center gap-1 transition-colors">
+<span class="">Log Progress</span>
+<span class="material-symbols-outlined text-[14px]">edit_note</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. SPLIT SECTION: PLAYLIST BACKLOG & ACTIVITY FEED -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- LEFT SUB-COLUMN: PERSONAL PLAYLIST / WANT TO PLAY (Col 7) -->
+<section class="lg:col-span-7 space-y-4">
+<div class="flex items-center justify-between border-b border-surface-border pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-arcade-crimson text-[20px]">bookmark</span>
+<h3 class="font-pixel text-lg sm:text-xl text-pure-white font-bold tracking-tight">Curated Backlog (Want to Play)</h3>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-xs font-mono text-slate-gray">Sort:</span>
+<select class="bg-surface-card text-pure-white border border-surface-border text-xs font-mono rounded px-2 py-1 focus:outline-none focus:border-arcade-crimson">
+<option>Recently Added</option>
+<option>RAWG Popularity</option>
+<option>Metascore (High-Low)</option>
+<option>Release Year</option>
+</select>
+</div>
+</div>
+<!-- Playlist Card List -->
+<div class="space-y-2.5">
+<!-- Playlist Item 1 -->
+<div class="bg-surface-card border border-surface-border hover:border-slate-gray rounded-lg p-3 flex items-center justify-between gap-3 group transition-all shadow-xs">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-16 shrink-0 rounded overflow-hidden border border-surface-border bg-surface-elevated">
+<img alt="Hollow Knight Silksong" class="w-full h-full object-cover" data-alt="Vertical moody game cover of an ancient ruined kingdom with an insectoid protagonist bearing a needle sword against an obsidian subterranean cavern with glowing luminescent moss." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmvdmPEtGkEOg7afNt_B8x-QYNNXXTtUP4yVfFyfkVAhB6xfgea6iaAnbmyMkR-drpkaecHsRfBm393Rt338SY2O05vBaqsF6zeSUwaJ1oCZ5U2hZVE9bn50CitlplUu21VsBLNf9bxaMA2Y70x5b5f1iGuq7iNYgge11syX8fmrSIMdeweikQ_5OyRhYogzupiavYCu5vvC67wzwXfCacRt_9l9vcIC65nND7Gu897V6aR_8BJ4kEfA">
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h4 class="font-pixel text-base text-pure-white truncate group-hover:text-arcade-crimson transition-colors font-bold">Hollow Knight: Silksong</h4>
+<span class="text-xs font-mono text-slate-gray">TBA</span>
+</div>
+<div class="flex flex-wrap items-center gap-1.5 mt-1">
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Metroidvania</span>
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Atmospheric</span>
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Controller</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="p-1.5 text-slate-gray hover:text-status-playing hover:bg-surface-elevated rounded transition-colors" title="Move to Playing">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</button>
+<button class="p-1.5 text-slate-gray hover:text-status-played hover:bg-surface-elevated rounded transition-colors" title="Mark as Played">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</button>
+<button class="p-1.5 text-slate-gray hover:text-arcade-crimson hover:bg-surface-elevated rounded transition-colors" title="Remove from Playlist">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Playlist Item 2 -->
+<div class="bg-surface-card border border-surface-border hover:border-slate-gray rounded-lg p-3 flex items-center justify-between gap-3 group transition-all shadow-xs">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-16 shrink-0 rounded overflow-hidden border border-surface-border bg-surface-elevated">
+<img alt="SOMA" class="w-full h-full object-cover" data-alt="Vertical box art of an underwater deep ocean psychological survival title with an isolation submersible illuminating strange alien trench biology in pitch black waters." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZ1r8s-Fy__nlYmlhf5TR0Y6v1uZn1XKhv5Ht07DF1j1KELTS5L-k_r0laZcvfVTRvophDlyIdX9c4e-GzWtmkQH-uxIRrYEeryh6KGQRseuwyEdMWlrMNlLfCGLKVvHC7P9hO_SUQ5Iq0L6jJ9jmh6St3HPTT0Hp-PglFYieTATMeNxcki1eFulxx7UY-enB4vQKfDnWYGOh-jZ-cWATFt1Edxs69bFVUFFuBIMgjL_KQVhqmpaaDsg">
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h4 class="font-pixel text-base text-pure-white truncate group-hover:text-arcade-crimson transition-colors font-bold">SOMA</h4>
+<span class="text-xs font-mono text-slate-gray">2015</span>
+<span class="text-[10px] font-mono text-metacritic-high font-bold px-1 bg-surface-base border border-surface-border rounded">84</span>
+</div>
+<div class="flex flex-wrap items-center gap-1.5 mt-1">
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Sci-Fi</span>
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Horror</span>
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Story Rich</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="p-1.5 text-slate-gray hover:text-status-playing hover:bg-surface-elevated rounded transition-colors" title="Move to Playing">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</button>
+<button class="p-1.5 text-slate-gray hover:text-status-played hover:bg-surface-elevated rounded transition-colors" title="Mark as Played">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</button>
+<button class="p-1.5 text-slate-gray hover:text-arcade-crimson hover:bg-surface-elevated rounded transition-colors" title="Remove from Playlist">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Playlist Item 3 -->
+<div class="bg-surface-card border border-surface-border hover:border-slate-gray rounded-lg p-3 flex items-center justify-between gap-3 group transition-all shadow-xs">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-16 shrink-0 rounded overflow-hidden border border-surface-border bg-surface-elevated">
+<img alt="Control Ultimate Edition" class="w-full h-full object-cover" data-alt="Vertical cover of an experimental narrative game set inside a brutalist concrete bureaucratic government agency building with geometric shifting walls and floating agents in red aura." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZTZrAMTU70MuIJO6MBuZSZZIthrNiPH063DsGANN7FQzcx0OV585YfkxNm4pVI3crIMKB1zqP1ChK_eWzPtNiHPXWd62zSU64GpRCYdVuzB1_atp71BFaE_3y0kN_IQV_u5gs-tcB-0k-aR98uw0Vc5i9C9NpzWk_HE5QJ_2O_P54KxxJKU1_xgU-UkFV6axBMhLoeCXg36NyVRztCdJ4DW7Ig3Qwm-sT7-dw0ROB5odfIY1Hk1UmNw">
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h4 class="font-pixel text-base text-pure-white truncate group-hover:text-arcade-crimson transition-colors font-bold">Control: Ultimate Edition</h4>
+<span class="text-xs font-mono text-slate-gray">2020</span>
+<span class="text-[10px] font-mono text-metacritic-high font-bold px-1 bg-surface-base border border-surface-border rounded">85</span>
+</div>
+<div class="flex flex-wrap items-center gap-1.5 mt-1">
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Action</span>
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Supernatural</span>
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Ray Tracing</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="p-1.5 text-slate-gray hover:text-status-playing hover:bg-surface-elevated rounded transition-colors" title="Move to Playing">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</button>
+<button class="p-1.5 text-slate-gray hover:text-status-played hover:bg-surface-elevated rounded transition-colors" title="Mark as Played">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</button>
+<button class="p-1.5 text-slate-gray hover:text-arcade-crimson hover:bg-surface-elevated rounded transition-colors" title="Remove from Playlist">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Playlist Item 4 -->
+<div class="bg-surface-card border border-surface-border hover:border-slate-gray rounded-lg p-3 flex items-center justify-between gap-3 group transition-all shadow-xs">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-16 shrink-0 rounded overflow-hidden border border-surface-border bg-surface-elevated">
+<img alt="Bloodborne" class="w-full h-full object-cover" data-alt="Vertical box art of a gothic Victorian horror action game depicting a coat-wearing beast hunter holding a saw cleaver against a giant blood-red full moon over cathedral spires." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-cj-wJfg2R3SXoAx49hNzTA_6FtUSmQJqeX1oDnZOOlz-mrRg62TQIOZGvvp320jGsFONZa4EjK3HlHgON4Vk8geM6wWhdlYEOcWtBSgCW07jrhleMlk2ILS1mpN5-W0Q6-wqMK_s_-eJd7wORi3jP7WJjoxpoKE5U61A-cLJS05lJekqqqxXy3DuiWFId-l93jDKjDj87oubVAuC5mHaL2dNSSwcsJXn2z2igBiiNxhDDg-vPWp_Ng">
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h4 class="font-pixel text-base text-pure-white truncate group-hover:text-arcade-crimson transition-colors font-bold">Bloodborne</h4>
+<span class="text-xs font-mono text-slate-gray">2015</span>
+<span class="text-[10px] font-mono text-metacritic-high font-bold px-1 bg-surface-base border border-surface-border rounded">92</span>
+</div>
+<div class="flex flex-wrap items-center gap-1.5 mt-1">
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Souls-like</span>
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">Lovecraftian</span>
+<span class="px-1.5 py-0.2 bg-surface-elevated text-slate-gray border border-surface-border font-mono text-[10px] rounded">PS4</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="p-1.5 text-slate-gray hover:text-status-playing hover:bg-surface-elevated rounded transition-colors" title="Move to Playing">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</button>
+<button class="p-1.5 text-slate-gray hover:text-status-played hover:bg-surface-elevated rounded transition-colors" title="Mark as Played">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</button>
+<button class="p-1.5 text-slate-gray hover:text-arcade-crimson hover:bg-surface-elevated rounded transition-colors" title="Remove from Playlist">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+</div>
+<div class="pt-2 text-center">
+<button class="text-arcade-crimson hover:underline font-mono text-xs font-semibold">
+          View All 27 Playlist Items →
+        </button>
+</div>
+</section>
+<!-- RIGHT SUB-COLUMN: RECENT REVIEWS & ACTIVITY FEED (Col 5) -->
+<section class="lg:col-span-5 space-y-4">
+<div class="flex items-center justify-between border-b border-surface-border pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-amber-500 text-[20px]">history_edu</span>
+<h3 class="font-pixel text-lg sm:text-xl text-pure-white font-bold tracking-tight">Recent Activity &amp; Reviews</h3>
+</div>
+<span class="text-xs font-mono text-slate-gray">Chronological</span>
+</div>
+<!-- Activity Timeline Cards -->
+<div class="space-y-3">
+<!-- Activity Item 1: Review Card -->
+<div class="bg-surface-card border border-surface-border rounded-lg p-3.5 space-y-2 shadow-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 bg-surface-elevated border border-surface-border text-slate-gray font-mono text-[10px] rounded uppercase font-semibold">Review</span>
+<span class="text-amber-400 font-mono text-xs font-bold">★★★★★ 4.5</span>
+</div>
+<span class="font-mono text-[11px] text-slate-gray">2 days ago</span>
+</div>
+<div>
+<h4 class="font-pixel text-sm text-pure-white font-bold">Armored Core VI: Fires of Rubicon</h4>
+<p class="text-xs text-pure-white/80 mt-1 italic leading-relaxed">
+              "The kinetic feel of thruster management and assembly customization is unmatched. The final boss of Chapter 1 was a masterclass in rhythm."
+            </p>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-surface-border text-[11px] text-slate-gray">
+<div class="flex items-center gap-1 font-mono">
+<span class="material-symbols-outlined text-[14px] text-arcade-crimson">favorite</span>
+<span class="">Liked by 14 users</span>
+</div>
+<span class="text-[10px] font-mono text-status-playing font-medium">Marked: Playing</span>
+</div>
+</div>
+<!-- Activity Item 2: Status Mark (Completed) -->
+<div class="bg-surface-card border border-surface-border rounded-lg p-3 flex items-center justify-between shadow-xs">
+<div class="flex items-center gap-3">
+<div class="w-8 h-10 rounded overflow-hidden border border-surface-border bg-surface-elevated shrink-0">
+<img alt="Game Thumb" class="w-full h-full object-cover" data-alt="Vertical minimalist dark game cover with a shadowy protagonist and glowing red neon wireframe symbols." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcu5H4yA4Y-8ZpMdqDj_u45yESX7YqHoWTBBszhO20ALS9l3v7cF5Y-UeWHei5HamEGid6X9nccARwzxtQSqXLnveIn8H8km18Apdz7ns0Hc15p3ffQxZHFdR86PUC_HkZheCYdfblRf6SpgiUQpQH9OZNm78oTz2Ss5FNTP97GE3rTYJ_QlpEBwYj9AuASZS-z7y7iVpsOpOjrs-YfK1a26HZQR3La8rfvNS44fdpQX_1s-wT1mXd7Q">
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="text-status-played material-symbols-outlined text-[16px]">check_circle</span>
+<span class="text-xs font-pixel text-pure-white font-bold">Marked as Played</span>
+</div>
+<p class="text-xs text-slate-gray font-normal">System Shock Remake (31 hrs)</p>
+</div>
+</div>
+<span class="font-mono text-[11px] text-slate-gray">Nov 2</span>
+</div>
+<!-- Activity Item 3: Liked a Game -->
+<div class="bg-surface-card border border-surface-border rounded-lg p-3 flex items-center justify-between shadow-xs">
+<div class="flex items-center gap-3">
+<div class="w-8 h-10 rounded overflow-hidden border border-surface-border bg-surface-elevated shrink-0">
+<img alt="Game Thumb" class="w-full h-full object-cover" data-alt="Vertical indie box cover with dense cyberpunk pixel art skyscrapers and glowing neon rain puddles." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0YhNZgaI3-crYmePhiJ6pvcgjgg8q2SnOVwGI-g_pIXcEbVwUcHREiVB4sLX7f9mcGAQSxK4tkc4E3Hz4GtE-otkkOhULt5Fg6sW8q28JwSbWtMKiIrTyn_tBpdRcfMtvoUmL8i9FxGgSUuYE_A7dxIl7FdnMgWzLXcClvy7ecCvZFATysCZdypi2XL6fD6-O_a06qBytY1o9MUvGeojkGmWbHG2IC64J8nyi9BvEzGgAVnwPDrD1Cw">
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="text-arcade-crimson material-symbols-outlined text-[16px]">favorite</span>
+<span class="text-xs font-pixel text-pure-white font-bold">Liked Game</span>
+</div>
+<p class="text-xs text-slate-gray font-normal">Norco (Geographic Gothic Point &amp; Click)</p>
+</div>
+</div>
+<span class="font-mono text-[11px] text-slate-gray">Oct 28</span>
+</div>
+<!-- Activity Item 4: Review Card with Spoiler Filter -->
+<div class="bg-surface-card border border-surface-border rounded-lg p-3.5 space-y-2 shadow-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 bg-surface-elevated border border-surface-border text-slate-gray font-mono text-[10px] rounded uppercase font-semibold">Review</span>
+<span class="text-amber-400 font-mono text-xs font-bold">★★★★★ 5.0</span>
+</div>
+<span class="font-mono text-[11px] text-slate-gray">Oct 19</span>
+</div>
+<div>
+<h4 class="font-pixel text-sm text-pure-white font-bold">Signalis</h4>
+<div class="relative mt-1 cursor-pointer group/spoiler">
+<p class="text-xs text-slate-gray blur-sm group-hover/spoiler:blur-none transition-all">
+                "The cycle repeats itself in the memory sequence where Elster discovers Ariane's true condition in the cryogenic tank..."
+              </p>
+<div class="absolute inset-0 flex items-center justify-center group-hover/spoiler:opacity-0 transition-opacity">
+<span class="px-2 py-0.5 bg-surface-elevated text-arcade-crimson border border-surface-border font-mono text-[10px] rounded font-semibold">
+                  ⚠️ Contains Spoilers (Hover to reveal)
+                </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-surface-border text-[11px] text-slate-gray">
+<div class="flex items-center gap-1 font-mono">
+<span class="material-symbols-outlined text-[14px] text-arcade-crimson">favorite</span>
+<span class="">Liked by 42 users</span>
+</div>
+<span class="text-[10px] font-mono text-status-played font-medium">Status: Completed</span>
+</div>
+</div>
+</div>
+<div class="pt-2 text-center">
+<button class="text-slate-gray hover:text-pure-white font-mono text-xs transition-colors">
+          Load Older History...
+        </button>
+</div>
+</section>
+</div>
+</main>
+<!-- ========================================== -->
+<!-- FOOTER -->
+<!-- ========================================== -->
+<footer class="w-full border-t border-surface-border mt-16 py-8 bg-surface-base">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+<!-- Brand & Copyright -->
+<div class="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+<a class="font-pixel text-lg font-bold text-pure-white flex items-center gap-1.5" href="#">
+<span class="w-2.5 h-2.5 bg-arcade-crimson inline-block"></span>
+<span class="">Checkpoint</span>
+</a>
+<span class="hidden sm:inline text-surface-border">|</span>
+<p class="text-xs font-normal text-slate-gray">
+        © 2024 Checkpoint. Powered by RAWG Video Games Database. All rights reserved.
+      </p>
+</div>
+<!-- Links List -->
+<div class="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-gray">
+<a class="hover:text-pure-white transition-colors" href="#">About</a>
+<a class="hover:text-pure-white transition-colors" href="#">RAWG API Data</a>
+<a class="hover:text-pure-white transition-colors" href="#">Privacy Policy</a>
+<a class="hover:text-pure-white transition-colors" href="#">Terms of Service</a>
+<a class="hover:text-pure-white transition-colors" href="#">Community Guidelines</a>
+<a class="hover:text-pure-white transition-colors" href="#">Support</a>
+</div>
+</div>
+</footer>
+
+
+</body></html>

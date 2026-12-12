@@ -1,0 +1,66 @@
+// One bounded queue per upstream. Retries re-enter the queue and respect cooldowns.
+export class ApiError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+export function transport({ fetcher = fetch, interval = 300, timeout = 6000,
+  wait = ms => new Promise(resolve => setTimeout(resolve, ms)), now = Date.now } = {}) {
+  let tail = Promise.resolve(), nextStart = 0, pending = 0;
+  async function once(url, options) {
+    if (pending >= 48) throw new ApiError(503, 'Provider queue is busy');
+    pending++;
+    const task = tail.then(async () => {
+      if (cooldown > now()) throw new ApiError(429, 'Provider is cooling down');
+      if (nextStart > now()) await wait(nextStart - now());
+      nextStart = now() + interval;
+      let response;
+      try {
+        response = await fetcher(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(timeout) });
+        if (response.status === 429) {
+          const value = response.headers.get('retry-after');
+          const seconds = value && /^\d+$/.test(value) ? Number(value) : 0;
+          const until = seconds ? now() + 1000 * seconds : Date.parse(value);
+          nextStart = Math.max(nextStart, Number.isFinite(until) ? until : now() + 1000);
+          // Reject queued calls during a long provider cooldown.
+          if (nextStart - now() > 3000) cooldown = nextStart;
+        }
+        if (!response.ok) throw new ApiError(response.status, 'Provider request failed');
+        return await response.json();
+      } catch (error) {
+        if (error instanceof ApiError) throw error;
+        throw new ApiError(502, 'Provider connection failed');
+      }
+    });
+    tail = task.catch(() => {});
+    try { return await task; } finally { pending--; }
+  }
+  let cooldown = 0;
+  return async (url, options = {}) => {
+    for (let attempt = 0; ; attempt++) {
+      if (cooldown > now()) throw new ApiError(429, 'Provider is cooling down');
+      try { return await once(url, options); } catch (error) {
+        if (attempt >= 2 || (error.status !== 429 && error.status < 500)) throw error;
+        await wait(250 * 2 ** attempt);
+      }
+    }
+  };
+}
+
+export function memo(limit = 300) {
+  const entries = new Map();
+  return (key, ttl, fn) => {
+    const hit = entries.get(key);
+    if (hit && hit.until > Date.now()) return hit.promise;
+    const entry = { until: Infinity };
+    entry.promise = Promise.resolve().then(fn).then(value => {
+      entry.until = Date.now() + ttl;
+      return value;
+    }, error => {
+      if (entries.get(key) === entry) entries.delete(key);
+      throw error;
+    });
+    if (entries.size >= limit) entries.delete(entries.keys().next().value);
+    entries.set(key, entry);
+    return entry.promise;
+  };
+}
