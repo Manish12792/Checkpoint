@@ -57,15 +57,16 @@ export default function GameDetail({
     setRevealedSpoiler(false);
     setScreenshotIndex(0);
     window.scrollTo(0,0);
-    getGameDetails(id,signal).then(async g=>{
+    getGameDetails(id,signal).then(g=>{
       if (signal.aborted) return;
       if (id !== g.id) { navigate('/game/'+g.id,{replace:true}); return; }
       if (!filterMatureGames([g],user).length) { setGame({restricted:true}); return; }
       const mapped = g.externalIds.steam.length || g.externalIds.steamGridDb.length;
-      const selectedArt = mapped ? await getArtwork(g.id,signal).catch(()=>null) : null;
-      if (signal.aborted) return;
-      setArt(selectedArt);
       setGame(g);
+      if (mapped) {
+        getArtwork(g.id,signal).then(asset=>{if (!signal.aborted) setArt(asset);})
+          .catch(()=>{if (!signal.aborted) setArt(null);});
+      } else setArt(null);
       getRelated(g.id,signal).then(rows=>{if (!signal.aborted) setSimilarGames(filterMatureGames(rows,user));}).catch(()=>{});
       if (auth.currentUser) auth.currentUser.getIdToken().then(token=>getCommunity(g.id,token,signal))
         .then(c=>{if (!signal.aborted) setCommunity(c);}).catch(()=>{if (!signal.aborted) setCommunity({unavailable:true});});
@@ -175,7 +176,7 @@ export default function GameDetail({
       <section className="stitch-detail-hero-section">
         {/* Key art panoramic backdrop */}
         <div className="stitch-detail-hero-bg">
-          {art !== undefined && (art?.assets?.hero?.[0] || game.hero) && (
+          {(art?.assets?.hero?.[0] || game.hero) && (
             <GameImage className="stitch-detail-backdrop-image" style={{width:'100%',height:'100%',objectFit:'cover'}}
               src={art?.assets?.hero?.[0]?.url || game.hero} fallback={game.hero} alt="" />
           )}
@@ -199,7 +200,7 @@ export default function GameDetail({
             {/* Cover Art Box (3:4) */}
             <div className="stitch-detail-cover-col">
               <div className="stitch-detail-cover-wrapper aspect-[3/4]">
-                {art === undefined ? <div className="stitch-detail-cover-placeholder skeleton" aria-label="Loading cover"/> : (art?.assets?.cover?.[0] || game.background_image) ? (
+                {art === undefined && !game.background_image ? <div className="stitch-detail-cover-placeholder skeleton" aria-label="Loading cover"/> : (art?.assets?.cover?.[0] || game.background_image) ? (
                   <GameImage
                     src={art?.assets?.cover?.[0]?.url || game.background_image} fallback={[game.background_image,game.coverSources?.rawg]}
                     alt={game.name}

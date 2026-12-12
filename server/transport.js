@@ -1,21 +1,24 @@
+import { timed } from './timing.js';
+
 // One bounded queue per upstream. Retries re-enter the queue and respect cooldowns.
 export class ApiError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 
-export function transport({ fetcher = fetch, interval = 300, timeout = 6000,
+export function transport({ fetcher = fetch, interval = 300, timeout = 6000, metric = 'upstream',
   wait = ms => new Promise(resolve => setTimeout(resolve, ms)), now = Date.now } = {}) {
   let tail = Promise.resolve(), nextStart = 0, pending = 0;
-  async function once(url, options) {
+  async function once(url, options, deadline) {
     if (pending >= 48) throw new ApiError(503, 'Provider queue is busy');
     pending++;
     const task = tail.then(async () => {
       if (cooldown > now()) throw new ApiError(429, 'Provider is cooling down');
+      if (Math.max(now(),nextStart) >= deadline) throw new ApiError(503,'Provider request budget exceeded');
       if (nextStart > now()) await wait(nextStart - now());
       nextStart = now() + interval;
       let response;
       try {
-        response = await fetcher(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(timeout) });
+        response = await fetcher(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(Math.max(1, Math.min(timeout,deadline-now()))) });
         if (response.status === 429) {
           const value = response.headers.get('retry-after');
           const seconds = value && /^\d+$/.test(value) ? Number(value) : 0;
@@ -35,15 +38,26 @@ export function transport({ fetcher = fetch, interval = 300, timeout = 6000,
     try { return await task; } finally { pending--; }
   }
   let cooldown = 0;
-  return async (url, options = {}) => {
-    for (let attempt = 0; ; attempt++) {
-      if (cooldown > now()) throw new ApiError(429, 'Provider is cooling down');
-      try { return await once(url, options); } catch (error) {
-        if (attempt >= 2 || (error.status !== 429 && error.status < 500)) throw error;
-        await wait(250 * 2 ** attempt);
+  return (url, options = {}) => timed(metric, async () => {
+    // Include queueing and backoff. Expired queue entries never start a fetch.
+    const budget=2*timeout+1000;
+    const deadline=now()+budget;
+    let timer;
+    const expired=new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new ApiError(503,'Provider request budget exceeded')),budget);
+    });
+    async function run() {
+      for (let attempt = 0; ; attempt++) {
+        if (cooldown > now()) throw new ApiError(429, 'Provider is cooling down');
+        if (now()>=deadline) throw new ApiError(503,'Provider request budget exceeded');
+        try { return await once(url, options, deadline); } catch (error) {
+          if (attempt >= 2 || (error.status !== 429 && error.status < 500)) throw error;
+          await wait(250 * 2 ** attempt);
+        }
       }
     }
-  };
+    try { return await Promise.race([run(),expired]); } finally { clearTimeout(timer); }
+  });
 }
 
 export function memo(limit = 300) {
@@ -53,7 +67,7 @@ export function memo(limit = 300) {
     if (hit && hit.until > Date.now()) return hit.promise;
     const entry = { until: Infinity };
     entry.promise = Promise.resolve().then(fn).then(value => {
-      entry.until = Date.now() + ttl;
+      entry.until = Date.now() + (typeof ttl==='function' ? ttl(value) : ttl);
       return value;
     }, error => {
       if (entries.get(key) === entry) entries.delete(key);

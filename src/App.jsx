@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { 
   useUser, 
   useReviews, 
@@ -11,16 +11,33 @@ import {
   useFriends,
   useNotifications
 } from './store/useStore';
+// Route styles share global selectors. Keep their original cascade for direct links.
+import './components/NotificationsMenu.css';
+import './components/Navbar.css';
+import './components/GameCard.css';
+import './components/StarRating.css';
+import './pages/Home.css';
+import './pages/Discover.css';
+import './components/ReviewModal.css';
+import './pages/GameDetail.css';
+import './components/TopFiveShowcase.css';
+import './pages/Profile.css';
+import './pages/Settings.css';
+import './pages/Onboarding.css';
+import './pages/Friends.css';
+import './pages/UserProfile.css';
+import './components/AuthPrompt.css';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
-import Discover from './pages/Discover';
-import GameDetail from './pages/GameDetail';
-import Profile from './pages/Profile';
-import SettingsPage from './pages/Settings';
-import Onboarding from './pages/Onboarding';
-import Friends from './pages/Friends';
-import UserProfile from './pages/UserProfile';
 import AuthPrompt from './components/AuthPrompt';
+
+const Discover=lazy(()=>import('./pages/Discover'));
+const GameDetail=lazy(()=>import('./pages/GameDetail'));
+const Profile=lazy(()=>import('./pages/Profile'));
+const SettingsPage=lazy(()=>import('./pages/Settings'));
+const Onboarding=lazy(()=>import('./pages/Onboarding'));
+const Friends=lazy(()=>import('./pages/Friends'));
+const UserProfile=lazy(()=>import('./pages/UserProfile'));
 
 export default function App() {
   const { user, saveUser, isLoggedIn, loadingAuth } = useUser();
@@ -30,7 +47,7 @@ export default function App() {
   const { playlist, addToPlaylist, removeFromPlaylist, isInPlaylist, getPlaylistItems } = usePlaylist(user);
   const { statuses, setGameStatus, removeGameStatus, getGameStatus, getGamesByStatus, getStats } = useGameStatus(user);
   const { topGames, setTopGame, removeTopGame } = useTopGames(user);
-  const { following, followers, followingCount, followersCount, friendsFeed, toggleFollow, isFollowing } = useFriends(user);
+  const { following, followers, followingCount, followersCount, toggleFollow, isFollowing } = useFriends(user);
   const { notifications, unreadCount, markRead, markAllRead, clearAll } = useNotifications(user);
 
   if (loadingAuth) {
@@ -44,7 +61,7 @@ export default function App() {
   return (
     <BrowserRouter>
       {/* Show navbar on all pages except onboarding */}
-      <Routes>
+      <Suspense fallback={<div className="skeleton" role="status" aria-label="Loading page" style={{minHeight:160}} />}><Routes>
         <Route
           path="/onboarding"
           element={
@@ -89,7 +106,6 @@ export default function App() {
               followers={followers}
               followingCount={followingCount}
               followersCount={followersCount}
-              friendsFeed={friendsFeed}
               toggleFollow={toggleFollow}
               isFollowing={isFollowing}
               notifications={notifications}
@@ -100,7 +116,7 @@ export default function App() {
             />
           }
         />
-      </Routes>
+      </Routes></Suspense>
     </BrowserRouter>
   );
 }
@@ -130,7 +146,7 @@ function AppLayout(props) {
         onFollowBack={props.toggleFollow}
         isFollowing={props.isFollowing}
       />
-      <Routes>
+      <Suspense fallback={<div className="skeleton" role="status" aria-label="Loading page" style={{minHeight:160}} />}><Routes>
         <Route
           path="/"
           element={
@@ -174,7 +190,6 @@ function AppLayout(props) {
               user={props.user}
               following={props.following}
               followers={props.followers}
-              friendsFeed={props.friendsFeed}
               toggleFollow={guarded(props.toggleFollow)}
               isFollowing={props.isFollowing}
               onRequireAuth={onRequireAuth}
@@ -255,7 +270,7 @@ function AppLayout(props) {
           element={<SettingsPage user={props.user} saveUser={props.saveUser} />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      </Routes></Suspense>
       <footer className="catalog-credits">Game data and artwork
         <a href="https://www.igdb.com/">IGDB</a>
         <a href="https://rawg.io/">RAWG</a>

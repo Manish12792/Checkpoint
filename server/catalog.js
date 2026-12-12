@@ -20,21 +20,29 @@ async function readMany(store, paths) {
   return store.getMany ? store.getMany(paths) : Promise.all(paths.map(path=>store.get(path)));
 }
 async function lookupMany(store, ids) {
-  const docs = await readMany(store, ids.map(canonicalPath));
-  return Promise.all(docs.map(doc=>doc?.redirect ? lookup(store,doc.redirect) : doc));
+  const distinct = unique(ids.filter(validRef));
+  const docs = await readMany(store, distinct.map(canonicalPath));
+  const resolved = await Promise.all(docs.map(doc=>doc?.redirect ? lookup(store,doc.redirect) : doc));
+  const byId = new Map(distinct.map((id,i)=>[id,resolved[i]]));
+  return ids.map(id=>byId.get(id) ?? null);
 }
 export function catalogue(store, levels=thresholds, clock=Date.now) {
   return {
     get:id => lookup(store,id),
+    getMany:refs => lookupMany(store,refs.map(ref=>numeric(ref) ? 'cp_rawg_'+ref : ref)),
     async exact(q) {
       const bucket=await store.get('gameTitleBuckets/'+digest(normalize(q)));
       return (await lookupMany(store,bucket?.ids || [])).filter(Boolean);
     },
     async searchCache(key) {
       const entry=await store.get('catalogSearch/'+digest(key));
-      if (!entry) return null;
-      const games=(await lookupMany(store,entry.ids)).filter(Boolean);
-      return {games:[...new Map(games.map(g=>[g.id,g])).values()],next:entry.next,partial:entry.partial,until:entry.until};
+      // Firestore TTL deletion is asynchronous. Enforce the stale window on read.
+      const expires = entry?.expireAt?.toMillis?.() ?? Number(entry?.expireAt);
+      if (!entry || (Number.isFinite(expires) ? expires : entry.until + 86400000) <= clock()) return null;
+      return {until:entry.until, async load() {
+        const games=(await lookupMany(store,entry.ids)).filter(Boolean);
+        return {games:[...new Map(games.map(g=>[g.id,g])).values()],next:entry.next,partial:entry.partial,until:entry.until};
+      }};
     },
     async cacheSearch(key,page,ttl=120000) {
       if (!page.games.length || !store.set) return;
@@ -44,11 +52,15 @@ export function catalogue(store, levels=thresholds, clock=Date.now) {
     async verifiedArtGame(ref) {
       const game=await lookup(store,ref);
       if (!game) return null;
-      const ids=await Promise.all(game.externalIds.steam.map(async id=>{
-        const mapping=await store.get('gameMappings/steam_'+id);
-        return mapping && !mapping.disputed && (await lookup(store,mapping.id))?.id===game.id ? id : null;
-      }));
-      return {...game,externalIds:{...game.externalIds,steam:ids.filter(Boolean)}};
+      const steam=game.externalIds.steam;
+      const mappings=await readMany(store,steam.map(id=>'gameMappings/steam_'+id));
+      const otherIds=unique(mappings.filter(m=>m && !m.disputed && m.id!==game.id).map(m=>m.id));
+      const owners=await lookupMany(store,otherIds);
+      const verified=new Set([game.id,...otherIds.filter((_,i)=>owners[i]?.id===game.id)]);
+      return {...game,externalIds:{...game.externalIds,steam:steam.filter((_,i)=>{
+        const mapping=mappings[i];
+        return mapping && !mapping.disputed && verified.has(mapping.id);
+      })}};
     },
     async ingest(incoming,{detail=false}={}) {
       if (!incoming) return null;
@@ -83,7 +95,7 @@ export function catalogue(store, levels=thresholds, clock=Date.now) {
         if (detail) result.detailFetchedAt = {...(result.detailFetchedAt || {}),[incoming.sources[0]]:clock()};
         const mapByKey = new Map(mapKeys.map((k,i)=>[k,mapped[i]?.id]));
         const extra = existing[1] ? mappings(result).filter(k=>!mapByKey.has(k)) : [];
-        const extraDocs = await Promise.all(extra.map(k=>tx.get(k)));
+        const extraDocs = await readMany(tx,extra);
         extra.forEach((k,i)=>mapByKey.set(k,extraDocs[i]?.id));
         tx.set(canonicalPath(result.id),result);
         for (const id of unique([existing[1]?.id,incoming.id]).filter(id=>id !== result.id)) tx.set(canonicalPath(id),{redirect:result.id});
@@ -119,7 +131,7 @@ export function catalogue(store, levels=thresholds, clock=Date.now) {
           merged.aliases = unique([...(left.aliases || []),right.id,...(right.aliases || [])]);
           merged.updatedAt = clock();
           const keys=mappings(merged);
-          const owners=await Promise.all(keys.map(k=>tx.get(k)));
+          const owners=await readMany(tx,keys);
           keys.forEach((k,i)=>{ if (!owners[i] || [left.id,...merged.aliases].includes(owners[i].id)) tx.set(k,{id:left.id}); });
           tx.set(canonicalPath(left.id),merged);
           for (const alias of merged.aliases) tx.set(canonicalPath(alias),{redirect:left.id});

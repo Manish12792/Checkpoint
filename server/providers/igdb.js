@@ -36,7 +36,7 @@ export function fromIgdb(g) {
     providerRatings:g.total_rating != null ? { igdb:{value:g.total_rating,max:100,count:g.total_rating_count || 0} } : {}
   });
 }
-export function igdbProvider(env, { request = transport({interval:280}), oauth = transport(), now = Date.now } = {}) {
+export function igdbProvider(env, { request = transport({interval:280,timeout:4500,metric:'igdb'}), oauth = transport({timeout:4000,metric:'oauth'}), now = Date.now } = {}) {
   const client = env.IGDB_CLIENT_ID, secret = env.IGDB_CLIENT_SECRET;
   if (!client?.trim() || !secret?.trim()) return null;
   let token, expires = 0, pending;

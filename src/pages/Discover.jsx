@@ -111,7 +111,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating }) {
         }
       } catch { if (!controller.signal.aborted) setError(true); }
       finally { if (!controller.signal.aborted) setLoading(false); }
-    }, query.trim() ? 300 : 0);
+    }, query.trim() ? 350 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [query, activeGenre, activeFeature, activeYearRange, activeSort, user]);
 

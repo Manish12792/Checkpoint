@@ -12,7 +12,7 @@ export default function GamePoster({game,kind='cover',...props}) {
     const controller = new AbortController();
     const load = async () => {
       try {
-        const art = await (kind==='hero' ? getArtwork : getPoster)(id,controller.signal);
+        const art = kind==='hero' ? await getArtwork(id,controller.signal,'hero') : await getPoster(id,controller.signal);
         if (!controller.signal.aborted) setPoster({id,asset:art?.assets?.[kind]?.[0]});
       } catch { if (!controller.signal.aborted) setPoster({id,asset:null}); }
     };
@@ -23,9 +23,9 @@ export default function GamePoster({game,kind='cover',...props}) {
     observer.observe(element.current);
     return () => { observer.disconnect(); controller.abort(); };
   },[id,eligible,kind]);
-  if (eligible && poster?.id !== id) return <span ref={element} className={(props.className || '')+' skeleton'} style={{display:'block',width:'100%',height:'100%'}} aria-label="Loading cover" />;
+  if (eligible && poster?.id !== id && !(game.hero || game.artwork?.cover || game.background_image || game.gameImage || game.coverSources?.rawg)) return <span ref={element} className={(props.className || '')+' skeleton'} style={{display:'block',width:'100%',height:'100%'}} aria-label="Loading cover" />;
   const asset = poster?.id === id ? poster.asset : null;
-  return <GameImage {...props} imageRef={element} src={asset?.url}
+  return <GameImage loading={kind==='hero' ? 'eager' : 'lazy'} thumbnail={kind==='cover'} {...props} imageRef={element} src={asset?.url}
     title={asset ? 'SteamGridDB artwork'+(asset.author?' by '+asset.author:'') : undefined}
     fallback={[kind==='hero' && game.hero,game.artwork?.cover,game.background_image,game.gameImage,game.coverSources?.rawg,game.hero]} />;
 }

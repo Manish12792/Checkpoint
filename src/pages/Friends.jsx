@@ -5,7 +5,7 @@ import {
   Gamepad2, BookOpen, UserPlus, UserCheck,
   Sparkles, Filter, AlertCircle, Compass
 } from 'lucide-react';
-import { searchArchivists, getCommunityDiscoverUsers, getLastFriendNetworkError } from '../api/friends';
+import { getFriendsCombinedFeed, searchArchivists, getCommunityDiscoverUsers, getLastFriendNetworkError } from '../api/friends';
 import StarRating from '../components/StarRating';
 import './Friends.css';
 
@@ -13,7 +13,6 @@ export default function Friends({
   user,
   following = {},
   followers = {},
-  friendsFeed = [],
   toggleFollow,
   isFollowing,
   onRequireAuth
@@ -29,6 +28,14 @@ export default function Friends({
   const [discoverUsers, setDiscoverUsers] = useState([]);
   const [loadingDiscover, setLoadingDiscover] = useState(false);
   const [networkError, setNetworkError] = useState(null);
+
+  const [friendsFeed,setFriendsFeed]=useState([]);
+  useEffect(()=>{
+    let active=true;
+    setFriendsFeed([]);
+    getFriendsCombinedFeed(following).then(feed=>{if (active) setFriendsFeed(feed);});
+    return ()=>{active=false;};
+  },[following]);
 
   const debounceRef = useRef(null);
 

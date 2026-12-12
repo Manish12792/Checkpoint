@@ -1,8 +1,9 @@
+import { memo } from 'react';
 import GamePoster from './GamePoster';
 import { Link } from 'react-router-dom';
 import './GameCard.css';
 
-export default function GameCard({
+function GameCard({
   game,
   rating,
   isLiked,
@@ -153,3 +154,5 @@ export default function GameCard({
     </div>
   );
 }
+
+export default memo(GameCard);

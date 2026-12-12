@@ -1,5 +1,5 @@
 import { archiveView, gameId, idVersion, resolveIds, subscribeIds } from '../api/gameIds';
-import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { auth } from '../config/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { getUserProfile } from '../api/auth';
@@ -11,8 +11,7 @@ import {
   getNotifications, 
   markNotificationAsRead, 
   markAllNotificationsAsRead, 
-  clearAllNotifications, 
-  getFriendsCombinedFeed 
+  clearAllNotifications
 } from '../api/friends';
 
 
@@ -86,8 +85,11 @@ function useArchive(user, collection, localName = collection) {
   const slots = collection === 'topGames';
   const [snapshot, setSnapshot] = useState(() => ({key, rows:loadLocal(key)}));
   const latest = useRef(snapshot);
-  useSyncExternalStore(subscribeIds, idVersion);
-  const rows = archiveView(snapshot.key === key ? snapshot.rows : {}, slots);
+  const identityVersion = useSyncExternalStore(subscribeIds, idVersion);
+  const rows = useMemo(()=>archiveView(snapshot.key === key ? snapshot.rows : {}, slots),
+    // archiveView also reads the external alias map identified by this version.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [snapshot,key,slots,identityVersion]);
   useEffect(() => {
     let active = true;
     const initial = {key, rows:loadLocal(key)};
@@ -176,7 +178,6 @@ export function useTopGames(user) {
 export function useFriends(user) {
   const [following, setFollowing] = useState({});
   const [followers, setFollowers] = useState({});
-  const [friendsFeed, setFriendsFeed] = useState([]);
   const [loadingFriends, setLoadingFriends] = useState(true);
 
   const loadFriendData = useCallback(async () => {
@@ -189,8 +190,6 @@ export function useFriends(user) {
       setFollowing(followingMap || {});
       setFollowers(followersMap || {});
 
-      const feed = await getFriendsCombinedFeed(followingMap || {});
-      setFriendsFeed(feed || []);
     } catch (err) {
       console.warn("Error loading friend data:", err);
     } finally {
@@ -223,7 +222,6 @@ export function useFriends(user) {
     followers,
     followingCount: Object.keys(following).length,
     followersCount: Object.keys(followers).length,
-    friendsFeed,
     loadingFriends,
     toggleFollow,
     isFollowing,

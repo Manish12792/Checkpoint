@@ -80,7 +80,7 @@ export default function Navbar({
       } finally {
         if (!controller.signal.aborted) setSearching(false);
       }
-    }, 300);
+    }, 350);
 
     return () => { controller.abort(); clearTimeout(debounceRef.current); };
   }, [query]);
@@ -182,7 +182,7 @@ export default function Navbar({
                         onClick={() => handleResultClick(game.id)}
                       >
                         <div className="stitch-search-result-thumb">
-                          <GamePoster game={game} alt={game.name} />
+                          <GamePoster sizes="48px" game={game} alt={game.name} />
                         </div>
                         <div className="stitch-search-result-info">
                           <div className="stitch-search-result-name font-pixel">{game.name}</div>

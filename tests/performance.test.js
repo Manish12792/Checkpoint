@@ -1,0 +1,155 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { catalogue } from '../server/catalog.js';
+import { gameService } from '../server/service.js';
+import { handler,listOptions } from '../server/http.js';
+import { steamGridProvider } from '../server/providers/steamgrid.js';
+import { getCommunity,getPoster,searchGames } from '../src/api/games.js';
+import { memoryStore,pair } from './fixtures.js';
+
+const options=listOptions(new URLSearchParams({q:'fixture'}));
+test('refreshing an expired page reads old rows only during a recoverable outage',async()=>{
+  let now=100000, down=false, batches=0;
+  const store=memoryStore();
+  store.getMany=paths=>{batches++;return Promise.all(paths.map(store.get));};
+  const cat=catalogue(store,undefined,()=>now);
+  const [game]=pair('Example',2000);
+  const providers={igdb:{list:async()=>{
+    if (down) throw Error();
+    return {games:[game],more:false};
+  }}};
+  const list=()=>gameService(cat,providers,()=>now).list(options);
+  await list();
+  now+=3600001;
+  await list();
+  assert.equal(batches,0);
+  now+=3600001;
+  down=true;
+  const stale=await list();
+  assert.equal(stale.partial,true);
+  assert.equal(stale.games[0].id,game.id);
+  assert.equal(batches,1);
+  now+=86400000;
+  await assert.rejects(list(),e=>e.status===503);
+  assert.equal(batches,1);
+});
+
+test('legacy and canonical detail share a refresh, concurrent providers preserve identity during a failure',async()=>{
+  const cat=catalogue(memoryStore());
+  const [i,r]=pair('Fixture',2000);
+  await cat.ingest(r);
+  await cat.ingest(i);
+  const gate=Promise.withResolvers();
+  const started=Promise.withResolvers();
+  let calls=0;
+  const provider=row=>({detail:async()=>{
+    if (++calls===2) started.resolve();
+    await gate.promise;
+    if (row===i) throw Error();
+    return row;
+  }});
+  const svc=gameService(cat,{rawg:provider(r),igdb:provider(i)});
+  const a=svc.detail(r.externalIds.rawg[0]), b=svc.detail(r.id);
+  await started.promise;
+  gate.resolve();
+  const [left,right]=await Promise.all([a,b]);
+  assert.equal(calls,2);
+  assert.equal(left.stale,true);
+  assert.equal(left.id,r.id);
+  assert.deepEqual(left,right);
+  assert.deepEqual((await cat.getMany([r.externalIds.rawg[0],i.id,r.id])).map(g=>g.id),[r.id,r.id,r.id]);
+});
+
+test('a completed counterpart miss survives cold instances and gets checked again after expiry',async()=>{
+  let now=500000,calls=0;
+  const cat=catalogue(memoryStore(),undefined,()=>now);
+  const [g]=pair('Fixture',2000);
+  await cat.ingest(g,{detail:true});
+  const rawg={list:async()=>{calls++;return {games:[]};}};
+  const detail=()=>gameService(cat,{rawg},()=>now).detail(g.id);
+  await detail(); await detail();
+  assert.equal(calls,1);
+  now+=3600001;
+  await detail();
+  assert.equal(calls,2);
+});
+
+test('CDN headers are restricted to complete anonymous catalogue responses',async()=>{
+  const [game]=pair('Fixture',2000);
+  const service={list:async opts=>({games:[game],partial:opts.page===2}),detail:async()=>game};
+  const run=handler({service,status:{},catalog:{}});
+  async function call(path,headers={}) {
+    const res={setHeader(k,v){this[k]=v;},end(body){this.body=JSON.parse(body);}};
+    await run({method:'GET',url:'/api/catalog/'+path,socket:{remoteAddress:'fixture'},headers},res);
+    return res;
+  }
+  const cards=await call('games?view=cards');
+  assert.match(cards['Cache-Control'],/stale-while-revalidate/);
+  assert.equal(cards.body.games[0].id,game.id);
+  assert.equal('relationships' in cards.body.games[0],false);
+  assert.match(cards['Server-Timing'],/^total;dur=[0-9.]+$/);
+  assert.ok((await call('games')).body.games[0].relationships);
+  for (const [path,headers] of [
+    ['games?q=private'],['games?page=2'],['games',{cookie:'fixture'}],
+    ['games/'+game.id,{authorization:'Bearer fixture'}],['games/'+game.id+'/community'],
+    ['status'],['games?page=0']
+  ]) assert.equal((await call(path,headers))['Cache-Control'],'no-store');
+});
+
+test('a card subscriber can cancel independently, retry errors, and reuse public results',async t=>{
+  const gate=Promise.withResolvers();
+  let calls=0, shared;
+  t.mock.method(globalThis,'fetch',async (_path,{signal})=>{
+    calls++;
+    shared=signal;
+    if (calls===1) return new Response(null,{status:503});
+    await gate.promise;
+    return Response.json({games:[pair('Fixture',2000)[0]]});
+  });
+  await assert.rejects(searchGames('fixture',1,6));
+  const controller=new AbortController();
+  const first=searchGames('Fixture',1,6,controller.signal);
+  const second=searchGames('fixture',1,6);
+  controller.abort();
+  await assert.rejects(first,{name:'AbortError'});
+  assert.equal(shared.aborted,false);
+  gate.resolve();
+  assert.equal((await second).results.length,1);
+  await searchGames('fixture',1,6);
+  assert.equal(calls,2);
+});
+
+test('the last consumer cancels the transport and authenticated community requests bypass reuse',async t=>{
+  let calls=0, shared;
+  t.mock.method(globalThis,'fetch',async (_path,{signal})=>{
+    calls++;
+    if (calls>1) return Response.json({});
+    shared=signal;
+    await new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason)));
+  });
+  const controller=new AbortController();
+  const request=getPoster('cp_rawg_22',controller.signal);
+  controller.abort();
+  await assert.rejects(request,{name:'AbortError'});
+  assert.ok(shared.aborted);
+  await Promise.all([getCommunity('cp_rawg_22','fixture'),getCommunity('cp_rawg_22','fixture')]);
+  assert.equal(calls,3);
+});
+
+test('detail art requests two asset types and retries only the failed kind',async()=>{
+  const [game]=pair('Fixture',2000);
+  game.externalIds.steamGridDb=['10'];
+  let calls=0,down=true;
+  const provider=steamGridProvider({STEAMGRIDDB_API_KEY:'fixture'},{request:async path=>{
+    calls++;
+    if (down && path.includes('/heroes/')) throw Error();
+    return {success:true,data:[]};
+  }});
+  const service=gameService({verifiedArtGame:async()=>game},{steamGridDb:provider});
+  assert.ok((await service.artwork(game.id,'detail')).partial);
+  down=false;
+  const next=await service.artwork(game.id,'detail');
+  assert.deepEqual(Object.keys(next.assets),['cover','hero']);
+  assert.equal(next.partial,undefined);
+  assert.equal(calls,3);
+});

@@ -17,7 +17,7 @@ export function fromRawg(g, shots = [], listings = []) {
     }
   });
 }
-export function rawgProvider(env,{request=transport({interval:250})}={}) {
+export function rawgProvider(env,{request=transport({interval:250,timeout:5000,metric:'rawg'})}={}) {
   if (!env.RAWG_API_KEY?.trim()) return null;
   const get = (path, params = {}) => {
     const url = new URL('https://api.rawg.io/api/'+path);

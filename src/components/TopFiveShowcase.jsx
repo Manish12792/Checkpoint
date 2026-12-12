@@ -70,7 +70,7 @@ export default function TopFiveShowcase({
       } finally {
         if (!controller.signal.aborted) setLoadingSearch(false);
       }
-    }, 300);
+    }, 350);
 
     return () => {
       controller.abort();
@@ -346,7 +346,7 @@ export default function TopFiveShowcase({
                       return (
                         <div key={game.id} className="top-five-game-row">
                           <div className="top-five-game-row-thumb">
-                            <GamePoster game={game} alt={game.name} />
+                            <GamePoster sizes="48px" game={game} alt={game.name} />
                           </div>
                           <div className="top-five-game-row-info">
                             <div className="top-five-game-row-title">{game.name}</div>

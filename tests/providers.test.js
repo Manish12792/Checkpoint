@@ -51,7 +51,7 @@ test('artwork uses exact Steam lookup, refuses inconsistent mapping and excludes
   const beforeCover=count;
   const poster=await provider(g,true);
   assert.deepEqual(Object.keys(poster.assets),['cover']);
-  assert.equal(count-beforeCover,1); // The detail and card share the selected poster.
+  assert.equal(count-beforeCover,0); // Both the verified Steam lookup and selected cover are reused.
 
 });
 test('rate limits, backoff, network failure, bounded retries and nonretryable permissions',async()=>{

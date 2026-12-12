@@ -11,11 +11,14 @@ export function gameService(catalog, providers, clock=Date.now) {
     const key=JSON.stringify(['exact-first-v1',sources,options]);
     return remember('list/'+key,30000,async () => {
       const cached=await catalog.searchCache(key);
-      if (cached && cached.until>clock()) return cached;
-      const exact=options.q && options.page===1 && !options.feature && !options.genre && !options.yearRange ? await catalog.exact(options.q) : [];
-      const responses = await Promise.allSettled(sources.map(key=>providers[key].list(options)));
+      if (cached && cached.until>clock()) return cached.load();
+      const hasExact=options.q && options.page===1 && !options.feature && !options.genre && !options.yearRange;
+      const [exact,responses]=await Promise.all([
+        hasExact ? catalog.exact(options.q) : [],
+        Promise.allSettled(sources.map(key=>providers[key].list(options)))
+      ]);
       const good=responses.flatMap(r=>r.status==='fulfilled'?[r.value]:[]);
-      if (!good.length && cached) return {...cached,partial:true};
+      if (!good.length && cached) return {...await cached.load(),partial:true};
       if (!good.length && exact.length) return {games:exact,next:null,partial:true};
       if (!good.length) throw new ApiError(503,sources.length?'Game providers are temporarily unavailable':'Configure IGDB_CLIENT_ID and IGDB_CLIENT_SECRET or RAWG_API_KEY on the server');
       // Small batches limit transaction contention when popular series share an alias.
@@ -53,20 +56,25 @@ export function gameService(catalog, providers, clock=Date.now) {
   }
   async function detail(ref) {
     if (!validRef(ref)) throw new ApiError(400,'Invalid game ID');
-    return remember('detail/'+ref,60000,async () => {
+    const key=/^\d+$/.test(ref) ? 'cp_rawg_'+ref : ref;
+    return remember('detail/'+key,game=>game.partial ? 5000 : 60000,async () => {
       let game=await catalog.get(ref);
       const original=game;
       const match=String(ref).match(/^(?:cp_(igdb|rawg)_)?(\d+)$/);
       const ids=game?.externalIds || (match?{[match[1] || 'rawg']:[match[2]]}:{});
       if (!game && !match) throw new ApiError(404,'Game not found');
       let failure=false;
-      for (const s of sources) {
-        const id=ids[s]?.[0];
-        if (!id || (game?.detailFetchedAt?.[s] && clock()-game.detailFetchedAt[s]<86400000)) continue;
-        try {
-          const row=await providers[s].detail(id);
-          if (row) game=await catalog.ingest(row,{detail:true});
-        } catch (e) { if (e.status !== 404) failure=true; }
+      const needed = sources.filter(s => ids[s]?.length &&
+        !(game?.detailFetchedAt?.[s] && clock()-game.detailFetchedAt[s]<86400000));
+      const fetched = await Promise.allSettled(needed.map(s=>providers[s].detail(ids[s][0])));
+      // Fetch concurrently, then apply identity evidence in the original provider order.
+      for (const response of fetched) {
+        if (response.status === 'rejected') {
+          if (response.reason?.status !== 404) failure = true;
+        } else if (response.value) {
+          try { game = await catalog.ingest(response.value,{detail:true}); }
+          catch { failure = true; }
+        }
       }
       if (!game) {
         if (failure || !sources.length || !sources.some(s=>ids[s]?.length)) throw new ApiError(503,'Game provider unavailable');
@@ -74,31 +82,41 @@ export function gameService(catalog, providers, clock=Date.now) {
       }
       // Discover a counterpart only on detail. Resolve identity before using its fields.
       for (const s of sources.filter(s=>!game.externalIds[s]?.length && game.sources[0] !== 'manual')) {
-        await remember('counterpart/'+game.id+'/'+s,3600000,async ()=>{
+        const key=JSON.stringify(['counterpart-v1',game.id,s,game.title,game.releaseYear]);
+        const changed=await remember(key,3600000,async ()=>{
+          const checked=await catalog.searchCache(key);
+          if (checked?.until>clock()) return false;
           const data=await providers[s].list({q:game.title,page:1,size:5});
-          for (const candidate of data.games.filter(c=>titles(c).some(t=>titles(game).includes(t))).slice(0,2)) {
+          const candidates=data.games.filter(c=>titles(c).some(t=>titles(game).includes(t))).slice(0,2);
+          if (!candidates.length) {
+            await catalog.cacheSearch(key,{games:[game],next:null,partial:false},3600000);
+            return false;
+          }
+          for (const candidate of candidates) {
             let row=candidate;
             if (!candidate.developers.length) row=await providers[s].detail(candidate.externalIds[s][0]) || candidate;
             await catalog.ingest(row,{detail:row !== candidate});
           }
           return true;
         }).catch(()=>{failure=true;});
-        game=await catalog.get(game.id);
+        if (changed !== false) game=await catalog.get(game.id);
       }
-      return {...game,stale:failure && !!original};
+      return {...game,stale:failure && !!original,...(failure && {partial:true})};
     });
   }
   async function artwork(ref, coverOnly = false) {
-    const game=await catalog.verifiedArtGame(ref);
-    if (!game || !providers.steamGridDb) return null;
-    return artCache('art/'+coverOnly+'/'+game.id+'/'+game.externalIds.steamGridDb.join(',')+'/'+game.externalIds.steam.join(','),3600000,()=>providers.steamGridDb(game,coverOnly));
+    if (!providers.steamGridDb) return null;
+    const game=await remember('verify-art/'+ref,0,()=>catalog.verifiedArtGame(ref));
+    if (!game) return null;
+    return artCache('art/'+coverOnly+'/'+game.id+'/'+game.externalIds.steamGridDb.join(',')+'/'+game.externalIds.steam.join(','),asset=>asset?.partial ? 0 : 3600000,()=>providers.steamGridDb(game,coverOnly));
   }
   return {list,detail,artwork,async related(ref) {
     const game=await catalog.get(ref);
     if (!game) return [];
-    const refs=unique([...Object.values(game.relationships).flat(),...game.related]).slice(0,8);
-    const rows=await Promise.all(refs.map(async id=>{
-      const cached=await catalog.get(id);
+    const refs=unique([...Object.values(game.relationships).flat(),...game.related]).filter(validRef).slice(0,8);
+    const stored=await catalog.getMany(refs);
+    const rows=await Promise.all(refs.map(async (id,index)=>{
+      const cached=stored[index];
       if (cached) return cached;
       const m=id.match(/^cp_(igdb|rawg)_(\d+)$/);
       if (!m || !providers[m[1]]) return null;

@@ -1,5 +1,5 @@
 import GamePoster from '../components/GamePoster';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getTrendingGames, getTopRatedGames, getNewReleases } from '../api/games';
 import { filterMatureGames } from '../utils/age';
@@ -52,52 +52,49 @@ export default function Home({
   const [selectedGenre, setSelectedGenre] = useState('');
   const [selectedYear, setSelectedYear] = useState('all');
   const [selectedSort, setSelectedSort] = useState('popular');
-  const [communityReviews, setCommunityReviews] = useState([]);
+  const [communityReviews, setCommunityReviews] = useState(null);
+  const reviewWidget=useRef(null);
 
   // Fetch recent reviews from other community members (excluding logged in user)
   useEffect(() => {
     let isMounted = true;
+    setCommunityReviews(null);
     async function loadCommunityReviews() {
       try {
         const entries = await getRecentCommunityReviews(user?.uid, 6);
-        if (isMounted && entries && entries.length > 0) {
+        if (isMounted) {
           setCommunityReviews(entries);
         }
-      } catch (err) {
-        console.warn("Could not load community reviews:", err);
+      } catch {
+        if (isMounted) setCommunityReviews([]);
       }
     }
-    loadCommunityReviews();
-    return () => { isMounted = false; };
+    const observer=window.IntersectionObserver && new IntersectionObserver(entries=>{
+      if (entries.some(entry=>entry.isIntersecting)) {
+        observer.disconnect();
+        loadCommunityReviews();
+      }
+    },{rootMargin:'250px'});
+    if (observer && reviewWidget.current) observer.observe(reviewWidget.current);
+    else loadCommunityReviews();
+    return () => { isMounted = false; observer?.disconnect(); };
   }, [user?.uid]);
 
   useEffect(() => {
     let active = true;
     async function fetchData() {
       setLoading(true);
-      try {
-        const [trendingData, topData, newData] = await Promise.allSettled([
-          getTrendingGames(1, 16),
-          getTopRatedGames(1, 10),
-          getNewReleases(1, 10),
-
-        ]);
-
-        if (!active) return;
-        setCatalogError([trendingData,topData,newData].every(r=>r.status==='rejected'));
-        if (trendingData.status === 'fulfilled') {
-          setTrending(filterMatureGames(trendingData.value.results || [], user));
-        }
-        if (topData.status === 'fulfilled') {
-          setTopRated(filterMatureGames(topData.value.results || [], user));
-        }
-        if (newData.status === 'fulfilled') {
-          setNewReleases(filterMatureGames(newData.value.results || [], user));
-        }
-      } catch (err) {
-        console.error('Failed to fetch home data:', err);
-      } finally {
-        if (active) setLoading(false);
+      const publish = (setter) => data => {
+        if (active) setter(filterMatureGames(data.results,user));
+      };
+      const results=await Promise.allSettled([
+        getTrendingGames(1,16).then(publish(setTrending)),
+        getTopRatedGames(1,10).then(publish(setTopRated)),
+        getNewReleases(1,10).then(publish(setNewReleases))
+      ]);
+      if (active) {
+        setCatalogError(results.every(r=>r.status==='rejected'));
+        setLoading(false);
       }
     }
     fetchData();
@@ -661,7 +658,7 @@ export default function Home({
             </div>
 
             {/* WIDGET 2: RECENT COMMUNITY REVIEWS TICKER */}
-            <div className="stitch-sidebar-widget">
+            <div ref={reviewWidget} className="stitch-sidebar-widget">
               <div className="stitch-widget-header">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-arcade-crimson text-[18px]">rate_review</span>
@@ -671,7 +668,7 @@ export default function Home({
               </div>
 
               <div className="stitch-review-ticker-list">
-                {recentJournalEntries.length === 0 ? (
+                {communityReviews === null ? <div className="skeleton" aria-label="Loading reviews" style={{height:64}} /> : recentJournalEntries.length === 0 ? (
                   <p className="font-mono text-xs text-slate-gray">No community reviews yet.</p>
                 ) : recentJournalEntries.map(entry => (
                   <div key={entry.id} className="stitch-review-ticker-card">
