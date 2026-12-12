@@ -99,7 +99,9 @@ test('CDN headers are restricted to complete anonymous catalogue responses',asyn
 test('a card subscriber can cancel independently, retry errors, and reuse public results',async t=>{
   const gate=Promise.withResolvers();
   let calls=0, shared;
-  t.mock.method(globalThis,'fetch',async (_path,{signal})=>{
+  t.mock.method(globalThis,'fetch',async (path,{signal,credentials})=>{
+    assert.ok(path.startsWith('/api/catalog/games?'));
+    assert.equal(credentials,'same-origin');
     calls++;
     shared=signal;
     if (calls===1) return new Response(null,{status:503});

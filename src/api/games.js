@@ -1,7 +1,7 @@
 import { registerIds } from './gameIds.js';
 const root='/api/catalog/games';
 async function read(path,signal,token) {
-  const r=await fetch(path,{signal,credentials:token?'same-origin':'omit',headers:token?{Authorization:'Bearer '+token}:{}});
+  const r=await fetch(path,{signal,credentials:'same-origin',headers:token?{Authorization:'Bearer '+token}:{}});
   if (!r.ok) { const error=new Error(r.status===404?'Game not found':'Catalogue temporarily unavailable'); error.status=r.status; throw error; }
   return r.json();
 }
