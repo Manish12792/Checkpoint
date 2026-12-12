@@ -1,0 +1,9 @@
+{
+  "functions": {
+    "api/catalog.js": { "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/api/catalog/:path+", "destination": "/api/catalog?_route=:path" },
+    { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
+  ]
+}

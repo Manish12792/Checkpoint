@@ -1,10 +1,23 @@
-import { initializeApp, getApps } from 'firebase-admin/app';
+import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 
 export function firebaseStore(projectId) {
   if (!projectId) throw new Error('CATALOG_PROJECT_ID is required for catalogue storage');
-  const app = getApps().find(a => a.name === 'catalog') || initializeApp({projectId},'catalog');
+  const json = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const options = { projectId };
+  if (json) {
+    try {
+      const account = JSON.parse(json);
+      if (account.project_id !== projectId) throw new Error();
+      options.credential = cert(account);
+    } catch {
+      throw new Error('Invalid Firebase service account configuration for CATALOG_PROJECT_ID');
+    }
+  } else if (process.env.VERCEL === '1') {
+    throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON is required on Vercel');
+  }
+  const app = getApps().find(a => a.name === 'catalog') || initializeApp(options,'catalog');
   const db = getFirestore(app);
   const data = snap => snap.exists ? snap.data() : null;
   return {
