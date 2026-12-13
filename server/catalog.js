@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
 import { combine, confidence, numeric, thresholds, titles, unique, normalize } from './model.js';
 export const digest = str => createHash('sha256').update(str).digest('hex').slice(0,32);
@@ -21,9 +22,22 @@ async function readMany(store, paths) {
 }
 async function lookupMany(store, ids) {
   const distinct = unique(ids.filter(validRef));
-  const docs = await readMany(store, distinct.map(canonicalPath));
-  const resolved = await Promise.all(docs.map(doc=>doc?.redirect ? lookup(store,doc.redirect) : doc));
-  const byId = new Map(distinct.map((id,i)=>[id,resolved[i]]));
+  const byId = new Map();
+  let pending = distinct;
+  for (let depth=0; pending.length; depth++) {
+    if (depth >= 12) throw new Error('Catalogue redirect depth exceeded');
+    const docs = await readMany(store,pending.map(canonicalPath));
+    pending.forEach((id,i)=>byId.set(id,docs[i]));
+    pending = unique(docs.map(doc=>doc?.redirect)).filter(id=>!byId.has(id));
+  }
+  for (const id of distinct) {
+    let doc = byId.get(id);
+    for (let depth=0; doc?.redirect; depth++) {
+      if (depth >= 12) throw new Error('Catalogue redirect depth exceeded');
+      doc = byId.get(doc.redirect);
+    }
+    byId.set(id,doc);
+  }
   return ids.map(id=>byId.get(id) ?? null);
 }
 export function catalogue(store, levels=thresholds, clock=Date.now) {
@@ -76,9 +90,9 @@ export function catalogue(store, levels=thresholds, clock=Date.now) {
         const own = games.find(g => ['rawg','igdb'].some(p => g.externalIds[p].some(id => incoming.externalIds[p].includes(id))));
         // Compare the incoming evidence with the existing native record as well.
         const evidence = own ? combine(own,incoming) : incoming;
-        const scores = await Promise.all(games.filter(g=>g.id !== own?.id).map(async g => ({
-          game:g, score:confidence(evidence,g), decision:await tx.get(pairKey(evidence.id,g.id))
-        })));
+        const others = games.filter(g=>g.id !== own?.id);
+        const decisions = await readMany(tx,others.map(g=>pairKey(evidence.id,g.id)));
+        const scores = others.map((game,i)=>({game,score:confidence(evidence,game),decision:decisions[i]}));
         const high = scores.filter(s => s.score >= levels.high && s.decision?.status !== 'separate');
         // Two plausible existing targets are ambiguous.
         const match = high.length === 1 ? high[0].game : null;
@@ -90,7 +104,7 @@ export function catalogue(store, levels=thresholds, clock=Date.now) {
         result = {...result, id:winner?.id || incoming.id,createdAt:winner?.createdAt ?? clock()};
         result.aliases = unique([...existing.flatMap(g=>[g.id,...(g.aliases || [])]),incoming.id]).filter(v=>v !== result.id);
         // Skip equivalent list writes while the summary is fresh.
-        if (own && !match && !detail && JSON.stringify(result) === JSON.stringify(own) && clock()-own.lastFetchedAt < 86400000) return own;
+        if (own && !match && !detail && isDeepStrictEqual(result,own) && clock()-own.lastFetchedAt < 86400000) return own;
         result.updatedAt = result.lastFetchedAt = clock();
         if (detail) result.detailFetchedAt = {...(result.detailFetchedAt || {}),[incoming.sources[0]]:clock()};
         const mapByKey = new Map(mapKeys.map((k,i)=>[k,mapped[i]?.id]));

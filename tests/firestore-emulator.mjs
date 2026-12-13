@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { firebaseStore } from '../server/storage.js';
+import { catalogue } from '../server/catalog.js';
+import { gameService } from '../server/service.js';
+import { pair } from './fixtures.js';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { initializeApp, deleteApp } from 'firebase/app';
 import {
   collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs,
@@ -114,6 +118,24 @@ try {
   assert.equal((await getDoc(doc(db,'usernames',uid))).exists(),false);
   assert.equal((await getDoc(rating)).data().rating,4.5);
   await denied(register(bob,newHandle));
+  // Exercise the Vercel Admin transport against the same loopback database.
+  process.env.VERCEL = '1';
+  const {privateKey} = generateKeyPairSync('rsa',{modulusLength:2048});
+  process.env.FIREBASE_SERVICE_ACCOUNT_JSON = JSON.stringify({
+    project_id:'demo-checkpoint',client_email:'fixture@example.invalid',
+    private_key:privateKey.export({type:'pkcs8',format:'pem'})
+  });
+  const store = firebaseStore('demo-checkpoint');
+  try {
+    const cat = catalogue(store);
+    const [game] = pair('Emulator fixture',2000);
+    const svc = gameService(cat,{igdb:{list:async()=>({games:[game],more:false})}});
+    const options = {q:'',page:1,size:1};
+    assert.equal((await svc.list(options)).games[0].id,game.id);
+    assert.equal((await cat.getMany([game.id]))[0].id,game.id);
+  } finally {
+    await store.db.terminate();
+  }
   console.log('Firestore authorization checks passed');
 } finally {
   await Promise.all(apps.map(app=>deleteApp(app)));

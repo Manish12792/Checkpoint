@@ -155,3 +155,19 @@ test('detail art requests two asset types and retries only the failed kind',asyn
   assert.equal(next.partial,undefined);
   assert.equal(calls,3);
 });
+
+test('resolve batches shared redirect targets once and preserves input order', async () => {
+  const calls = [];
+  const rows = {
+    'catalogGames/cp_rawg_1': {redirect:'cp_igdb_3'},
+    'catalogGames/cp_rawg_2': {redirect:'cp_igdb_3'},
+    'catalogGames/cp_igdb_3': {id:'cp_igdb_3'}
+  };
+  const cat = catalogue({getMany:async paths => {
+    calls.push(paths);
+    return paths.map(path => rows[path]);
+  }});
+  const games = await cat.getMany(['1','2','1','4']);
+  assert.deepEqual(games.map(g=>g?.id),['cp_igdb_3','cp_igdb_3','cp_igdb_3',undefined]);
+  assert.deepEqual(calls,[['catalogGames/cp_rawg_1','catalogGames/cp_rawg_2','catalogGames/cp_rawg_4'],['catalogGames/cp_igdb_3']]);
+});
