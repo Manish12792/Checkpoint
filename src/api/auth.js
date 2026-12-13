@@ -11,7 +11,7 @@ import {
 import { auth, db } from '../config/firebase';
 import { doc, getDoc, setDoc, updateDoc, runTransaction, deleteField } from 'firebase/firestore';
 
-const PUBLIC_PROFILE_FIELDS = ['username', 'usernameLower', 'avatarColor', 'avatar', 'pfp', 'createdAt'];
+const PUBLIC_PROFILE_FIELDS = ['displayName', 'username', 'usernameLower', 'avatarColor', 'avatar', 'pfp', 'createdAt'];
 const PRIVATE_PROFILE_FIELDS = ['email', 'birthDate', 'showMatureContent'];
 
 function selectFields(data, fields) {
@@ -80,27 +80,17 @@ export function formatAuthError(error) {
 // ============================================================================
 export async function checkUsernameAvailability(username) {
   if (!username || username.trim().length < 3) {
-    return { available: false, reason: 'Username must be at least 3 characters' };
+    return { available: false, reason: 'Public UID must be at least 3 characters' };
   }
 
   const cleaned = username.trim().toLowerCase();
-
-  // Check local cache first
-  try {
-    const allRaw = localStorage.getItem('cp_all_registered_users');
-    const all = allRaw ? JSON.parse(allRaw) : [];
-    const localMatch = all.find(u => u.username && u.username.toLowerCase() === cleaned);
-    if (localMatch) {
-      return { available: false, reason: 'This username is already taken' };
-    }
-  } catch {}
 
   // Check Firestore `usernames` collection (canonical source of truth)
   try {
     const usernameDocRef = doc(db, 'usernames', cleaned);
     const docSnap = await getDoc(usernameDocRef);
     if (docSnap.exists()) {
-      return { available: false, reason: 'This username is already taken' };
+      return { available: false, reason: 'This public UID is already taken' };
     }
   } catch (err) {
     console.warn("Firestore username check failed (may be offline):", err);
@@ -133,7 +123,7 @@ async function syncUserDocToFirestore(uid, data) {
       const oldUsernameSnap = oldUsernameRef ? await transaction.get(oldUsernameRef) : null;
 
       if (usernameSnap?.exists() && usernameSnap.data().uid !== uid) {
-        throw new Error('This username is already taken.');
+        throw new Error('This public UID is already taken.');
       }
 
       const legacyPrivate = selectFields(userSnap.data() || {}, PRIVATE_PROFILE_FIELDS);
@@ -194,7 +184,7 @@ async function readUserProfileFromFirestore(uid) {
   return profile;
 }
 
-export async function registerUser(email, password, username, birthDate, showMatureContent, avatarColor, avatar = '') {
+export async function registerUser(email, password, username, birthDate, showMatureContent, avatarColor, avatar = '', displayName = username) {
   try {
     // Double-check username availability before creating account
     const availCheck = await checkUsernameAvailability(username);
@@ -214,6 +204,7 @@ export async function registerUser(email, password, username, birthDate, showMat
     const userData = {
       uid: user.uid,
       email,
+      displayName: displayName.trim(),
       username: username.trim(),
       usernameLower: username.trim().toLowerCase(),
       birthDate,

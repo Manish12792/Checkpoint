@@ -34,6 +34,7 @@ export default function Onboarding({ onComplete }) {
   // Form fields
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [displayName,setDisplayName] = useState('');
   const [username, setUsername] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [showMature, setShowMature] = useState(false);
@@ -61,7 +62,7 @@ export default function Onboarding({ onComplete }) {
     if (!trimmed || trimmed.length < 3) {
       if (trimmed.length > 0 && trimmed.length < 3) {
         setUsernameStatus('invalid');
-        setUsernameMessage('Username must be at least 3 characters');
+        setUsernameMessage('Public UID must be at least 3 characters');
       } else {
         setUsernameStatus('idle');
         setUsernameMessage('');
@@ -86,7 +87,7 @@ export default function Onboarding({ onComplete }) {
           setUsernameMessage('Username is available!');
         } else {
           setUsernameStatus('taken');
-          setUsernameMessage(result.reason || 'This username is already taken');
+          setUsernameMessage(result.reason || 'This public UID is already taken');
         }
       } catch {
         setUsernameStatus('idle');
@@ -112,12 +113,12 @@ export default function Onboarding({ onComplete }) {
   };
 
   const validateStep1 = () => {
-    if (!email || !password || !username || !birthDate) {
+    if (!email || !password || !displayName.trim() || !username || !birthDate) {
       setError('Please fill in all fields');
       return false;
     }
     if (username.trim().length < 3) {
-      setError('Username must be at least 3 characters');
+      setError('Public UID must be at least 3 characters');
       return false;
     }
     if (!/^[a-zA-Z0-9_]+$/.test(username.trim())) {
@@ -125,7 +126,7 @@ export default function Onboarding({ onComplete }) {
       return false;
     }
     if (usernameStatus === 'taken') {
-      setError('This username is already taken. Please choose another.');
+      setError('This public UID is already taken. Please choose another.');
       return false;
     }
     if (usernameStatus === 'checking') {
@@ -174,7 +175,7 @@ export default function Onboarding({ onComplete }) {
             birthDate, 
             age >= 18 ? showMature : false, 
             AVATAR_COLORS[selectedColor],
-            customPfp
+            customPfp, displayName.trim()
           );
           // Set persistence if remember me is true
           if (rememberMe) {
@@ -184,7 +185,7 @@ export default function Onboarding({ onComplete }) {
           navigate('/');
         } catch (err) {
           if (err.code === 'username/already-taken') {
-            setError(err.message || 'This username is already taken. Please go back and choose another.');
+            setError(err.message || 'This public UID is already taken. Please go back and choose another.');
           } else {
             setError(formatAuthError(err));
           }
@@ -320,8 +321,12 @@ export default function Onboarding({ onComplete }) {
                   />
                 </div>
                 <div className="onboarding-input-group">
+                  <label className="onboarding-label" htmlFor="signup-name">Display name</label>
+                  <input id="signup-name" className="onboarding-input" maxLength={40} value={displayName} onChange={e=>setDisplayName(e.target.value)} />
+                </div>
+                <div className="onboarding-input-group">
                   <label className="onboarding-label">
-                    Username
+                    Public UID
                     <span style={{ 
                       fontWeight: 400, 
                       fontSize: '0.7rem', 
@@ -334,7 +339,7 @@ export default function Onboarding({ onComplete }) {
                   <div style={{ position: 'relative' }}>
                     <input 
                       type="text" 
-                      placeholder="Choose a unique username"
+                      placeholder="Choose a unique UID"
                       value={username} 
                       onChange={(e) => { setUsername(e.target.value); setError(''); }} 
                       onKeyDown={handleKeyDown} 
@@ -389,7 +394,7 @@ export default function Onboarding({ onComplete }) {
                     value={birthDate} 
                     onChange={(e) => { 
                       setBirthDate(e.target.value); 
-                      if (calculateAge(e.target.value) >= 18) setShowMature(true); 
+                      if (calculateAge(e.target.value) < 18) setShowMature(false);
                       setError(''); 
                     }} 
                     className="onboarding-input" 
@@ -453,7 +458,7 @@ export default function Onboarding({ onComplete }) {
                       <span>{username.trim()[0]?.toUpperCase() || 'U'}</span>
                     )}
                   </div>
-                  <span className="onboarding-avatar-name">{username.trim()}</span>
+                  <span className="onboarding-avatar-name">{displayName.trim()}</span>
                 </div>
 
                 <div className="onboarding-color-grid">

@@ -1,3 +1,4 @@
+import { formatRating } from '../utils/rating.js';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { 
@@ -268,7 +269,7 @@ export default function Friends({
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <Link to={`/user/${userItem.uid}`} className="font-pixel font-bold text-pure-white hover:text-arcade-crimson truncate">
-                              {userItem.username}
+                              {userItem.displayName || userItem.username}
                             </Link>
                           </div>
                           <div className="flex items-center gap-2 mt-1">
@@ -499,8 +500,8 @@ export default function Friends({
                             </Link>
                             {activity.rating && (
                               <div className="flex items-center gap-1.5">
-                                <StarRating rating={activity.rating} size="sm" readOnly />
-                                <span className="font-mono text-amber-rating font-bold text-xs">{activity.rating}★</span>
+                                <StarRating value={activity.rating} size="sm" readOnly />
+                                <span className="font-mono text-amber-rating font-bold text-xs">{formatRating(activity.rating)}★</span>
                               </div>
                             )}
                           </div>
@@ -557,7 +558,7 @@ export default function Friends({
                   <div className="space-y-2">
                     {followingList.slice(0, 5).map((f) => (
                       <Link key={f.uid} to={`/user/${f.uid}`} className="stitch-side-friend-row">
-                        <div className="w-7 h-7 rounded-full overflow-hidden bg-surface-border flex items-center justify-center font-pixel text-xs text-pure-white flex-shrink-0">
+                        <div className="stitch-side-friend-avatar font-pixel text-xs">
                           {f.avatar ? <img src={f.avatar} alt={f.username} className="w-full h-full object-cover" /> : f.username?.[0]?.toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -646,7 +647,7 @@ export default function Friends({
                         </Link>
                         <div className="flex-1 min-w-0">
                           <Link to={`/user/${uItem.uid}`} className="font-pixel font-bold text-pure-white hover:text-arcade-crimson block truncate">
-                            {uItem.username}
+                            {uItem.displayName || uItem.username}
                           </Link>
                           <div className="font-mono text-[10px] text-slate-gray mt-0.5">
                             @{uItem.username}

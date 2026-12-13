@@ -1,3 +1,4 @@
+import { filterMatureGames } from '../utils/age';
 import GamePoster from './GamePoster';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -73,7 +74,7 @@ export default function Navbar({
       try {
         const data = await searchGames(query, 1, 6, controller.signal);
         if (controller.signal.aborted) return;
-        setResults(data.results || []);
+        setResults(filterMatureGames(data.results,user));
         setShowResults(true);
       } catch {
         if (!controller.signal.aborted) setSearchError(true);
@@ -83,7 +84,7 @@ export default function Navbar({
     }, 350);
 
     return () => { controller.abort(); clearTimeout(debounceRef.current); };
-  }, [query]);
+  }, [query,user]);
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -229,6 +230,7 @@ export default function Navbar({
           <Link to="/discover" className={`stitch-nav-link ${isDiscoverActive ? 'stitch-nav-link--active' : ''}`} id="nav-discover">
             Discover
           </Link>
+          <Link to="/lists" className={`stitch-nav-link ${location.pathname === '/lists' ? 'stitch-nav-link--active' : ''}`} >Lists</Link>
           <Link to="/friends" className={`stitch-nav-link ${isFriendsActive ? 'stitch-nav-link--active' : ''}`} id="nav-friends">
             Friends
           </Link>
@@ -240,7 +242,7 @@ export default function Navbar({
           </Link>
         </nav>
 
-        {/* Trailing Cluster: Theme, Notifications, Log Game, 18+ Badge, User Avatar */}
+        {/* Trailing Cluster: Theme, Notifications, Log Game, User Avatar */}
         <div className="stitch-nav-trailing">
           {/* Notifications Menu Popover */}
           <NotificationsMenu
@@ -273,18 +275,6 @@ export default function Navbar({
             <span className="material-symbols-outlined text-[16px]">add_box</span>
             <span>LOG GAME</span>
           </button>
-
-          {/* Mature 18+ Toggle Badge */}
-          {user?.showMatureContent && (
-            <Link
-              to="/settings"
-              className="stitch-mature-badge"
-              title="Mature 18+ content preference. Click to edit in settings."
-            >
-              <span className="stitch-mature-dot stitch-mature-dot--active"></span>
-              <span className="font-retro-badge text-[8px]">18+</span>
-            </Link>
-          )}
 
           {/* User Profile Avatar */}
           {user ? (
@@ -368,6 +358,7 @@ export default function Navbar({
           <Link to="/discover" className={`stitch-mobile-link ${isDiscoverActive ? 'stitch-mobile-link--active' : ''}`} onClick={() => setShowMobileMenu(false)}>
             Discover
           </Link>
+          <Link to="/lists" className={`stitch-mobile-link ${location.pathname === '/lists' ? 'stitch-mobile-link--active' : ''}`} onClick={()=>setShowMobileMenu(false)}>Lists</Link>
           <Link to="/friends" className={`stitch-mobile-link ${isFriendsActive ? 'stitch-mobile-link--active' : ''}`} onClick={() => setShowMobileMenu(false)}>
             Friends & Community
           </Link>

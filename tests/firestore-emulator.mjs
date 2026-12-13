@@ -83,6 +83,37 @@ try {
   }
   await requestGame();
   await denied(requestGame());
+  const listPath='users/'+uid+'/gameLists/favorites';
+  const entryPath=listPath+'/games/'+row.gameId;
+  const entry={gameId:row.gameId,gameName:row.gameName,gameImage:null};
+  const createList=writeBatch(db);
+  createList.set(doc(db,listPath),{name:'Favorites'});
+  createList.set(doc(db,entryPath),entry);
+  await createList.commit();
+  await setDoc(doc(db,entryPath),entry);
+  assert.equal((await getDocs(collection(bob.db,listPath+'/games'))).size,1);
+  await denied(setDoc(doc(bob.db,listPath),{name:'Changed'}));
+  await denied(deleteDoc(doc(bob.db,entryPath)));
+  await deleteDoc(doc(db,entryPath));
+  const plays='users/'+uid+'/playLogs';
+  const play={...entry,replay:false,loggedAt:serverTimestamp()};
+  await setDoc(doc(db,plays,'first'),play);
+  await setDoc(doc(db,plays,'second'),{...play,replay:true});
+  const history=await getDocs(collection(bob.db,plays));
+  assert.equal(history.size,2);
+  assert.equal(history.docs.filter(d=>d.data().replay).length,1);
+  await denied(setDoc(doc(db,plays,'first'),{...play,replay:true}));
+  await denied(setDoc(doc(bob.db,plays,'third'),play));
+  const newHandle='player'+suffix;
+  const rename=writeBatch(db);
+  rename.update(doc(db,'users',uid),{displayName:'Player One',username:newHandle,usernameLower:newHandle});
+  rename.set(doc(db,'usernames',newHandle),{uid,username:newHandle,createdAt:new Date().toISOString()});
+  rename.delete(doc(db,'usernames',uid));
+  await rename.commit();
+  assert.equal((await getDoc(doc(bob.db,'users',uid))).data().displayName,'Player One');
+  assert.equal((await getDoc(doc(db,'usernames',uid))).exists(),false);
+  assert.equal((await getDoc(rating)).data().rating,4.5);
+  await denied(register(bob,newHandle));
   console.log('Firestore authorization checks passed');
 } finally {
   await Promise.all(apps.map(app=>deleteApp(app)));

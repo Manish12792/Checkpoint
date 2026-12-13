@@ -1,7 +1,10 @@
+import {PlayHistory} from '../components/PlayHistory';
+import { GameLists } from '../components/GameLists';
+import { formatRating } from '../utils/rating.js';
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { 
-  Gamepad2, Star, BookOpen, Clock, 
+  Gamepad2, Star,
   CheckCircle2, Share2, Copy, Check, ArrowLeft,
   UserPlus, UserCheck, ShieldCheck
 } from 'lucide-react';
@@ -60,8 +63,8 @@ export default function UserProfile({
   };
 
   const handleCopyUid = () => {
-    if (!profile?.uid) return;
-    navigator.clipboard.writeText(profile.uid);
+    if (!profile?.username) return;
+    navigator.clipboard.writeText(profile.username);
     setCopiedUid(true);
     setTimeout(() => setCopiedUid(false), 2000);
   };
@@ -99,13 +102,6 @@ export default function UserProfile({
   const topGamesList = useMemo(() => {
     if (!profile?.topGames) return [];
     return Object.values(profile.topGames).sort((a, b) => a.slot - b.slot);
-  }, [profile]);
-
-  const averageRating = useMemo(() => {
-    if (!profile?.ratings || Object.keys(profile.ratings).length === 0) return '—';
-    const vals = Object.values(profile.ratings).map(r => r.rating || 0).filter(v => v > 0);
-    if (vals.length === 0) return '—';
-    return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
   }, [profile]);
 
   if (loading) {
@@ -156,7 +152,7 @@ export default function UserProfile({
               title="Copy Unique UID"
             >
               {copiedUid ? <Check size={14} className="text-status-played" /> : <Copy size={14} />}
-              <span>{copiedUid ? 'Copied UID!' : `UID: ${profile.uid}`}</span>
+              <span>{copiedUid ? 'Copied UID!' : `@${profile.username}`}</span>
             </button>
 
             <button
@@ -194,7 +190,7 @@ export default function UserProfile({
               <div className="stitch-friend-info">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="stitch-friend-username font-pixel">
-                    {profile.username}
+                    {profile.displayName || profile.username}
                   </h1>
                   {profile.badge && (
                     <span className="stitch-friend-badge font-retro-badge">
@@ -205,7 +201,7 @@ export default function UserProfile({
                 </div>
 
                 <div className="stitch-friend-subline font-mono text-xs">
-                  <span className="text-arcade-crimson font-bold">#{profile.uid}</span>
+                  <span className="text-arcade-crimson font-bold">@{profile.username}</span>
                   <span>•</span>
                   <span>Joined {new Date(profile.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
                   {profile.verified && (
@@ -274,10 +270,6 @@ export default function UserProfile({
               <span className="stitch-metric-lbl font-mono">In Backlog</span>
             </div>
             <div className="stitch-metric-item">
-              <span className="stitch-metric-val font-pixel text-arcade-crimson">{averageRating} ★</span>
-              <span className="stitch-metric-lbl font-mono">Avg Rating</span>
-            </div>
-            <div className="stitch-metric-item">
               <span className="stitch-metric-val font-pixel">{profile.followersCount || 0}</span>
               <span className="stitch-metric-lbl font-mono">Followers</span>
             </div>
@@ -301,7 +293,6 @@ export default function UserProfile({
               className={`stitch-tab-btn font-pixel ${activeTab === 'activity' ? 'stitch-tab-btn--active' : ''}`}
               onClick={() => setActiveTab('activity')}
             >
-              <Clock size={14} className="inline mr-1" />
               Recent Activity ({profile.activities?.length || 0})
             </button>
             <button
@@ -309,7 +300,6 @@ export default function UserProfile({
               className={`stitch-tab-btn font-pixel ${activeTab === 'reviews' ? 'stitch-tab-btn--active' : ''}`}
               onClick={() => setActiveTab('reviews')}
             >
-              <Star size={14} className="inline mr-1" />
               Critiques & Reviews ({reviewsList.length})
             </button>
             <button
@@ -317,7 +307,6 @@ export default function UserProfile({
               className={`stitch-tab-btn font-pixel ${activeTab === 'playlist' ? 'stitch-tab-btn--active' : ''}`}
               onClick={() => setActiveTab('playlist')}
             >
-              <BookOpen size={14} className="inline mr-1" />
               Playlist & Backlog ({playlistList.length})
             </button>
             <button
@@ -325,7 +314,6 @@ export default function UserProfile({
               className={`stitch-tab-btn font-pixel ${activeTab === 'playing' ? 'stitch-tab-btn--active' : ''}`}
               onClick={() => setActiveTab('playing')}
             >
-              <Gamepad2 size={14} className="inline mr-1" />
               Currently Playing ({playingList.length})
             </button>
           </div>
@@ -368,7 +356,7 @@ export default function UserProfile({
                         </span>
                         {item.rating && (
                           <span className="stitch-top5-rating-badge font-mono">
-                            ★ {item.rating}
+                            ★ {formatRating(item.rating)}
                           </span>
                         )}
                       </div>
@@ -567,7 +555,7 @@ export default function UserProfile({
                         </Link>
                         <div className="flex items-center gap-2">
                           <StarRating value={r.rating || 0} size="sm" readOnly />
-                          <span className="font-mono text-amber-rating font-bold text-xs">{r.rating}★</span>
+                          <span className="font-mono text-amber-rating font-bold text-xs">{formatRating(r.rating)}★</span>
                         </div>
                       </div>
 
@@ -729,6 +717,8 @@ export default function UserProfile({
             </div>
           </div>
         )}
+        {currentUser?.uid && profile?.uid && <PlayHistory key={profile.uid} uid={profile.uid} />}
+        {currentUser?.uid && profile?.uid && <GameLists key={profile.uid} uid={profile.uid} />}
       </main>
     </div>
   );

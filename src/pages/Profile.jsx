@@ -1,3 +1,6 @@
+import {PlayHistory} from '../components/PlayHistory';
+import { GameLists } from '../components/GameLists';
+import { formatRating } from '../utils/rating.js';
 import { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -25,7 +28,6 @@ export default function Profile({
   reviews = {},
   getAllReviews,
   ratings = {},
-  getAverageRating,
   likes = {},
   _playlist = {},
   getPlaylistItems,
@@ -45,7 +47,6 @@ export default function Profile({
   const [copiedUid, setCopiedUid] = useState(false);
 
   const allReviews = useMemo(() => (getAllReviews ? getAllReviews() : Object.values(reviews || {})), [reviews, getAllReviews]);
-  const avgRating = useMemo(() => (getAverageRating ? getAverageRating() : '—'), [getAverageRating]);
   const stats = useMemo(() => (getStats ? getStats() : { played: 0, playing: 0, wantToPlay: 0 }), [getStats]);
 
   const ratingDistribution = useMemo(() => {
@@ -168,7 +169,7 @@ export default function Profile({
           id: `rev-${r.id || r.gameId}-${r.createdAt}`,
           type: 'review',
           icon: Star,
-          actionText: `Reviewed "${r.gameName}" ★ ${r.rating}`,
+          actionText: `Reviewed "${r.gameName}" ★ ${formatRating(r.rating)}`,
           detailText: r.text || '',
           gameId: r.gameId,
           gameName: r.gameName,
@@ -186,7 +187,7 @@ export default function Profile({
             id: `rat-${r.gameId}-${r.ratedAt}`,
             type: 'rating',
             icon: Star,
-            actionText: `Rated "${r.gameName}" ★ ${r.rating}`,
+            actionText: `Rated "${r.gameName}" ★ ${formatRating(r.rating)}`,
             detailText: '',
             gameId: r.gameId,
             gameName: r.gameName,
@@ -278,7 +279,7 @@ export default function Profile({
               <div className="stitch-profile-titles">
                 <div className="flex items-center gap-3 flex-wrap">
                   <h1 className="stitch-profile-username font-pixel">
-                    {user.username}
+                    {user.displayName || user.username}
                   </h1>
                   {user.username && (
                     <button
@@ -289,7 +290,7 @@ export default function Profile({
                         setCopiedUid(true);
                         setTimeout(() => setCopiedUid(false), 2000);
                       }}
-                      title="Click to copy your username"
+                      title="Copy public UID"
                     >
                       {copiedUid ? <Check size={12} className="text-status-played" /> : <Copy size={12} />}
                       <span>{copiedUid ? 'Copied!' : `@${user.username}`}</span>
@@ -311,12 +312,7 @@ export default function Profile({
                     <span className="material-symbols-outlined text-[15px]">cloud_done</span>
                     <span>Firestore Synced</span>
                   </div>
-                  {user.showMatureContent && (
-                    <div className="flex items-center gap-1 text-arcade-crimson font-medium">
-                      <span className="material-symbols-outlined text-[15px]">lock_open</span>
-                      <span>18+ Unlocked</span>
-                    </div>
-                  )}
+
                   {age !== null && (
                     <span className="stitch-profile-age-badge font-mono">Age: {age}</span>
                   )}
@@ -358,7 +354,6 @@ export default function Profile({
                   {stats.played || 0}
                 </div>
                 <div className="font-mono text-[11px] text-slate-gray uppercase tracking-wider mt-1.5 flex items-center justify-center gap-1">
-                  <span className="material-symbols-outlined text-[14px] text-status-played">check_circle</span>
                   <span>Played</span>
                 </div>
               </div>
@@ -369,7 +364,6 @@ export default function Profile({
                   {stats.playing || 0}
                 </div>
                 <div className="font-mono text-[11px] text-slate-gray uppercase tracking-wider mt-1.5 flex items-center justify-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-status-playing"></span>
                   <span>Playing</span>
                 </div>
               </div>
@@ -380,7 +374,6 @@ export default function Profile({
                   {allReviews.length}
                 </div>
                 <div className="font-mono text-[11px] text-slate-gray uppercase tracking-wider mt-1.5 flex items-center justify-center gap-1">
-                  <span className="material-symbols-outlined text-[14px] text-slate-gray">rate_review</span>
                   <span>Reviews</span>
                 </div>
               </div>
@@ -391,22 +384,10 @@ export default function Profile({
                   {likedGames.length}
                 </div>
                 <div className="font-mono text-[11px] text-slate-gray uppercase tracking-wider mt-1.5 flex items-center justify-center gap-1">
-                  <span className="material-symbols-outlined text-[14px] text-arcade-crimson">favorite</span>
                   <span>Liked</span>
                 </div>
               </div>
 
-              {/* Stat: Avg Rating */}
-              <div className="stitch-metric-box">
-                <div className="font-pixel text-3xl sm:text-4xl text-pure-white font-bold leading-none flex items-center justify-center">
-                  <span>{avgRating}</span>
-                  {avgRating !== '—' && <span className="font-mono text-xs text-slate-gray font-normal ml-0.5">/5</span>}
-                </div>
-                <div className="font-mono text-[11px] text-slate-gray uppercase tracking-wider mt-1.5 flex items-center justify-center gap-1">
-                  <span className="material-symbols-outlined text-[14px] text-amber-rating">star</span>
-                  <span>Avg Rating</span>
-                </div>
-              </div>
             </div>
 
             {/* Rating Distribution Histogram */}
@@ -415,10 +396,6 @@ export default function Profile({
                 <span className="font-pixel text-xs text-pure-white uppercase font-bold tracking-wider">
                   Rating Spread ({ratingDistribution.total} Logs)
                 </span>
-                <div className="flex items-center gap-1 text-amber-rating font-mono text-xs font-semibold">
-                  <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                  <span>Weighted {avgRating}</span>
-                </div>
               </div>
 
               {ratingDistribution.total === 0 ? (
@@ -444,7 +421,7 @@ export default function Profile({
                         style={{ height: `${tier.heightPct}%` }}
                       />
                       <span className="stitch-histogram-label font-mono text-[9px] text-slate-gray">
-                        {tier.value}
+                        {formatRating(tier.value)}
                       </span>
                     </div>
                   ))}
@@ -479,7 +456,7 @@ export default function Profile({
           {activeTab === 'overview' && (
             <div className="stitch-overview-tab space-y-8">
               {/* Top 5 Favorite Games (Letterboxd Showcase) */}
-              <TopFiveShowcase
+              <TopFiveShowcase user={user}
                 topGames={topGames}
                 onSetTopGame={setTopGame}
                 onRemoveTopGame={removeTopGame}
@@ -772,6 +749,8 @@ export default function Profile({
             </div>
           )}
         </div>
+        {user?.uid && <PlayHistory key={user.uid} uid={user.uid} />}
+        {user?.uid && <GameLists key={user.uid} uid={user.uid} />}
       </main>
     </div>
   );

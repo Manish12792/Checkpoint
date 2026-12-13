@@ -27,12 +27,12 @@ export default function SettingsPage({ user, saveUser }) {
 
   if (!user) return null;
   const values = {
-    username:user.username || '', birthDate:user.birthDate || '',
+    displayName:user.displayName || user.username || '', username:user.username || '', birthDate:user.birthDate || '',
     avatarColor:user.avatarColor || AVATAR_COLORS[0],
     avatar:user.avatar ?? user.pfp ?? user.avatarUrl ?? '',
     showMatureContent:!!user.showMatureContent
   };
-  const fields = [['username','Username'],['birthDate','Date of birth'],
+  const fields = [['displayName','Display name'],['username','Public UID'],['birthDate','Date of birth'],
     ...(calculateAge(values.birthDate)>=18 ? [['showMatureContent','Show mature content (18+)']] : []),
     ['avatarColor','Avatar color'],['avatar','Profile picture']];
   function begin(field) {
@@ -44,6 +44,8 @@ export default function SettingsPage({ user, saveUser }) {
     if (editing==='username' && !/^[A-Za-z0-9_]{3,20}$/.test(patch.username)) {
       setError('Use 3?20 letters, numbers or underscores.'); return;
     }
+    if (editing==='displayName' && !patch.displayName) {setError('Enter a display name.');return;}
+    if (editing==='username' && !user.displayName) patch.displayName=user.username || patch.username;
     if (editing==='birthDate' && calculateAge(draft)<18) patch.showMatureContent=false;
     if (editing==='avatar') patch.pfp=patch.avatar;
     setBusy(true); setError('');
@@ -106,7 +108,7 @@ export default function SettingsPage({ user, saveUser }) {
                 <input className="settings-input" type="url" aria-label="Picture URL" placeholder="https://?" value={draft.startsWith('data:')?'':draft} onChange={e=>setDraft(e.target.value)}/>
                 {draft && <button type="button" className="btn btn--ghost" onClick={()=>setDraft('')}>Remove picture</button>}
                </> : field==='showMatureContent' ? <input id={'edit-'+field} type="checkbox" checked={draft} onChange={e=>setDraft(e.target.checked)}/> :
-               <input autoFocus required className="settings-input" id={'edit-'+field} type={field==='birthDate'?'date':'text'} max={field==='birthDate'?new Date().toLocaleDateString('en-CA'):undefined} maxLength={20} value={draft} onChange={e=>setDraft(e.target.value)}/>}
+               <input autoFocus required className="settings-input" id={'edit-'+field} type={field==='birthDate'?'date':'text'} max={field==='birthDate'?new Date().toLocaleDateString('en-CA'):undefined} maxLength={field==='displayName'?40:20} value={draft} onChange={e=>setDraft(e.target.value)}/>}
               {error && <p role="alert" className="settings-error">{error}</p>}
               <div className="settings-row"><button className="btn btn--primary" type="submit">{busy?'Saving?':'Save'}</button>
               <button className="btn btn--ghost" type="button" onClick={()=>setEditing('')}>Cancel</button></div>

@@ -1,3 +1,5 @@
+import { formatRating } from '../utils/rating.js';
+import { filterMatureGames } from '../utils/age';
 import GamePoster from './GamePoster';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -8,6 +10,7 @@ import './TopFiveShowcase.css';
 
 
 export default function TopFiveShowcase({
+  user,
   topGames = {},
   onSetTopGame,
   onRemoveTopGame,
@@ -64,7 +67,7 @@ export default function TopFiveShowcase({
       try {
         const data = await searchGames(query.trim(), 1, 15, controller.signal);
         if (controller.signal.aborted) return;
-        setSearchResults(data?.results || []);
+        setSearchResults(filterMatureGames(data.results,user));
       } catch {
         if (!controller.signal.aborted) { setSearchResults([]); setNotice('Catalog temporarily unavailable'); }
       } finally {
@@ -78,7 +81,7 @@ export default function TopFiveShowcase({
         clearTimeout(searchTimeoutRef.current);
       }
     };
-  }, [query, isModalOpen, activeTab]);
+  }, [query, isModalOpen, activeTab,user]);
 
   // Assign a game to active slot
   const handleSelectGame = (game) => {
@@ -419,7 +422,7 @@ export default function TopFiveShowcase({
                           <div className="top-five-game-row-info">
                             <div className="top-five-game-row-title">{name}</div>
                             <div className="top-five-game-row-meta">
-                              {game.rating > 0 && <span className="text-amber-400">★ {game.rating}</span>}
+                              {game.rating > 0 && <span className="text-amber-400">★ {formatRating(game.rating)}</span>}
                               <span className="text-slate-400">From Archive</span>
                             </div>
                           </div>

@@ -2,7 +2,7 @@ import { normalize, names, numeric, internal, record, unique } from '../model.js
 import { ApiError, transport } from '../transport.js';
 
 const fields = [
-  'name','slug','summary','first_release_date','version_title','release_dates.date','release_dates.platform.name','alternative_names.name','game_localizations.name','platforms.name','genres.name',
+  'name','slug','summary','storyline','first_release_date','version_title','release_dates.date','release_dates.platform.name','alternative_names.name','game_localizations.name','platforms.name','genres.name',
   'involved_companies.company.name','involved_companies.developer','involved_companies.publisher','franchises.name','collections.name',
   'game_type.type','game_modes.name','game_engines.name','age_ratings.organization.name','age_ratings.rating_category.rating',
   'cover.image_id','artworks.image_id','screenshots.image_id','videos.video_id','parent_game','version_parent','remakes','remasters',
@@ -23,7 +23,7 @@ export function fromIgdb(g) {
   return record('igdb',g.id,{
     title:g.name, slug:g.slug || '', alternativeTitles:unique([...names(g.alternative_names), ...names(g.game_localizations)]),
     editionTitle:g.version_title || '',releaseDates:(g.release_dates || []).filter(r=>r.date).map(r=>({date:iso(r.date),platform:r.platform?.name || ''})),
-    description:g.summary || '', releaseDate:iso(g.first_release_date), platforms:names(g.platforms), genres:names(g.genres),
+    description:g.summary || g.storyline || '', releaseDate:iso(g.first_release_date), platforms:names(g.platforms), genres:names(g.genres),
     developers:names(companies.filter(x => x.developer).map(x => x.company).filter(Boolean)),
     publishers:names(companies.filter(x => x.publisher).map(x => x.company).filter(Boolean)),
     gameType:g.game_type?.type || null, gameModes:names(g.game_modes), gameEngines:names(g.game_engines),
@@ -71,7 +71,8 @@ export function igdbProvider(env, { request = transport({interval:280,timeout:45
       }
       if (genre) {
         const map = {'role-playing-games-rpg':'Role-playing (RPG)',simulation:'Simulator',platformer:'Platform',sports:'Sport'};
-        where.push('genres.name ~ '+literal(map[genre] || genre));
+        const theme=['horror','survival','thriller'].includes(genre);
+        where.push((theme ? 'themes.name ~ ' : 'genres.name ~ ')+literal(map[genre] || genre));
       }
       if (feature?.startsWith('platform:')) {
         const platforms = {1:'6',2:'7,8,9,38,46,48,167',3:'11,12,49,169',7:'4,18,19,20,21,24,33,37,41,130,508'};

@@ -12,13 +12,14 @@ service cloud.firestore {
 
     function validPublicProfile(userId) {
       return request.resource.data.keys().hasOnly([
-          'uid', 'username', 'usernameLower', 'avatarColor', 'avatar', 'pfp', 'createdAt'
+          'uid', 'displayName', 'username', 'usernameLower', 'avatarColor', 'avatar', 'pfp', 'createdAt'
         ])
         && request.resource.data.uid == userId
         && request.resource.data.get('avatarColor','').matches('^(|#[a-fA-F0-9]{6}|linear-gradient[(]135deg, #[a-fA-F0-9]{6}, #[a-fA-F0-9]{6}[)])$')
         && bounded(request.resource.data.get('avatar',''),900000)
         && bounded(request.resource.data.get('pfp',''),900000)
         && bounded(request.resource.data.get('createdAt',''),32)
+        && bounded(request.resource.data.get('displayName',''),40)
         && request.resource.data.username is string
         && request.resource.data.username.matches('^[A-Za-z0-9_]{3,20}$')
         && request.resource.data.usernameLower is string
@@ -34,7 +35,7 @@ service cloud.firestore {
 
     function profileIsPublic(userId) {
       return resource.data.keys().hasOnly([
-        'uid', 'username', 'usernameLower', 'avatarColor', 'avatar', 'pfp', 'createdAt'
+        'uid', 'displayName', 'username', 'usernameLower', 'avatarColor', 'avatar', 'pfp', 'createdAt'
       ]);
     }
 
@@ -155,6 +156,27 @@ service cloud.firestore {
         allow delete: if isOwner(userId);
       }
 
+      match /playLogs/{entryId} {
+        allow read: if signedIn();
+        allow create: if isOwner(userId) && validArchive()
+          && request.resource.data.keys().hasOnly(['gameId','gameName','gameImage','replay','loggedAt'])
+          && request.resource.data.replay is bool && request.resource.data.loggedAt == request.time;
+      }
+
+      match /gameLists/{listId} {
+        allow read: if signedIn();
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['name'])
+          && bounded(request.resource.data.name,80) && request.resource.data.name.size() > 0;
+        match /games/{gameId} {
+          allow read: if signedIn();
+          allow create, update: if isOwner(userId) && validArchive()
+            && request.resource.data.gameId == gameId
+            && request.resource.data.keys().hasOnly(['gameId','gameName','gameImage'])
+            && getAfter(/databases/$(database)/documents/users/$(userId)/gameLists/$(listId)).data.name is string;
+          allow delete: if isOwner(userId);
+        }
+      }
       match /ratings/{gameId} {
         allow read: if signedIn();
         function validRow() {

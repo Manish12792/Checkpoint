@@ -765,3 +765,13 @@
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-sm);
 }
+
+.game-detail-facts, .game-detail-trailers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+.game-detail-facts dt { font-weight: bold; }
+.game-detail-facts dd { margin: .25rem 0 0; }
+.game-detail-trailers iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.game-detail-trailers a { text-decoration: underline; }

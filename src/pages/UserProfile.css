@@ -298,12 +298,15 @@
 
 /* Top 5 Grid */
 .stitch-friend-top5-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, min(100%, var(--profile-cover-width)));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
 }
 
 .stitch-friend-top5-card {
+  flex: 0 1 var(--profile-cover-width);
+  min-width: 0;
   display: block;
   text-decoration: none;
   background: var(--bg-surface, #14141c);

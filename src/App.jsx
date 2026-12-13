@@ -27,6 +27,8 @@ import './pages/Onboarding.css';
 import './pages/Friends.css';
 import './pages/UserProfile.css';
 import './components/AuthPrompt.css';
+import { canViewMatureContent } from './utils/age';
+import ListsPage from './pages/Lists';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import AuthPrompt from './components/AuthPrompt';
@@ -71,7 +73,7 @@ export default function App() {
         <Route
           path="*"
           element={
-            <AppLayout
+            <AppLayout key={String(canViewMatureContent(user))}
               user={user}
               saveUser={saveUser}
               isLoggedIn={isLoggedIn}
@@ -173,9 +175,23 @@ function AppLayout(props) {
           }
         />
         <Route
+          path="/lists"
+          element={<ListsPage user={props.user} onRequireAuth={onRequireAuth} />}
+        />
+        <Route path="/list" element={<Navigate to="/lists" replace />} />
+        <Route
           path="/discover"
           element={
             <Discover
+              getGameStatus={props.getGameStatus}
+              isInPlaylist={props.isInPlaylist}
+              onPlaylistToggle={guarded((id,game)=>{
+                if (props.isInPlaylist(id)) props.removeFromPlaylist(id);
+                else props.addToPlaylist(id,{gameName:game.name,gameImage:game.background_image || null});
+              })}
+              onStatusChange={guarded((id,status,game)=>{
+                props.setGameStatus(id,status,game.name,game.background_image || null);
+              })}
               user={props.user}
               toggleLike={guarded(props.toggleLike)}
               isLiked={props.isLiked}

@@ -1,3 +1,4 @@
+import { AddToList } from './GameLists';
 import { memo } from 'react';
 import GamePoster from './GamePoster';
 import { Link } from 'react-router-dom';
@@ -14,7 +15,8 @@ function GameCard({
   isInPlaylist,
   showRating = true
 }) {
-  const imageUrl = game.background_image || game.gameImage;
+  const imageUrl = game.background_image || game.gameImage || null;
+  const bookmarked = isInPlaylist ?? (status === 'want-to-play');
   const name = game.name || game.gameName;
   const id = game.id || game.gameId;
   const year = game.released?.split('-')[0];
@@ -73,18 +75,20 @@ function GameCard({
             {/* Want / Playlist */}
             <button
               type="button"
-              className={`stitch-card-dock-btn ${isInPlaylist || status === 'want-to-play' ? 'stitch-card-dock-btn--active' : ''}`}
+              className={`stitch-card-dock-btn ${bookmarked ? 'stitch-card-dock-btn--active' : ''}`}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 if (onPlaylistToggle) onPlaylistToggle(id, game);
                 else if (onStatusChange) onStatusChange(id, 'want-to-play', game);
               }}
-              title={isInPlaylist || status === 'want-to-play' ? "In Playlist" : "Add to Playlist"}
+              aria-pressed={bookmarked}
+              title={bookmarked ? "In Playlist" : "Add to Playlist"}
             >
-              <span className="material-symbols-outlined text-[15px]">
-                {isInPlaylist || status === 'want-to-play' ? 'bookmark_added' : 'bookmark'}
-              </span>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M5 3h14v18l-7-4-7 4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                <path className="stitch-bookmark-fill" d="M5 3h14v18l-7-4-7 4z" fill="currentColor" />
+              </svg>
             </button>
 
             {/* Playing Status */}
@@ -94,13 +98,15 @@ function GameCard({
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                if (onStatusChange) onStatusChange(id, 'playing', game);
+                if (onStatusChange) onStatusChange(id, status === 'playing' ? '' : 'playing', game);
               }}
-              title={status === 'playing' ? "Currently Playing" : "Mark as Playing"}
+              aria-pressed={status === 'playing'}
+              title={status === 'playing' ? "Remove from Currently Playing" : "Mark as Playing"}
             >
               <span className="material-symbols-outlined text-[15px]">sports_esports</span>
             </button>
 
+            <AddToList compact game={game} />
             {/* Like Heart */}
             <button
               type="button"
@@ -110,6 +116,7 @@ function GameCard({
                 e.stopPropagation();
                 if (onLike) onLike(id, name, imageUrl);
               }}
+              aria-pressed={!!isLiked}
               title={isLiked ? "Unlike" : "Like"}
             >
               <span className="material-symbols-outlined text-[15px]" style={isLiked ? { fontVariationSettings: "'FILL' 1" } : {}}>

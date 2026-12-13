@@ -2,7 +2,7 @@ import GamePoster from '../components/GamePoster';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getTrendingGames, getTopRatedGames, getNewReleases } from '../api/games';
-import { filterMatureGames } from '../utils/age';
+import { availableGenres, filterMatureGames } from '../utils/age';
 import { getRecentCommunityReviews } from '../api/friends';
 import GameCard from '../components/GameCard';
 import StarRating from '../components/StarRating';
@@ -24,7 +24,6 @@ export default function Home({
   _likes = {},
   toggleLike,
   isLiked,
-  ratings = {},
   getRating,
   setRating,
   statuses = {},
@@ -43,7 +42,7 @@ export default function Home({
   const [trending, setTrending] = useState([]);
   const [topRated, setTopRated] = useState([]);
   const [newReleases, setNewReleases] = useState([]);
-  const genres = FALLBACK_GENRES;
+  const genres = availableGenres(FALLBACK_GENRES,user);
   const [catalogError,setCatalogError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
@@ -641,14 +640,6 @@ export default function Home({
                     {userStats.played || 0}
                   </div>
                   <div className="font-mono text-slate-gray text-[10px]">Played</div>
-                </div>
-                <div className="stitch-backlog-stat-box">
-                  <div className="font-retro-badge font-bold text-amber-rating text-xs">
-                    {ratings && Object.keys(ratings).length > 0
-                      ? (Object.values(ratings).reduce((acc, curr) => acc + (curr?.rating || 0), 0) / Object.keys(ratings).length).toFixed(1)
-                      : '—'}
-                  </div>
-                  <div className="font-mono text-slate-gray text-[10px]">Avg Rating</div>
                 </div>
               </div>
 

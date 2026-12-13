@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, Loader2, X } from 'lucide-react';
 import { getDiscoverFilteredGames } from '../api/games';
-import { filterMatureGames } from '../utils/age';
+import { availableGenres, filterMatureGames } from '../utils/age';
 import MissingGame from '../components/MissingGame';
 import GameCard from '../components/GameCard';
 import './Discover.css';
@@ -60,10 +60,11 @@ const SORT_OPTIONS = [
   { value: '-metacritic', label: 'Highest Metacritic Score' },
 ];
 
-export default function Discover({ user, toggleLike, isLiked, getRating }) {
+export default function Discover({ user, toggleLike, isLiked, getRating, getGameStatus, isInPlaylist, onPlaylistToggle, onStatusChange }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
-  const initialGenre = searchParams.get('genre') || '';
+  const genres = availableGenres(EXTENDED_GENRES,user);
+  const initialGenre = genres.find(g=>g.slug===searchParams.get('genre'))?.slug || '';
   
   let initialSortParam = searchParams.get('sort') || '-added';
   if (initialSortParam === 'trending') initialSortParam = '-added';
@@ -77,7 +78,6 @@ export default function Discover({ user, toggleLike, isLiked, getRating }) {
   const [activeYearRange, setActiveYearRange] = useState(searchParams.get('years') || '');
   const [activeSort, setActiveSort] = useState(initialSortParam);
   
-  const genres = EXTENDED_GENRES;
   const activeRequest = useRef(null);
   const [error,setError] = useState(false);
   const [hiddenExact,setHiddenExact] = useState(false);
@@ -409,6 +409,10 @@ export default function Discover({ user, toggleLike, isLiked, getRating }) {
                   game={game}
                   rating={getRating ? getRating(game.id) : 0}
                   isLiked={isLiked ? isLiked(game.id) : false}
+                  status={getGameStatus(game.id)}
+                  isInPlaylist={isInPlaylist(game.id)}
+                  onPlaylistToggle={onPlaylistToggle}
+                  onStatusChange={onStatusChange}
                   onLike={toggleLike}
                 />
               ))}

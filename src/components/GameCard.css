@@ -264,3 +264,14 @@
     transform: none;
   }
 }
+
+.stitch-bookmark-fill {
+  clip-path: inset(100% 0 0);
+  transition: clip-path 220ms ease-out;
+}
+.stitch-card-dock-btn[aria-pressed="true"] .stitch-bookmark-fill {
+  clip-path: inset(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stitch-bookmark-fill { transition: none; }
+}

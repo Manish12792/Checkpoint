@@ -1,3 +1,4 @@
+import { formatRating } from '../utils/rating.js';
 import { db } from '../config/firebase';
 import { 
   collection, 
@@ -93,6 +94,7 @@ function toPublicUser(user, uid = user?.uid) {
   if (!user || !uid) return null;
   return {
     uid,
+    displayName: user.displayName || user.username || '',
     username: user.username || '',
     usernameLower: user.usernameLower || user.username?.toLowerCase() || '',
     avatarColor: user.avatarColor,
@@ -281,7 +283,7 @@ export async function getArchivistProfileAndArchive(uid) {
         gameName: r.gameName,
         gameImage: r.gameImage,
         timestamp: new Date(r.createdAt || Date.now()),
-        title: `Wrote Critique (★ ${r.rating})`
+        title: `Wrote Critique (★ ${formatRating(r.rating)})`
       });
     }
   });

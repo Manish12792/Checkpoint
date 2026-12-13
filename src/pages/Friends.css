@@ -569,6 +569,24 @@
   text-decoration: underline;
 }
 
+.stitch-side-friend-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--surface-border);
+}
+
+.stitch-side-friend-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .stitch-side-friend-row {
   display: flex;
   align-items: center;

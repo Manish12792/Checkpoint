@@ -4,10 +4,12 @@ import {
   ChevronLeft, ChevronRight, Loader2, AlertTriangle, ExternalLink
 } from 'lucide-react';
 import { getGameDetails, getArtwork, getRelated, getCommunity } from '../api/games';
+import { AddToList } from '../components/GameLists';
 import GameImage from '../components/GameImage';
 import { auth } from '../config/firebase';
 import { filterMatureGames } from '../utils/age';
 import StarRating from '../components/StarRating';
+import {LogPlay} from '../components/PlayHistory';
 import ReviewModal from '../components/ReviewModal';
 import GameCard from '../components/GameCard';
 import './GameDetail.css';
@@ -116,7 +118,15 @@ export default function GameDetail({
     );
   }
 
-  const description = game.description_raw || '';
+  const description = game.description_raw || game.description || '';
+  const trailerIds = [...new Set((game.trailers || []).map(url =>
+    /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/.exec(url)?.[1]
+  ).filter(Boolean))].slice(0,2);
+  const facts = [
+    ['Release date',game.released], ['Platforms',game.platforms.map(p=>p.platform.name).join(', ')],
+    ['Genres',game.genres.map(g=>g.name).join(', ')], ['Franchise',game.franchises?.join(', ')],
+    ['Game modes',game.gameModes?.join(', ')]
+  ].filter(([,value])=>value);
   const shortDesc = description.length > 400 ? description.slice(0, 400) + '...' : description;
 
   const handleStatusChange = (statusValue) => {
@@ -196,6 +206,7 @@ export default function GameDetail({
           </div>
 
           {/* Split Layout: 3:4 Cover Art + Meta Track */}
+          <AddToList game={game} />
           <div className="stitch-detail-split">
             {/* Cover Art Box (3:4) */}
             <div className="stitch-detail-cover-col">
@@ -408,6 +419,8 @@ export default function GameDetail({
                 <span>{inPlaylist ? 'IN PLAYLIST' : '+ PLAYLIST'}</span>
               </button>
 
+              <LogPlay key={(user?.uid || 'guest')+game.id} uid={user?.uid} game={game}
+                playedBefore={status==='played' || !!userReview || userRating>0} onRequireAuth={onRequireAuth} />
               {/* Write / Edit Review Button */}
               <button
                 type="button"
@@ -484,18 +497,15 @@ export default function GameDetail({
             </article>)}
           </>}
         </section>}
-        {game.franchises.length > 0 && <p>Franchise · {game.franchises.join(', ')}</p>}
-        {game.trailers.map((url,i)=><a key={url} href={url} rel="noreferrer" target="_blank">Trailer {i+1} </a>)}
         {art?.gameId && <p><a href={'https://www.steamgriddb.com/game/'+art.gameId}>Artwork on SteamGridDB</a> {Array.from(new Set(['cover','hero'].map(k=>art.assets[k]?.[0]?.author).filter(Boolean))).join(', ')}</p>}
         {/* Synopsis / Description */}
-        {description && (
           <section className="stitch-synopsis-section">
             <div className="stitch-section-heading">
               <span className="w-2.5 h-2.5 bg-arcade-crimson inline-block"></span>
               <h2 className="font-pixel text-xl font-bold text-pure-white">About {game.name}</h2>
             </div>
             <div className="stitch-synopsis-body font-body">
-              <p>{showFullDesc ? description : shortDesc}</p>
+              <p>{description ? (showFullDesc ? description : shortDesc) : 'A synopsis is currently unavailable.'}</p>
               {description.length > 400 && (
                 <button
                   type="button"
@@ -506,8 +516,23 @@ export default function GameDetail({
                 </button>
               )}
             </div>
+            {facts.length > 0 && <dl className="game-detail-facts">
+              {facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>}
           </section>
-        )}
+
+        {trailerIds.length > 0 && <section className="stitch-synopsis-section">
+          <div className="stitch-section-heading"><h2 className="font-pixel text-xl">Trailers</h2></div>
+          <div className="game-detail-trailers">{trailerIds.map((id,index)=>
+            <div key={id}>
+              <iframe title={game.name+' trailer '+(index+1)} loading="lazy" allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin" src={'https://www.youtube-nocookie.com/embed/'+id} />
+              <a href={'https://www.youtube.com/watch?v='+id} target="_blank" rel="noreferrer">
+                Watch trailer {index+1} on YouTube
+              </a>
+            </div>
+          )}</div>
+        </section>}
 
         {/* Development Team / Cast & Crew */}
         {devTeam.length > 0 && (
@@ -628,6 +653,12 @@ export default function GameDetail({
                   game={g}
                   rating={getRating ? getRating(g.id) : 0}
                   isLiked={isLiked ? isLiked(g.id) : false}
+                  isInPlaylist={isInPlaylist?.(g.id)}
+                  onPlaylistToggle={gameId=>isInPlaylist?.(gameId)
+                    ? removeFromPlaylist?.(gameId)
+                    : addToPlaylist?.(gameId,{gameName:g.name,gameImage:g.background_image || null})}
+                  status={getGameStatus?.(g.id)}
+                  onStatusChange={(gameId,next)=>setGameStatus?.(gameId,next,g.name,g.background_image || null)}
                   onLike={toggleLike}
                 />
               ))}
