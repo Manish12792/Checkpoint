@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, Loader2, X } from 'lucide-react';
 import { getDiscoverFilteredGames } from '../api/games';
-import { availableGenres, filterMatureGames } from '../utils/age';
+import { adultCategories, canViewMatureContent, isAdultCategory, availableGenres, filterMatureGames } from '../utils/age';
 import MissingGame from '../components/MissingGame';
 import GameCard from '../components/GameCard';
 import './Discover.css';
@@ -64,7 +64,8 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const genres = availableGenres(EXTENDED_GENRES,user);
-  const initialGenre = genres.find(g=>g.slug===searchParams.get('genre'))?.slug || '';
+  const selectableGenres=canViewMatureContent(user) ? [...genres,...adultCategories] : genres;
+  const initialGenre = selectableGenres.find(g=>g.slug===searchParams.get('genre'))?.slug || '';
   
   let initialSortParam = searchParams.get('sort') || '-added';
   if (initialSortParam === 'trending') initialSortParam = '-added';
@@ -174,7 +175,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
 
   const activeFiltersCount = (activeGenre ? 1 : 0) + (activeFeature ? 1 : 0) + (activeYearRange ? 1 : 0) + (activeSort !== '-added' ? 1 : 0) + (query.trim() ? 1 : 0);
 
-  const getGenreName = (slug) => genres.find(g => g.slug === slug)?.name || slug;
+  const getGenreName = (slug) => selectableGenres.find(g => g.slug === slug)?.name || slug;
   const getFeatureName = (val) => FEATURE_OPTIONS.find(f => f.value === val)?.label || val;
   const getYearName = (val) => YEAR_OPTIONS.find(y => y.value === val)?.label || val;
   const getSortName = (val) => SORT_OPTIONS.find(s => s.value === val)?.label || val;
@@ -250,7 +251,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
               <label className="stitch-filter-label font-mono">Genre</label>
               <select
                 className="stitch-filter-select font-pixel"
-                value={activeGenre}
+                value={isAdultCategory(activeGenre) ? '' : activeGenre}
                 onChange={(e) => updateFilters(e.target.value, undefined, undefined, undefined)}
               >
                 <option value="">All Genres</option>
@@ -310,6 +311,16 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
               </select>
             </div>
           </div>
+          {canViewMatureContent(user) && <details className="discover-adult-filters">
+            <summary>Additional filters (18+)</summary>
+            <label>Adult content category
+              <select className="stitch-filter-select" value={isAdultCategory(activeGenre)?activeGenre:''}
+                onChange={e=>updateFilters(e.target.value)}>
+                <option value="">None selected</option>
+                {adultCategories.map(category=><option key={category.slug} value={category.slug}>{category.name}</option>)}
+              </select>
+            </label>
+          </details>}
         </div>
 
         {/* Active Filter Tags */}

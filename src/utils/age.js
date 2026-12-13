@@ -19,6 +19,22 @@ export function canViewMatureContent(user) {
   return user.showMatureContent === true;
 }
 
+export const adultCategories = [
+  {slug:'hentai',name:'Hentai'},
+  {slug:'sexual-content',name:'Sexual content'},
+  {slug:'nudity',name:'Nudity'},
+  {slug:'erotic',name:'Erotic'}
+];
+export const isAdultCategory = slug => adultCategories.some(category=>category.slug===slug);
+const tagNames = game => (game.tags || []).map(tag=>String(tag.slug || tag.name || tag).toLowerCase().replace(/[ _]+/g,'-'));
+export const hasExplicitTag = game => tagNames(game).some(tag=>['18+','18-plus','18'].includes(tag) || /\b(nsfw|adult|adults|nudity|sexual|hentai|erotic|pornographic)\b/.test(tag));
+export function matchesAdultCategory(game,slug) {
+  const tags=tagNames(game);
+  const adult=tags.some(tag=>['18+','18-plus','18','adults-only'].includes(tag)) ||
+    (game.ageRatings || []).some(({rating})=>/\b(18|ao|adults only)\b/i.test(String(rating)));
+  return adult && tags.includes(slug);
+}
+
 const extraGenres = ['Horror','Survival','Thriller'].map(name=>({
   id:name.toLowerCase(),slug:name.toLowerCase(),name
 }));
@@ -35,7 +51,7 @@ export function filterMatureGames(games, user) {
     if (!game) return false;
     const title = (game.title || game.name || '').trim().toLowerCase();
     if (title === 'project sena') return false;
-    if (game.tags?.some(tag=>/\b(nsfw|adult|adults|nudity|sexual|hentai|erotic|pornographic)\b/i.test(tag.slug || tag))) return false;
+    if (hasExplicitTag(game)) return false;
 
     const ratings = [...(game.ageRatings || [])];
     if (game.esrb_rating) ratings.push({board:'ESRB',rating:game.esrb_rating.name || game.esrb_rating.slug});

@@ -1,6 +1,6 @@
 import {PlayHistory} from '../components/PlayHistory';
 import { GameLists } from '../components/GameLists';
-import { formatRating } from '../utils/rating.js';
+import { completedGameRating, formatRating } from '../utils/rating.js';
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { 
@@ -32,22 +32,22 @@ export default function UserProfile({
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
   useEffect(() => {
+    let active=true;
     async function loadData() {
       setLoading(true);
       try {
         const data = await getArchivistProfileAndArchive(uid);
-        setProfile(data);
-        if (data && isFollowing) {
-          setFollowingState(isFollowing(data.uid));
-        }
+        if (active) setProfile(data);
       } catch (err) {
+        if (active) setProfile(null);
         console.error("Failed to load user profile:", err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     loadData();
-  }, [uid, isFollowing]);
+    return ()=>{active=false;};
+  }, [uid]);
 
   useEffect(() => {
     if (profile && isFollowing) {
@@ -96,7 +96,9 @@ export default function UserProfile({
 
   const playedList = useMemo(() => {
     if (!profile?.statuses) return [];
-    return Object.values(profile.statuses).filter(s => s.status === 'played');
+    return Object.values(profile.statuses).filter(s => s.status === 'played').map(game => ({
+      ...game, rating: completedGameRating(game.gameId, profile.ratings, profile.reviews)
+    }));
   }, [profile]);
 
   const topGamesList = useMemo(() => {
@@ -703,6 +705,9 @@ export default function UserProfile({
                         <Link to={`/game/${g.gameId}`} className="font-pixel font-bold text-pure-white hover:text-arcade-crimson truncate block">
                           {g.gameName}
                         </Link>
+                        {g.rating !== null && <div className="flex items-center gap-1 text-amber-rating" aria-label={`${profile.username}'s rating: ${g.rating} out of 5`}>
+                          <Star size={13} fill="currentColor" aria-hidden="true"/> {formatRating(g.rating)} / 5
+                        </div>}
                         <span className="font-mono text-[10px] text-status-played font-bold">COMPLETED</span>
                       </div>
                       <Link to={`/game/${g.gameId}`} className="stitch-card-link-btn font-pixel">
@@ -717,8 +722,8 @@ export default function UserProfile({
             </div>
           </div>
         )}
-        {currentUser?.uid && profile?.uid && <PlayHistory key={profile.uid} uid={profile.uid} />}
-        {currentUser?.uid && profile?.uid && <GameLists key={profile.uid} uid={profile.uid} />}
+        {currentUser?.uid && profile?.uid && <PlayHistory key={'history/'+ profile.uid} uid={profile.uid} />}
+        {currentUser?.uid && profile?.uid && <GameLists key={'lists/'+ profile.uid} uid={profile.uid} />}
       </main>
     </div>
   );

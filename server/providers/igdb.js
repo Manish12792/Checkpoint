@@ -1,3 +1,4 @@
+import {isAdultCategory} from '../../src/utils/age.js';
 import { normalize, names, numeric, internal, record, unique } from '../model.js';
 import { ApiError, transport } from '../transport.js';
 
@@ -69,6 +70,7 @@ export function igdbProvider(env, { request = transport({interval:280,timeout:45
         const [from,to] = yearRange.split(',').map(s => Date.parse(s)/1000);
         where.push('first_release_date >= '+from,'first_release_date <= '+(to+86399));
       }
+      if (isAdultCategory(genre)) return {games:[],more:false};
       if (genre) {
         const map = {'role-playing-games-rpg':'Role-playing (RPG)',simulation:'Simulator',platformer:'Platform',sports:'Sport'};
         const theme=['horror','survival','thriller'].includes(genre);

@@ -181,11 +181,12 @@ export default function Friends({
           {/* Username Search Input Bar */}
           <div className="stitch-friend-search-wrap">
             <div className="stitch-search-input-box">
-              <Search className="stitch-search-icon" size={20} />
+              <Search className="friend-search-icon" aria-hidden="true" size={20} />
               <input
                 id="friend-uid-search-input"
                 type="text"
                 className="stitch-friend-search-input font-pixel"
+                aria-label="Search for friends by username"
                 placeholder="Search for friends by username..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

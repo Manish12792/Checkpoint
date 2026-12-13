@@ -16,10 +16,10 @@ const AVATAR_COLORS = [
   'linear-gradient(135deg, #f97316, #fb923c)',
 ];
 
-export default function Onboarding({ onComplete }) {
+export default function Onboarding({ onComplete, returnTo='/' }) {
   const [, setSearchParams] = useSearchParams();
   // Always default to Sign Up first as requested
-  const [isLogin, setIsLogin] = useState(false);
+  const [isLogin, setIsLogin] = useState(returnTo !== '/');
   const [step, setStep] = useState(1);
   const [isLightMode, setIsLightMode] = useState(() => document.documentElement.classList.contains('light-theme'));
 
@@ -102,14 +102,14 @@ export default function Onboarding({ onComplete }) {
     setIsLogin(true);
     setError('');
     setStep(1);
-    setSearchParams({ mode: 'login' });
+    setSearchParams({ mode: 'login' },{state:{sharedList:returnTo}});
   };
 
   const switchToSignup = () => {
     setIsLogin(false);
     setError('');
     setStep(1);
-    setSearchParams({ mode: 'signup' });
+    setSearchParams({ mode: 'signup' },{state:{sharedList:returnTo}});
   };
 
   const validateStep1 = () => {
@@ -153,7 +153,7 @@ export default function Onboarding({ onComplete }) {
       try {
         const userData = await loginUser(email, password, rememberMe);
         onComplete(userData);
-        navigate('/');
+        navigate(returnTo,{replace:true});
       } catch (err) {
         setError(formatAuthError(err));
       } finally {
@@ -182,7 +182,7 @@ export default function Onboarding({ onComplete }) {
             await loginUser(email, password, true);
           }
           onComplete(userData);
-          navigate('/');
+          navigate(returnTo,{replace:true});
         } catch (err) {
           if (err.code === 'username/already-taken') {
             setError(err.message || 'This public UID is already taken. Please go back and choose another.');

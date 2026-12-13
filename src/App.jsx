@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useState } from 'react';
 import { 
   useUser, 
@@ -28,6 +28,8 @@ import './pages/Friends.css';
 import './pages/UserProfile.css';
 import './components/AuthPrompt.css';
 import { canViewMatureContent } from './utils/age';
+import {SharedListPage} from './components/GameLists';
+import {saveArchiveBatch} from './api/db';
 import ListsPage from './pages/Lists';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
@@ -41,16 +43,35 @@ const Onboarding=lazy(()=>import('./pages/Onboarding'));
 const Friends=lazy(()=>import('./pages/Friends'));
 const UserProfile=lazy(()=>import('./pages/UserProfile'));
 
+function OnboardingRoute({isLoggedIn,onComplete}) {
+  const {state}=useLocation();
+  const returnTo=/^\/lists\/[^/?#]+\/[^/?#]+$/.test(state?.sharedList) ? state.sharedList : '/';
+  return isLoggedIn ? <Navigate to={returnTo} replace/> : <Onboarding onComplete={onComplete} returnTo={returnTo}/>;
+}
+
 export default function App() {
   const { user, saveUser, isLoggedIn, loadingAuth } = useUser();
-  const { reviews, addReview, removeReview, getReview, getAllReviews } = useReviews(user);
-  const { ratings, setRating, removeRating, getRating, getAverageRating } = useRatings(user);
+  const { reviews, addReview:writeReview, removeReview, getReview, getAllReviews } = useReviews(user);
+  const { ratings, setRating:writeRating, removeRating, getRating, getAverageRating } = useRatings(user);
   const { likes, toggleLike, isLiked } = useLikes(user);
   const { playlist, addToPlaylist, removeFromPlaylist, isInPlaylist, getPlaylistItems } = usePlaylist(user);
   const { statuses, setGameStatus, removeGameStatus, getGameStatus, getGamesByStatus, getStats } = useGameStatus(user);
   const { topGames, setTopGame, removeTopGame } = useTopGames(user);
   const { following, followers, followingCount, followersCount, toggleFollow, isFollowing } = useFriends(user);
   const { notifications, unreadCount, markRead, markAllRead, clearAll } = useNotifications(user);
+
+  function saveRatedGame(id,rating,name,image,review) {
+    return saveArchiveBatch(batch => {
+      if (review) writeReview(id,review,batch);
+      writeRating(id,rating,name,image,batch);
+      setGameStatus(id,'played',name,image,batch);
+    });
+  }
+
+  const addReview = (id,review) => saveRatedGame(id,review.rating,review.gameName,review.gameImage,review);
+  const setRating = (id,rating,name,image) => rating
+    ? saveRatedGame(id,rating,name,image)
+    : removeRating(id);
 
   if (loadingAuth) {
     return (
@@ -67,7 +88,7 @@ export default function App() {
         <Route
           path="/onboarding"
           element={
-            isLoggedIn ? <Navigate to="/" replace /> : <Onboarding onComplete={saveUser} />
+            <OnboardingRoute isLoggedIn={isLoggedIn} onComplete={saveUser}/>
           }
         />
         <Route
@@ -176,8 +197,9 @@ function AppLayout(props) {
         />
         <Route
           path="/lists"
-          element={<ListsPage user={props.user} onRequireAuth={onRequireAuth} />}
+          element={<ListsPage statuses={props.statuses} likes={props.likes} playlist={props.playlist} reviews={props.reviews} user={props.user} onRequireAuth={onRequireAuth} />}
         />
+        <Route path="/lists/:uid/:listId" element={<SharedListPage user={props.user}/>}/>
         <Route path="/list" element={<Navigate to="/lists" replace />} />
         <Route
           path="/discover"

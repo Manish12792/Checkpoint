@@ -5,7 +5,7 @@ import { catalogue } from '../server/catalog.js';
 import { confidence, normalize, relevance } from '../server/model.js';
 import { fromIgdb } from '../server/providers/igdb.js';
 import { planRecord } from '../scripts/migration.js';
-import { archiveView, registerIds } from '../src/api/gameIds.js';
+import { archiveView, registerIds, resolveIds } from '../src/api/gameIds.js';
 
 test('all requested originals and editions retain separate pages while their providers converge',async t=>{
   const catalog=catalogue(memoryStore()), winners=new Set();
@@ -83,4 +83,21 @@ test('legacy user reviews, ratings, logs and top five support migration dry-run,
     }
   }
   assert.equal((await planRecord(store,'users/u/notifications/1',{})).status,'out-of-scope');
+});
+
+test('overlapping archive loads share pending resolve requests with same-origin credentials',async t=>{
+  const gate=Promise.withResolvers(),calls=[];
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.equal(options.credentials,'same-origin');
+    calls.push(new URL(url,'http://localhost').searchParams.get('ids'));
+    await gate.promise;
+    return Response.json({});
+  });
+  const first=resolveIds(['11','12']);
+  const second=resolveIds(['12','13']);
+  gate.resolve();
+  await Promise.all([first,second]);
+  assert.deepEqual(calls,['11,12','13']);
+  await resolveIds(['12']);
+  assert.equal(calls.at(-1),'12');
 });

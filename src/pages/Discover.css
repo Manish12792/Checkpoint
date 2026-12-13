@@ -329,3 +329,4 @@
 
 .light-theme .stitch-load-more-btn:hover {
 }
+.discover-adult-filters { margin-top: 1rem; font-size: .8rem; color: var(--text-secondary); } .discover-adult-filters summary { width: fit-content; cursor: pointer; } .discover-adult-filters label { display: grid; gap: .35rem; max-width: 18rem; margin-top: .6rem; }

@@ -1,5 +1,6 @@
 import { memo, ApiError } from './transport.js';
 import { confidence, relevance, titles, unique } from './model.js';
+import {isAdultCategory} from '../src/utils/age.js';
 import { validRef } from './catalog.js';
 
 export function gameService(catalog, providers, clock=Date.now) {
@@ -8,18 +9,21 @@ export function gameService(catalog, providers, clock=Date.now) {
   const remember = (key,ttl,fn) => cache(key,ttl,fn);
   async function list(options) {
     options = {...options,q:(options.q || '').trim().toLowerCase()};
-    const key=JSON.stringify(['exact-first-v1',sources,options]);
+    const adult=isAdultCategory(options.genre);
+    const listSources=adult ? sources.filter(s=>s==='rawg') : sources;
+    const key=JSON.stringify(['exact-first-v1',listSources,options]);
     return remember('list/'+key,30000,async () => {
       const cached=await catalog.searchCache(key);
       if (cached && cached.until>clock()) return cached.load();
       const hasExact=options.q && options.page===1 && !options.feature && !options.genre && !options.yearRange;
       const [exact,responses]=await Promise.all([
         hasExact ? catalog.exact(options.q) : [],
-        Promise.allSettled(sources.map(key=>providers[key].list(options)))
+        Promise.allSettled(listSources.map(key=>providers[key].list(options)))
       ]);
       const good=responses.flatMap(r=>r.status==='fulfilled'?[r.value]:[]);
       if (!good.length && cached) return {...await cached.load(),partial:true};
       if (!good.length && exact.length) return {games:exact,next:null,partial:true};
+      if (!good.length && adult) throw new ApiError(503,'Category provider temporarily unavailable');
       if (!good.length) throw new ApiError(503,sources.length?'Game providers are temporarily unavailable':'Configure IGDB_CLIENT_ID and IGDB_CLIENT_SECRET or RAWG_API_KEY on the server');
       // Small batches limit transaction contention when popular series share an alias.
       const rows=good.flatMap(p=>p.games);
@@ -49,7 +53,7 @@ export function gameService(catalog, providers, clock=Date.now) {
         const rating=g=>{const r=options.ordering === '-metacritic'?g.providerRatings.metacritic:g.providerRatings.igdb || g.providerRatings.rawg;return r?r.value/r.max:0;};
         games.sort((a,b)=>(rating(a)-rating(b))*(options.ordering.startsWith('-')?-1:1));
       }
-      const page={games,next:good.some(p=>p.more)?options.page+1:null,partial:good.length !== sources.length};
+      const page={games,next:good.some(p=>p.more)?options.page+1:null,partial:good.length !== listSources.length};
       await catalog.cacheSearch(key,page,options.q ? 3600000 : 120000);
       return page;
     });
@@ -104,15 +108,17 @@ export function gameService(catalog, providers, clock=Date.now) {
       return {...game,stale:failure && !!original,...(failure && {partial:true})};
     });
   }
-  async function artwork(ref, coverOnly = false) {
+  async function artwork(ref, coverOnly = false, checkGame) {
     if (!providers.steamGridDb) return null;
     const game=await remember('verify-art/'+ref,0,()=>catalog.verifiedArtGame(ref));
     if (!game) return null;
+    if (checkGame) await checkGame(game);
     return artCache('art/'+coverOnly+'/'+game.id+'/'+game.externalIds.steamGridDb.join(',')+'/'+game.externalIds.steam.join(','),asset=>asset?.partial ? 0 : 3600000,()=>providers.steamGridDb(game,coverOnly));
   }
-  return {list,detail,artwork,async related(ref) {
+  return {list,detail,artwork,async related(ref,checkGame) {
     const game=await catalog.get(ref);
     if (!game) return [];
+    if (checkGame) await checkGame(game);
     const refs=unique([...Object.values(game.relationships).flat(),...game.related]).filter(validRef).slice(0,8);
     const stored=await catalog.getMany(refs);
     const rows=await Promise.all(refs.map(async (id,index)=>{

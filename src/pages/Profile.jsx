@@ -1,10 +1,10 @@
 import {PlayHistory} from '../components/PlayHistory';
 import { GameLists } from '../components/GameLists';
-import { formatRating } from '../utils/rating.js';
+import { completedGameRating, formatRating } from '../utils/rating.js';
 import { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Gamepad2, Star, Heart, BookOpen, Clock, Settings,
+  Gamepad2, Star, Heart, TriangleAlert, BookOpen, Clock, Settings,
   BarChart3, Share2, CheckCircle2, Copy, Check, Users
 } from 'lucide-react';
 import GameCard from '../components/GameCard';
@@ -168,7 +168,7 @@ export default function Profile({
         list.push({
           id: `rev-${r.id || r.gameId}-${r.createdAt}`,
           type: 'review',
-          icon: Star,
+          icon: BookOpen,
           actionText: `Reviewed "${r.gameName}" ★ ${formatRating(r.rating)}`,
           detailText: r.text || '',
           gameId: r.gameId,
@@ -586,14 +586,12 @@ export default function Profile({
                         {act.gameImage ? (
                           <img src={act.gameImage} alt="" />
                         ) : (
-                          <span className="stitch-activity-msg-placeholder">🎮</span>
+                          <span className="stitch-activity-msg-placeholder"><Gamepad2 size={19} aria-hidden="true" /></span>
                         )}
                       </div>
                       <div className="stitch-activity-msg-body">
                         <span className="stitch-activity-msg-action">
-                          {act.type === 'review' && '📝 '}
-                          {act.type === 'rating' && '⭐ '}
-                          {act.type === 'like' && '❤️ '}
+                          <act.icon className="profile-inline-icon" size={15} aria-hidden="true" />
                           {act.actionText}
                         </span>
                         {act.detailText && (
@@ -639,7 +637,7 @@ export default function Profile({
                     </div>
                     {rev.spoiler && (
                       <div className="stitch-spoiler-tag font-mono text-[10px] text-arcade-crimson mt-2">
-                        ⚠️ Contains Story Spoilers
+                        <TriangleAlert className="profile-inline-icon" size={15} aria-hidden="true" /> Contains Story Spoilers
                       </div>
                     )}
                     {rev.text && (
@@ -741,6 +739,7 @@ export default function Profile({
                     <GameCard
                       key={item.gameId}
                       game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
+                      rating={completedGameRating(item.gameId, ratings, reviews)}
                       status="played"
                     />
                   ))}
@@ -749,8 +748,8 @@ export default function Profile({
             </div>
           )}
         </div>
-        {user?.uid && <PlayHistory key={user.uid} uid={user.uid} />}
-        {user?.uid && <GameLists key={user.uid} uid={user.uid} />}
+        {user?.uid && <PlayHistory key={'history/'+ user.uid} uid={user.uid} />}
+        {user?.uid && <GameLists key={'lists/'+ user.uid} uid={user.uid} />}
       </main>
     </div>
   );

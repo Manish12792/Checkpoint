@@ -573,12 +573,12 @@ export default function Home({
           <aside className="stitch-sidebar-col">
             {/* WIDGET 1: YOUR ACTIVE JOURNAL & BACKLOG */}
             <div className="stitch-sidebar-widget">
-              <div className="stitch-widget-header">
+              <div className="stitch-widget-header playing-widget-header">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-status-playing text-[18px]">sports_esports</span>
                   <h3 className="font-pixel text-lg font-bold text-pure-white">Currently Playing</h3>
                 </div>
-                <span className="font-retro-badge px-1.5 py-0.5 status-badge--playing rounded text-[8px]">
+                <span className="font-mono playing-widget-count status-badge--playing">
                   {currentlyPlayingList.length} ACTIVE
                 </span>
               </div>

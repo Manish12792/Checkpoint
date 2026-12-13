@@ -171,3 +171,56 @@ test('resolve batches shared redirect targets once and preserves input order', a
   assert.deepEqual(games.map(g=>g?.id),['cp_igdb_3','cp_igdb_3','cp_igdb_3',undefined]);
   assert.deepEqual(calls,[['catalogGames/cp_rawg_1','catalogGames/cp_rawg_2','catalogGames/cp_rawg_4'],['catalogGames/cp_igdb_3']]);
 });
+
+test('adult category authorization precedes list reads and eligible responses stay private',async()=>{
+  let profile=null,calls=0;
+  const run=handler({service:{list:async()=>{
+    calls++;
+    return {games:[{tags:['hentai','18+']},{tags:['hentai']},{tags:['nudity','18+']}]};
+  }},store:{auth:{verifyIdToken:async()=>({uid:'fixture'})},get:async path=>{
+    assert.equal(path,'users/fixture/private/account');return profile;
+  }}});
+  async function call(headers) {
+    const res={setHeader(k,v){this[k]=v;},end(body){this.body=JSON.parse(body);}};
+    await run({headers,socket:{},method:'GET',url:'/api/catalog/games?genre=hentai'},res);
+    return res;
+  }
+  assert.equal((await call({})).statusCode,403);
+  const headers={authorization:'Bearer fixture'};
+  for (profile of [{birthDate:'2020-01-01',showMatureContent:true},{birthDate:'1990-01-01',showMatureContent:false}])
+    assert.equal((await call(headers)).statusCode,403);
+  assert.equal(calls,0);
+  profile={birthDate:'1990-01-01',showMatureContent:true};
+  const res=await call(headers);
+  assert.equal(res['Cache-Control'],'no-store');
+  assert.deepEqual(res.body.games,[{tags:['hentai','18+']}]);
+});
+
+test('explicit game subroutes authorize before returning art, relationships or journal data',async()=>{
+  const [game]=pair('Restricted fixture',2001);
+  game.tags=['sexual-content'];
+  const cat={get:async()=>game,verifiedArtGame:async()=>game};
+  let upstream=0,verifications=0;
+  const svc=gameService(cat,{steamGridDb:async()=>{upstream++;return {}; }});
+  const store={get:async()=>({birthDate:'2020-01-01',showMatureContent:true}),auth:{
+    verifyIdToken:async()=>{verifications++;return {uid:'test'};}
+  }};
+  const api=handler({service:svc,catalog:cat,store});
+  for (const part of ['artwork','related','community']) {
+    const res={setHeader(){},end(){}};
+    await api({url:'/api/catalog/games/'+game.id+'/'+part,method:'GET',socket:{},headers:{authorization:'Bearer fixture'}},res);
+    assert.equal(res.statusCode,403);
+  }
+  assert.equal(upstream,0);
+  assert.equal(verifications,3);
+});
+
+test('an unavailable category provider cannot be masked by an unsupported provider',async()=>{
+  let igdbCalls=0;
+  const svc=gameService(catalogue(memoryStore()),{
+    igdb:{list:async()=>{igdbCalls++;return {games:[],more:false};}},
+    rawg:{list:async()=>{throw Error('fixture unavailable');}}
+  });
+  await assert.rejects(svc.list({...options,genre:'hentai'}),error=>error.status===503);
+  assert.equal(igdbCalls,0);
+});

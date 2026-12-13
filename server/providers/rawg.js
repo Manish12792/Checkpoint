@@ -1,3 +1,4 @@
+import {isAdultCategory} from '../../src/utils/age.js';
 import { normalize, names, numeric, record, safeUrl, unique } from '../model.js';
 import { transport } from '../transport.js';
 const media = url => safeUrl(url,['media.rawg.io']);
@@ -30,7 +31,7 @@ export function rawgProvider(env,{request=transport({interval:250,timeout:5000,m
       const params = {page,page_size:size};
       if (q) params.search = q;
       else params.ordering = ordering || '-added';
-      if (['horror','survival','thriller'].includes(genre)) params.tags=genre;
+      if (isAdultCategory(genre) || ['horror','survival','thriller'].includes(genre)) params.tags=genre;
       else if (genre) params.genres = genre;
       if (yearRange) params.dates = yearRange;
       if (feature) {

@@ -117,7 +117,7 @@ function useArchive(user, collection, localName = collection) {
     return () => { active=false; };
   }, [uid,key,collection]);
 
-  function write(ref,data) {
+  function write(ref,data,batch) {
     if (!uid || latest.current.key !== key) return;
     const id = slots ? String(ref) : gameId(ref);
     const next = {...latest.current.rows};
@@ -125,7 +125,7 @@ function useArchive(user, collection, localName = collection) {
     if (data) {
       const dest = matches.includes(id) ? id : matches[0] || id;
       next[dest] = {...data,gameId:gameId(slots ? data.gameId : id)};
-      saveUserData(uid,collection,dest,next[dest]);
+      saveUserData(uid,collection,dest,next[dest],batch);
     } else for (const k of matches) {
       delete next[k];
       removeUserData(uid,collection,k);
@@ -141,13 +141,13 @@ const now = () => new Date().toISOString();
 const newest = (rows,field) => Object.values(rows).sort((a,b)=>String(b[field]).localeCompare(String(a[field])));
 export function useReviews(user) {
   const [reviews,write]=useArchive(user,'reviews');
-  return {reviews,addReview:(id,r)=>write(id,{...r,id:reviews[gameId(id)]?.id || 'review_'+gameId(id)+'_'+Date.now(),createdAt:now()}),
+  return {reviews,addReview:(id,r,batch)=>write(id,{...r,id:reviews[gameId(id)]?.id || 'review_'+gameId(id)+'_'+Date.now(),createdAt:now()},batch),
     removeReview:id=>write(id,null), getReview:id=>reviews[gameId(id)], getAllReviews:()=>newest(reviews,'createdAt')};
 }
 export function useRatings(user) {
   const [ratings,write]=useArchive(user,'ratings');
   const values=Object.values(ratings);
-  return {ratings,setRating:(id,rating,gameName,gameImage)=>write(id,rating ? {rating,gameName,gameImage,ratedAt:now()} : null),
+  return {ratings,setRating:(id,rating,gameName,gameImage,batch)=>write(id,rating ? {rating,gameName,gameImage,ratedAt:now()} : null,batch),
     removeRating:id=>write(id,null),getRating:id=>ratings[gameId(id)]?.rating || 0,
     getAverageRating:()=>values.length ? values.reduce((sum,r)=>sum+r.rating,0)/values.length : 0};
 }
@@ -163,7 +163,7 @@ export function usePlaylist(user) {
 export function useGameStatus(user) {
   const [statuses,write]=useArchive(user,'statuses');
   const by=status=>newest(statuses,'updatedAt').filter(r=>r.status===status);
-  return {statuses,setGameStatus:(id,status,gameName,gameImage)=>write(id,status?{status,gameName,gameImage,updatedAt:now()}:null),
+  return {statuses,setGameStatus:(id,status,gameName,gameImage,batch)=>write(id,status?{status,gameName,gameImage,updatedAt:now()}:null,batch),
     removeGameStatus:id=>write(id,null),getGameStatus:id=>statuses[gameId(id)]?.status,getGamesByStatus:by,
     getStats:()=>({playing:by('playing').length,played:by('played').length,wantToPlay:by('want-to-play').length,total:Object.keys(statuses).length})};
 }

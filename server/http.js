@@ -1,3 +1,15 @@
+import {canViewMatureContent,hasExplicitTag,isAdultCategory,matchesAdultCategory} from '../src/utils/age.js';
+
+async function requireAdultAccount(req,store,verified) {
+  const token=req.headers.authorization?.match(/^Bearer ([^\s]+)$/)?.[1];
+  if (!token) throw new ApiError(403,'Restricted catalogue');
+  let account;
+  try { account=verified || await store.auth.verifyIdToken(token,true); }
+  catch { throw new ApiError(403,'Restricted catalogue'); }
+  if (!canViewMatureContent(await store.get('users/'+account.uid+'/private/account')))
+    throw new ApiError(403,'Restricted catalogue');
+}
+
 import { withTiming, timingHeader } from './timing.js';
 import { ApiError } from './transport.js';
 import { validRef } from './catalog.js';
@@ -51,7 +63,10 @@ export function handler({service,catalog,store,status,limit=100,clock=Date.now})
         if (!service) throw new ApiError(503,'Configure CATALOG_PROJECT_ID for catalogue storage');
         if (pathname==='/api/catalog/games') {
           const options=listOptions(searchParams);
+          const adult=isAdultCategory(options.genre);
+          if (adult) await requireAdultAccount(req,store);
           result=await service.list(options);
+          result={...result,games:result.games.filter(game=>adult ? matchesAdultCategory(game,options.genre) : !hasExplicitTag(game))};
           publicCatalogue=!options.q && !result.partial;
           if (searchParams.get('view')==='cards') result={...result,games:result.games.map(cardSummary)};
         }
@@ -64,17 +79,23 @@ export function handler({service,catalog,store,status,limit=100,clock=Date.now})
           const route=pathname.match(/^\/api\/catalog\/games\/([^/]+)(?:\/(artwork|related|community))?$/);
           if (!route || !validRef(route[1])) throw new ApiError(404,'Unknown catalogue route');
           const [,id,part]=route;
+          const checkGame=game=>hasExplicitTag(game) ? requireAdultAccount(req,store) : undefined;
           publicCatalogue=!part;
           if (part==='community') {
             const token=req.headers.authorization?.match(/^Bearer ([^\s]+)$/)?.[1];
             if (!token) throw new ApiError(401,'Sign in to see community journals');
-            try {await store.auth.verifyIdToken(token,true);} catch {throw new ApiError(401,'Sign in again');}
+            let account;
+            try {account=await store.auth.verifyIdToken(token,true);} catch {throw new ApiError(401,'Sign in again');}
             const game=await catalog.get(id);
             if (!game) throw new ApiError(404,'Game not found');
+            if (hasExplicitTag(game)) await requireAdultAccount(req,store,account);
             result=await communityFor(store,game);
-          } else if (part==='artwork') result=await service.artwork(id,artSelection(searchParams.get('kind')));
-          else if (part==='related') result=await service.related(id);
-          else result=await service.detail(id);
+          } else if (part==='artwork') result=await service.artwork(id,artSelection(searchParams.get('kind')),checkGame);
+          else if (part==='related') result=(await service.related(id,checkGame)).filter(game=>!hasExplicitTag(game));
+          else {
+            result=await service.detail(id);
+            if (hasExplicitTag(result)) await requireAdultAccount(req,store);
+          }
         }
       }
       const body=JSON.stringify(result);

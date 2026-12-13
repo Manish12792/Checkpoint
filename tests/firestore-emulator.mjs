@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { firebaseStore } from '../server/storage.js';
+import {handler} from '../server/http.js';
 import { catalogue } from '../server/catalog.js';
 import { gameService } from '../server/service.js';
 import { pair } from './fixtures.js';
@@ -57,6 +58,18 @@ try {
   const log={gameId:row.gameId,gameName:'Fixture',gameImage:null,status:'playing',updatedAt:ratedAt};
   await setDoc(status,log);
   await denied(setDoc(status,{...log,status:'unknown'}));
+  const journal=writeBatch(db);
+  journal.set(review,validReview);
+  journal.set(rating,row);
+  journal.set(status,{...log,status:'played'});
+  await journal.commit();
+  assert.equal((await getDoc(doc(bob.db,status.path))).data().status,'played');
+  assert.equal((await getDoc(doc(bob.db,rating.path))).data().rating,4.5);
+  const invalidJournal=writeBatch(db);
+  invalidJournal.set(rating,{...row,rating:6});
+  invalidJournal.set(status,log);
+  await denied(invalidJournal.commit());
+  assert.equal((await getDoc(status)).data().status,'played');
   const following=doc(db,'users',uid,'following',bob.uid);
   const follower=doc(db,'users',bob.uid,'followers',uid);
   const edge=id=>({uid:id,username:id,avatar:'',followedAt:serverTimestamp()});
@@ -130,6 +143,15 @@ try {
     const cat = catalogue(store);
     const [game] = pair('Emulator fixture',2000);
     const svc = gameService(cat,{igdb:{list:async()=>({games:[game],more:false})}});
+    const api=handler({catalog:cat,service:svc,store});
+    async function request(route) {
+      const res={setHeader(k,v){this[k]=v;},end(body){this.body=JSON.parse(body);}};
+      await api({method:'GET',headers:{},socket:{},url:'/api/catalog/'+route},res);
+      assert.equal(res.statusCode ?? 200,200);
+      return res.body;
+    }
+    assert.equal((await request('games?view=cards&size=1')).games[0].id,game.id);
+    assert.deepEqual(await request('resolve?ids='+game.id),{[game.id]:game.id});
     const options = {q:'',page:1,size:1};
     assert.equal((await svc.list(options)).games[0].id,game.id);
     assert.equal((await cat.getMany([game.id]))[0].id,game.id);

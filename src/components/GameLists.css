@@ -48,3 +48,50 @@
   .list-case-stack { padding-inline: 0; }
   .list-case-stack span + span { margin-left: -2rem; }
 }
+
+.list-add-game { justify-self: start; display: inline-flex; align-items: center; gap: .4rem; }
+.list-cover-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(0,6.5rem)); gap: .75rem; }
+.list-cover-card { display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border: 1px solid var(--surface-border); border-radius: .4rem; background: var(--bg-primary); }
+.list-cover-card a { display: grid; gap: .35rem; font-size: .85rem; line-height: 1.25; overflow-wrap: anywhere; }
+.list-cover-card a > span:last-child { padding-inline: .4rem; }
+.list-cover-card .list-cover-image { display: grid; place-items: center; width: 100%; aspect-ratio: 2/3; object-fit: contain; background: #121212; }
+.list-cover-card .btn { align-self: start; padding: .35rem .4rem; font-size: .75rem; }
+dialog.list-picker { margin: auto; padding: 0; width: min(40rem,94vw); color: var(--text-primary); }
+dialog.list-picker::backdrop { background: rgb(0 0 0 / .7); }
+.list-picker .top-five-modal-header h3 { overflow-wrap: anywhere; }
+.list-game-search { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; background: var(--bg-primary); border: 1px solid var(--surface-border); border-radius: .4rem; cursor: text; }
+.list-game-search svg { flex: none; color: var(--text-secondary); }
+.list-game-search:focus-within { border-color: var(--arcade-crimson); }
+.custom-lists .list-picker .top-five-search-input { width: 100%; min-width: 0; border: 0; background: transparent; padding: 0; }
+.list-picker .top-five-modal-footer { justify-content: flex-end; }
+
+.list-action-button {
+  display: inline-flex; align-items: center; justify-content: center; justify-self: start;
+  gap: .55rem; min-height: 2.6rem; padding: .55rem .95rem; margin-block: .35rem;
+  border: 1px solid #eb626a; border-radius: .45rem; background: #a6202b;
+  color: white; font: inherit; font-size: .9rem; font-weight: 650; cursor: pointer;
+}
+.list-action-button:hover { background: #bd2835; }
+.list-action-button:focus-visible, .list-dialog-close:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.list-destination label { display: grid; gap: .35rem; font-size: .85rem; }
+.list-destination select { width: 100%; padding: .6rem; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--surface-border); border-radius: .35rem; }
+.custom-list-dialog .custom-list-choice { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.custom-list-dialog .custom-list-choice:hover { border-color: var(--arcade-crimson); }
+.list-dialog-close { position: absolute; inset: .65rem .65rem auto auto; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .35rem; cursor: pointer; }
+
+.profile-game-lists {
+  border: 1px solid var(--surface-border);
+  border-radius: .85rem;
+  background: linear-gradient(120deg,color-mix(in srgb,var(--arcade-crimson) 7%,var(--surface-card)),var(--surface-card) 55%);
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr));
+  align-items: start;
+}
+.profile-game-lists h2 { grid-column: 1/-1; }
+.profile-game-lists > div:has(.custom-list-choice) { overflow: hidden; border: 1px solid var(--surface-border); border-radius: .6rem; background: var(--bg-primary); }
+.profile-game-lists .custom-list-choice { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .85rem; padding: .85rem 1rem; border: 0; background: transparent; font-weight: 650; }
+.profile-game-lists .custom-list-choice:hover, .profile-game-lists .custom-list-choice[aria-expanded=true] { background: color-mix(in srgb,var(--arcade-crimson) 8%,transparent); }
+.profile-game-lists .custom-list-choice:focus-visible { outline: 2px solid var(--arcade-crimson); outline-offset: -3px; }
+.list-library-mark { display: grid; place-items: center; width: 2.6rem; height: 2.9rem; border-radius: .25rem .5rem .5rem .25rem; border-inline-start: 3px solid var(--arcade-crimson); background: color-mix(in srgb,var(--arcade-crimson) 17%,var(--surface-card)); }
+.profile-game-lists [aria-expanded=true] .list-expand-icon { transform: rotate(180deg); }
+.profile-game-lists .custom-list-items { border-top: 1px solid var(--surface-border); padding: 1rem; }
+.list-tools, .list-share { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }

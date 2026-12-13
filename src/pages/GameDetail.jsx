@@ -7,7 +7,7 @@ import { getGameDetails, getArtwork, getRelated, getCommunity } from '../api/gam
 import { AddToList } from '../components/GameLists';
 import GameImage from '../components/GameImage';
 import { auth } from '../config/firebase';
-import { filterMatureGames } from '../utils/age';
+import { hasExplicitTag, filterMatureGames } from '../utils/age';
 import StarRating from '../components/StarRating';
 import {LogPlay} from '../components/PlayHistory';
 import ReviewModal from '../components/ReviewModal';
@@ -59,20 +59,20 @@ export default function GameDetail({
     setRevealedSpoiler(false);
     setScreenshotIndex(0);
     window.scrollTo(0,0);
-    getGameDetails(id,signal).then(g=>{
+    getGameDetails(id,signal,user).then(g=>{
       if (signal.aborted) return;
       if (id !== g.id) { navigate('/game/'+g.id,{replace:true}); return; }
       if (!filterMatureGames([g],user).length) { setGame({restricted:true}); return; }
       const mapped = g.externalIds.steam.length || g.externalIds.steamGridDb.length;
       setGame(g);
       if (mapped) {
-        getArtwork(g.id,signal).then(asset=>{if (!signal.aborted) setArt(asset);})
+        getArtwork(g.id,signal,'detail',hasExplicitTag(g)).then(asset=>{if (!signal.aborted) setArt(asset);})
           .catch(()=>{if (!signal.aborted) setArt(null);});
       } else setArt(null);
-      getRelated(g.id,signal).then(rows=>{if (!signal.aborted) setSimilarGames(filterMatureGames(rows,user));}).catch(()=>{});
+      getRelated(g.id,signal,hasExplicitTag(g)).then(rows=>{if (!signal.aborted) setSimilarGames(filterMatureGames(rows,user));}).catch(()=>{});
       if (auth.currentUser) auth.currentUser.getIdToken().then(token=>getCommunity(g.id,token,signal))
         .then(c=>{if (!signal.aborted) setCommunity(c);}).catch(()=>{if (!signal.aborted) setCommunity({unavailable:true});});
-    }).catch(e=>{if (!signal.aborted) setError(e.message);})
+    }).catch(e=>{if (!signal.aborted) { if (e.status===403) setGame({restricted:true}); else setError(e.message); }})
       .finally(()=>{if (!signal.aborted) setLoading(false);});
     return ()=>controller.abort();
   }, [id,user,navigate]);
@@ -175,7 +175,6 @@ export default function GameDetail({
   const handleReviewSubmit = (review) => {
     if (onRequireAuth && !onRequireAuth()) return;
     if (addReview) addReview((game?.id || id), review);
-    if (setRating) setRating((game?.id || id), review.rating, game.name, game.background_image);
   };
 
   return (

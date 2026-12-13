@@ -1,4 +1,9 @@
 import { registerIds } from './gameIds.js';
+import {hasExplicitTag,isAdultCategory,canViewMatureContent} from '../utils/age.js';
+async function accountRead(path,signal) {
+  const {auth}=await import('../config/firebase.js');
+  return read(path,signal,await auth.currentUser?.getIdToken());
+}
 const root='/api/catalog/games';
 async function read(path,signal,token) {
   const r=await fetch(path,{signal,credentials:'same-origin',headers:token?{Authorization:'Bearer '+token}:{}});
@@ -39,7 +44,13 @@ async function publicRead(path,signal) {
   });
 }
 const objects=values=>values.map(name=>({id:name,name,slug:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')}));
+// Only remember the need for authorization, never private payloads or credentials.
+const restrictedIds=new Set();
 export function present(g) {
+  if (hasExplicitTag(g)) {
+    if (restrictedIds.size>=300) restrictedIds.delete(restrictedIds.values().next().value);
+    restrictedIds.add(g.id);
+  }
   registerIds([...g.externalIds.rawg,...(g.aliases || [])].map(a=>[a,g.id]));
   const score=g.providerRatings.igdb || g.providerRatings.rawg;
   const platforms=objects(g.platforms).map(platform=>({platform}));
@@ -54,15 +65,24 @@ export function present(g) {
 }
 export async function getDiscoverFilteredGames({query='',genre='',feature='',yearRange='',ordering='-added',page=1,pageSize=20,signal}) {
   const params=new URLSearchParams({view:'cards',q:query.trim().toLowerCase(),genre,feature,years:yearRange,ordering,page,size:pageSize});
-  const data=await publicRead(root+'?'+params,signal);
+  const data=await (isAdultCategory(genre) ? accountRead : publicRead)(root+'?'+params,signal);
   return {results:data.games.map(present),next:data.next,partial:data.partial};
 }
 export const searchGames=(query,page,pageSize,signal)=>getDiscoverFilteredGames({query,page,pageSize,signal});
 export const getTrendingGames=(page,pageSize)=>getDiscoverFilteredGames({page,pageSize});
 export const getTopRatedGames=(page,pageSize)=>getDiscoverFilteredGames({page,pageSize,ordering:'-rating'});
 export const getNewReleases=(page,pageSize)=>getDiscoverFilteredGames({page,pageSize,ordering:'-released',yearRange:'1970-01-01,'+new Date().toISOString().slice(0,10)});
-export const getGameDetails=async(id,signal)=>present(await publicRead(root+'/'+encodeURIComponent(id),signal));
-export const getArtwork=(id,signal,kind='detail')=>publicRead(root+'/'+id+'/artwork?kind='+kind,signal);
-export const getPoster=(id,signal)=>publicRead(root+'/'+id+'/artwork?kind=cover',signal);
-export const getRelated=async(id,signal)=>(await publicRead(root+'/'+id+'/related',signal)).map(present);
+export async function getGameDetails(id,signal,user) {
+  const path=root+'/'+encodeURIComponent(id);
+  const eligible=canViewMatureContent(user);
+  if (eligible && restrictedIds.has(id)) return present(await accountRead(path,signal));
+  try {return present(await publicRead(path,signal));}
+  catch (error) {
+    if (!eligible || error.status!==403) throw error;
+    return present(await accountRead(path,signal));
+  }
+}
+export const getArtwork=(id,signal,kind='detail',restricted=false)=>(restricted?accountRead:publicRead)(root+'/'+id+'/artwork?kind='+kind,signal);
+export const getPoster=(id,signal,restricted=false)=>(restricted?accountRead:publicRead)(root+'/'+id+'/artwork?kind=cover',signal);
+export const getRelated=async(id,signal,restricted=false)=>(await (restricted?accountRead:publicRead)(root+'/'+id+'/related',signal)).map(present);
 export const getCommunity=(id,token,signal)=>read(root+'/'+id+'/community',signal,token);

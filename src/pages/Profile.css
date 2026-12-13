@@ -707,3 +707,4 @@
 .stitch-metric-box > :last-child {
   font-family: var(--font-body) !important;
 }
+.profile-inline-icon { display: inline-block; vertical-align: -.15em; margin-inline-end: .35em; }

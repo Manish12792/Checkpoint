@@ -1,14 +1,22 @@
 import { archiveView, resolveIds } from './gameIds';
 import { db } from '../config/firebase';
-import { doc, setDoc, collection, getDocs, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, collection, getDocs, deleteDoc, writeBatch } from 'firebase/firestore';
 
-export async function saveUserData(uid, collectionName, docId, data) {
-  try {
-    const docRef = doc(db, `users/${uid}/${collectionName}`, String(docId));
-    await setDoc(docRef, data, { merge: true });
-  } catch (error) {
-    console.warn(`Firestore save to ${collectionName} failed:`, error);
+export function saveArchiveBatch(stage) {
+  const batch = writeBatch(db);
+  stage(batch);
+  return batch.commit().catch(error => console.warn('Firestore journal save failed:', error));
+}
+
+export function saveUserData(uid, collectionName, docId, data, batch) {
+  const docRef = doc(db, `users/${uid}/${collectionName}`, String(docId));
+  if (batch) {
+    batch.set(docRef, data, { merge: true });
+    return;
   }
+  return setDoc(docRef, data, { merge: true }).catch(error => {
+    console.warn(`Firestore save to ${collectionName} failed:`, error);
+  });
 }
 
 export async function removeUserData(uid, collectionName, docId) {
