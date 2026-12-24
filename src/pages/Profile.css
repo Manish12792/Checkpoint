@@ -456,6 +456,10 @@
 
 /* Overview & Tab Views */
 .stitch-journal-review-entry {
+  display: grid;
+  grid-template-columns: clamp(3rem, 8vw, 5rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-sm);
   background: var(--surface-card);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-sm);
@@ -708,3 +712,15 @@
   font-family: var(--font-body) !important;
 }
 .profile-inline-icon { display: inline-block; vertical-align: -.15em; margin-inline-end: .35em; }
+
+.journal-review-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: var(--surface-container);
+}
+
+.journal-review-content { overflow-wrap: anywhere; }
+.journal-review-content > .flex:first-child { flex-wrap: wrap; gap: .4rem; }

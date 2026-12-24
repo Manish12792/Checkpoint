@@ -113,7 +113,6 @@
   font-size: 0.85rem;
   color: var(--status-played);
   font-weight: 700;
-  animation: fadeIn 300ms ease;
   font-family: var(--font-mono);
 }
 .settings-row { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; }

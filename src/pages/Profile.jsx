@@ -7,6 +7,7 @@ import {
   Gamepad2, Star, Heart, TriangleAlert, BookOpen, Clock, Settings,
   BarChart3, Share2, CheckCircle2, Copy, Check, Users
 } from 'lucide-react';
+import GameImage from '../components/GameImage';
 import GameCard from '../components/GameCard';
 import StarRating from '../components/StarRating';
 import TopFiveShowcase from '../components/TopFiveShowcase';
@@ -39,9 +40,7 @@ export default function Profile({
   followingCount = 0,
   followersCount = 0
 }) {
-  const [searchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') || 'overview';
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [hoveredRating, setHoveredRating] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedUid, setCopiedUid] = useState(false);
@@ -252,6 +251,15 @@ export default function Profile({
     { id: 'playing', label: `Playing (${playingGames.length})`, icon: Gamepad2 },
     { id: 'played', label: `Completed (${playedGames.length})`, icon: CheckCircle2 },
   ];
+  const activeTab = TABS.find(tab => tab.id === searchParams.get('tab'))?.id ?? 'overview';
+
+  function setActiveTab(tab) {
+    if (tab === activeTab) return;
+    const next = new URLSearchParams(searchParams);
+    if (tab === 'overview') next.delete('tab');
+    else next.set('tab', tab);
+    setSearchParams(next);
+  }
 
   return (
     <div className="stitch-profile-page">
@@ -503,19 +511,22 @@ export default function Profile({
                   <div className="stitch-user-reviews-list space-y-4">
                     {allReviews.slice(0, 3).map((rev) => (
                       <div key={rev.id || rev.gameId} className="stitch-journal-review-entry">
-                        <div className="stitch-journal-review-header">
-                          <Link to={`/game/${rev.gameId}`} className="font-pixel text-base text-pure-white font-bold hover:text-arcade-crimson">
-                            {rev.gameName}
-                          </Link>
-                          <StarRating value={rev.rating} readOnly size="sm" />
-                        </div>
-                        {rev.text && (
-                          <p className="font-body text-xs text-on-surface leading-relaxed mt-2">
-                            "{rev.text}"
-                          </p>
-                        )}
-                        <div className="font-mono text-[10px] text-slate-gray mt-2">
-                          Logged on {new Date(rev.createdAt).toLocaleDateString()}
+                        <GameImage src={rev.gameImage} alt="" loading="lazy" thumbnail sizes="80px" className="journal-review-cover" />
+                        <div className="journal-review-content">
+                          <div className="stitch-journal-review-header">
+                            <Link to={`/game/${rev.gameId}`} className="font-pixel text-base text-pure-white font-bold hover:text-arcade-crimson">
+                              {rev.gameName}
+                            </Link>
+                            <StarRating value={rev.rating} readOnly size="sm" />
+                          </div>
+                          {rev.text && (
+                            <p className="font-body text-xs text-on-surface leading-relaxed mt-2">
+                              "{rev.text}"
+                            </p>
+                          )}
+                          <div className="font-mono text-[10px] text-slate-gray mt-2">
+                            Logged on {new Date(rev.createdAt).toLocaleDateString()}
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -624,31 +635,34 @@ export default function Profile({
               ) : (
                 allReviews.map((rev) => (
                   <div key={rev.id || rev.gameId} className="stitch-journal-review-entry">
-                    <div className="flex items-center justify-between border-b border-surface-border pb-2">
-                      <Link to={`/game/${rev.gameId}`} className="font-pixel text-lg text-pure-white font-bold hover:text-arcade-crimson">
-                        {rev.gameName}
-                      </Link>
-                      <div className="flex items-center gap-3">
-                        <StarRating value={rev.rating} readOnly size="sm" />
-                        <span className="font-mono text-slate-gray text-xs">
-                          {new Date(rev.createdAt).toLocaleDateString()}
-                        </span>
+                    <GameImage src={rev.gameImage} alt="" loading="lazy" thumbnail sizes="80px" className="journal-review-cover" />
+                    <div className="journal-review-content">
+                      <div className="flex items-center justify-between border-b border-surface-border pb-2">
+                        <Link to={`/game/${rev.gameId}`} className="font-pixel text-lg text-pure-white font-bold hover:text-arcade-crimson">
+                          {rev.gameName}
+                        </Link>
+                        <div className="flex items-center gap-3">
+                          <StarRating value={rev.rating} readOnly size="sm" />
+                          <span className="font-mono text-slate-gray text-xs">
+                            {new Date(rev.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    {rev.spoiler && (
-                      <div className="stitch-spoiler-tag font-mono text-[10px] text-arcade-crimson mt-2">
-                        <TriangleAlert className="profile-inline-icon" size={15} aria-hidden="true" /> Contains Story Spoilers
+                      {rev.spoiler && (
+                        <div className="stitch-spoiler-tag font-mono text-[10px] text-arcade-crimson mt-2">
+                          <TriangleAlert className="profile-inline-icon" size={15} aria-hidden="true" /> Contains Story Spoilers
+                        </div>
+                      )}
+                      {rev.text && (
+                        <p className="font-body text-sm text-on-surface leading-relaxed my-3">
+                          "{rev.text}"
+                        </p>
+                      )}
+                      <div className="flex justify-end">
+                        <Link to={`/game/${rev.gameId}`} className="font-pixel text-arcade-crimson text-xs font-bold hover:underline">
+                          View Game Page →
+                        </Link>
                       </div>
-                    )}
-                    {rev.text && (
-                      <p className="font-body text-sm text-on-surface leading-relaxed my-3">
-                        "{rev.text}"
-                      </p>
-                    )}
-                    <div className="flex justify-end">
-                      <Link to={`/game/${rev.gameId}`} className="font-pixel text-arcade-crimson text-xs font-bold hover:underline">
-                        View Game Page →
-                      </Link>
                     </div>
                   </div>
                 ))

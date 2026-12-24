@@ -1,3 +1,4 @@
+import ProfileAvatar from '../components/ProfileAvatar';
 import GamePoster from '../components/GamePoster';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -366,9 +367,7 @@ export default function Home({
           <div className="stitch-filter-inner">
             {/* Genre Quick Filter Buttons */}
             <div className="stitch-genre-filters custom-scrollbar">
-              <span className="font-retro-badge text-slate-gray uppercase tracking-wider text-[9px] whitespace-nowrap self-center mr-1">
-                Genre:
-              </span>
+              <span className="genre-heading">Genre</span>
               {genres.map(genre => (
                 <button
                   key={genre.slug || 'all'}
@@ -376,6 +375,7 @@ export default function Home({
                   className={`stitch-genre-filter-btn font-pixel ${
                     selectedGenre === genre.slug ? 'stitch-genre-filter-btn--active' : ''
                   }`}
+                  aria-pressed={selectedGenre === genre.slug}
                   onClick={() => handleFilterChange(genre.slug)}
                 >
                   {genre.name}
@@ -444,7 +444,7 @@ export default function Home({
               {/* 4-Card Responsive Grid */}
               <div className="stitch-cards-grid">
                 {trending.slice(1, 5).map(game => (
-                  <GameCard
+                  <GameCard compact
                     key={game.id}
                     game={game}
                     rating={getRating ? getRating(game.id) : 0}
@@ -669,13 +669,7 @@ export default function Home({
                       className="stitch-review-pfp-box"
                       title={entry.user}
                     >
-                      {entry.avatar ? (
-                        <img src={entry.avatar} alt={entry.user} className="stitch-review-pfp-img" />
-                      ) : (
-                        <span className="stitch-review-pfp-initial font-pixel">
-                          {(entry.user || 'A')[0].toUpperCase()}
-                        </span>
-                      )}
+                      <ProfileAvatar uid={entry.uid} name={entry.user} saved={entry.avatar} initialClassName="stitch-review-pfp-initial font-pixel" className="stitch-review-pfp-img" />
                     </Link>
 
                     {/* Right: Review Content Box */}

@@ -415,7 +415,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
           <>
             <div className="stitch-discover-grid">
               {games.map((game) => (
-                <GameCard
+                <GameCard compact
                   key={game.id}
                   game={game}
                   rating={getRating ? getRating(game.id) : 0}

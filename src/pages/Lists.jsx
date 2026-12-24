@@ -1,8 +1,6 @@
 import {gameId} from '../api/gameIds';
 import { GameLists } from '../components/GameLists';
 
-import {Gamepad2, Ghost, Swords} from 'lucide-react';
-
 export default function ListsPage({user,onRequireAuth,statuses,likes,playlist,reviews}) {
   const archive=new Map();
   for (const collection of [statuses,likes,playlist,reviews]) {
@@ -16,9 +14,6 @@ export default function ListsPage({user,onRequireAuth,statuses,likes,playlist,re
       <div>
         <h1 className="font-pixel">My Lists</h1>
         <p>Collect games by mood, genre, or what to play next.</p>
-      </div>
-      <div className="list-case-stack" aria-hidden="true">
-        <span><Swords /></span><span><Ghost /></span><span><Gamepad2 /></span>
       </div>
     </header>
     {user?.uid

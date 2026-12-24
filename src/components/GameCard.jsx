@@ -13,6 +13,7 @@ function GameCard({
   onStatusChange,
   onPlaylistToggle,
   isInPlaylist,
+  compact = false,
   showRating = true
 }) {
   const imageUrl = game.background_image || game.gameImage || null;
@@ -37,8 +38,64 @@ function GameCard({
     return null;
   };
 
+  const actions = (onLike || onStatusChange || onPlaylistToggle) && (
+    <div className="stitch-card-action-dock">
+      {/* Want / Playlist */}
+      <button
+        type="button"
+        className={`stitch-card-dock-btn ${bookmarked ? 'stitch-card-dock-btn--active' : ''}`}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (onPlaylistToggle) onPlaylistToggle(id, game);
+          else if (onStatusChange) onStatusChange(id, 'want-to-play', game);
+        }}
+        aria-pressed={bookmarked}
+        title={bookmarked ? "In Playlist" : "Add to Playlist"}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M5 3h14v18l-7-4-7 4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          <path className="stitch-bookmark-fill" d="M5 3h14v18l-7-4-7 4z" fill="currentColor" />
+        </svg>
+      </button>
+
+      {/* Playing Status */}
+      <button
+        type="button"
+        className={`stitch-card-dock-btn ${status === 'playing' ? 'stitch-card-dock-btn--playing' : ''}`}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (onStatusChange) onStatusChange(id, status === 'playing' ? '' : 'playing', game);
+        }}
+        aria-pressed={status === 'playing'}
+        title={status === 'playing' ? "Remove from Currently Playing" : "Mark as Playing"}
+      >
+        <span className="material-symbols-outlined text-[15px]">sports_esports</span>
+      </button>
+
+      <AddToList compact game={game} />
+      {/* Like Heart */}
+      <button
+        type="button"
+        className={`stitch-card-dock-btn ${isLiked ? 'stitch-card-dock-btn--liked' : ''}`}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (onLike) onLike(id, name, imageUrl);
+        }}
+        aria-pressed={!!isLiked}
+        title={isLiked ? "Unlike" : "Like"}
+      >
+        <span className="material-symbols-outlined text-[15px]" style={isLiked ? { fontVariationSettings: "'FILL' 1" } : {}}>
+          {isLiked ? 'favorite' : 'favorite_border'}
+        </span>
+      </button>
+    </div>
+  );
+
   return (
-    <div className="stitch-game-card group">
+    <div className={`stitch-game-card group${compact ? ' catalog-row' : ''}`}>
       {/* 3:4 Image Wrapper */}
       <div className="stitch-card-image-wrapper aspect-[3/4]">
         <Link to={`/game/${id}`} className="stitch-card-image-link">
@@ -69,62 +126,7 @@ function GameCard({
           </div>
         )}
 
-        {/* Hover Quick-Action Dock */}
-        {(onLike || onStatusChange || onPlaylistToggle) && (
-          <div className="stitch-card-action-dock">
-            {/* Want / Playlist */}
-            <button
-              type="button"
-              className={`stitch-card-dock-btn ${bookmarked ? 'stitch-card-dock-btn--active' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (onPlaylistToggle) onPlaylistToggle(id, game);
-                else if (onStatusChange) onStatusChange(id, 'want-to-play', game);
-              }}
-              aria-pressed={bookmarked}
-              title={bookmarked ? "In Playlist" : "Add to Playlist"}
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                <path d="M5 3h14v18l-7-4-7 4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                <path className="stitch-bookmark-fill" d="M5 3h14v18l-7-4-7 4z" fill="currentColor" />
-              </svg>
-            </button>
-
-            {/* Playing Status */}
-            <button
-              type="button"
-              className={`stitch-card-dock-btn ${status === 'playing' ? 'stitch-card-dock-btn--playing' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (onStatusChange) onStatusChange(id, status === 'playing' ? '' : 'playing', game);
-              }}
-              aria-pressed={status === 'playing'}
-              title={status === 'playing' ? "Remove from Currently Playing" : "Mark as Playing"}
-            >
-              <span className="material-symbols-outlined text-[15px]">sports_esports</span>
-            </button>
-
-            <AddToList compact game={game} />
-            {/* Like Heart */}
-            <button
-              type="button"
-              className={`stitch-card-dock-btn ${isLiked ? 'stitch-card-dock-btn--liked' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (onLike) onLike(id, name, imageUrl);
-              }}
-              aria-pressed={!!isLiked}
-              title={isLiked ? "Unlike" : "Like"}
-            >
-              <span className="material-symbols-outlined text-[15px]" style={isLiked ? { fontVariationSettings: "'FILL' 1" } : {}}>
-                {isLiked ? 'favorite' : 'favorite_border'}
-              </span>
-            </button>
-          </div>
-        )}
+        {!compact && actions}
       </div>
 
       {/* Card Info Details */}
@@ -158,6 +160,7 @@ function GameCard({
           {getStatusBadge()}
         </div>
       </div>
+      {compact && actions}
     </div>
   );
 }

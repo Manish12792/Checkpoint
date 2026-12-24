@@ -1,3 +1,4 @@
+import ProfileAvatar from '../components/ProfileAvatar';
 import { formatRating } from '../utils/rating.js';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
@@ -259,13 +260,7 @@ export default function Friends({
                     <div key={userItem.uid} className="stitch-user-card">
                       <div className="stitch-user-card-header">
                         <Link to={`/user/${userItem.uid}`} className="stitch-user-card-avatar">
-                          {userItem.avatar || userItem.pfp ? (
-                            <img src={userItem.avatar || userItem.pfp} alt={userItem.username} />
-                          ) : (
-                            <span className="font-pixel text-base">
-                              {userItem.username?.[0]?.toUpperCase() || 'U'}
-                            </span>
-                          )}
+                          <ProfileAvatar uid={userItem.uid} name={userItem.username} saved={userItem.avatar || userItem.pfp} initialClassName="font-pixel text-base" />
                         </Link>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
@@ -452,13 +447,7 @@ export default function Friends({
                       <div className="stitch-feed-header">
                         <Link to={`/user/${activity.userUid}`} className="stitch-feed-user-cluster">
                           <div className="stitch-feed-user-avatar">
-                            {activity.userAvatar ? (
-                              <img src={activity.userAvatar} alt={activity.username} />
-                            ) : (
-                              <span className="font-pixel text-xs">
-                                {activity.username?.[0]?.toUpperCase() || 'U'}
-                              </span>
-                            )}
+                            <ProfileAvatar uid={activity.userUid} name={activity.username} saved={activity.userAvatar} initialClassName="font-pixel text-xs" />
                           </div>
                           <div>
                             <div className="font-pixel text-sm font-bold text-pure-white hover:text-arcade-crimson">
@@ -560,7 +549,7 @@ export default function Friends({
                     {followingList.slice(0, 5).map((f) => (
                       <Link key={f.uid} to={`/user/${f.uid}`} className="stitch-side-friend-row">
                         <div className="stitch-side-friend-avatar font-pixel text-xs">
-                          {f.avatar ? <img src={f.avatar} alt={f.username} className="w-full h-full object-cover" /> : f.username?.[0]?.toUpperCase()}
+                          <ProfileAvatar uid={f.uid} name={f.username} saved={f.avatar} className="w-full h-full object-cover" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="font-pixel text-xs font-bold text-pure-white truncate">{f.username}</div>
@@ -638,13 +627,7 @@ export default function Friends({
                     <div key={uItem.uid} className="stitch-user-card">
                       <div className="stitch-user-card-header">
                         <Link to={`/user/${uItem.uid}`} className="stitch-user-card-avatar">
-                          {uItem.avatar || uItem.pfp ? (
-                            <img src={uItem.avatar || uItem.pfp} alt={uItem.username} />
-                          ) : (
-                            <span className="font-pixel text-sm">
-                              {uItem.username?.[0]?.toUpperCase() || 'U'}
-                            </span>
-                          )}
+                          <ProfileAvatar uid={uItem.uid} name={uItem.username} saved={uItem.avatar || uItem.pfp} initialClassName="font-pixel text-sm" />
                         </Link>
                         <div className="flex-1 min-w-0">
                           <Link to={`/user/${uItem.uid}`} className="font-pixel font-bold text-pure-white hover:text-arcade-crimson block truncate">
@@ -707,7 +690,7 @@ export default function Friends({
                   <div key={f.uid} className="stitch-user-card">
                     <div className="stitch-user-card-header">
                       <Link to={`/user/${f.uid}`} className="stitch-user-card-avatar">
-                        {f.avatar ? <img src={f.avatar} alt={f.username} /> : <span>{f.username?.[0]?.toUpperCase()}</span>}
+                        <ProfileAvatar uid={f.uid} name={f.username} saved={f.avatar} />
                       </Link>
                       <div className="flex-1 min-w-0">
                         <Link to={`/user/${f.uid}`} className="font-pixel font-bold text-pure-white hover:text-arcade-crimson block truncate">
@@ -763,7 +746,7 @@ export default function Friends({
                     <div key={f.uid} className="stitch-user-card">
                       <div className="stitch-user-card-header">
                         <Link to={`/user/${f.uid}`} className="stitch-user-card-avatar">
-                          {f.avatar ? <img src={f.avatar} alt={f.username} /> : <span>{f.username?.[0]?.toUpperCase()}</span>}
+                          <ProfileAvatar uid={f.uid} name={f.username} saved={f.avatar} />
                         </Link>
                         <div className="flex-1 min-w-0">
                           <Link to={`/user/${f.uid}`} className="font-pixel font-bold text-pure-white hover:text-arcade-crimson block truncate">

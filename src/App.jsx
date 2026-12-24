@@ -33,6 +33,7 @@ import {saveArchiveBatch} from './api/db';
 import ListsPage from './pages/Lists';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
+import './catalog-layout.css';
 import AuthPrompt from './components/AuthPrompt';
 
 const Discover=lazy(()=>import('./pages/Discover'));

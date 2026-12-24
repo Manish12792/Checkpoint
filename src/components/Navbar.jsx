@@ -32,8 +32,9 @@ export default function Navbar({
   const isHomeActive = location.pathname === '/';
   const isDiscoverActive = location.pathname.startsWith('/discover');
   const isFriendsActive = location.pathname.startsWith('/friends') || location.pathname.startsWith('/user');
-  const isPlaylistsActive = location.pathname === '/profile' && location.search.includes('tab=playlist');
-  const isReviewsActive = location.pathname === '/profile' && location.search.includes('tab=reviews');
+  const profileTab = new URLSearchParams(location.search).get('tab');
+  const isPlaylistsActive = location.pathname === '/profile' && profileTab === 'playlist';
+  const isReviewsActive = location.pathname === '/profile' && profileTab === 'reviews';
   const isProfileActive = location.pathname.startsWith('/profile') && !isPlaylistsActive && !isReviewsActive;
 
   const [isLightMode, setIsLightMode] = useState(false);

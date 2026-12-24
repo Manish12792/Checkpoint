@@ -1,3 +1,4 @@
+import ProfileAvatar from '../components/ProfileAvatar';
 import {PlayHistory} from '../components/PlayHistory';
 import { GameLists } from '../components/GameLists';
 import { completedGameRating, formatRating } from '../utils/rating.js';
@@ -178,13 +179,7 @@ export default function UserProfile({
             <div className="stitch-friend-meta-cluster">
               <div className="stitch-friend-avatar-wrap">
                 <div className="stitch-friend-avatar">
-                  {profile.avatar || profile.pfp ? (
-                    <img src={profile.avatar || profile.pfp} alt={profile.username} />
-                  ) : (
-                    <span className="font-pixel text-3xl text-pure-white">
-                      {profile.username?.[0]?.toUpperCase() || 'U'}
-                    </span>
-                  )}
+                  <ProfileAvatar uid={profile.uid} name={profile.username} saved={profile.avatar || profile.pfp} initialClassName="font-pixel text-3xl text-pure-white" />
                 </div>
                 <span className="stitch-friend-status-dot"></span>
               </div>

@@ -1,3 +1,4 @@
+import ProfileAvatar from '../components/ProfileAvatar';
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './NotificationsMenu.css';
@@ -134,13 +135,7 @@ export function NotificationsMenu({
                     {/* User Avatar */}
                     <div className="stitch-notif-avatar-col">
                       <div className="stitch-notif-avatar">
-                        {notif.fromAvatar ? (
-                          <img src={notif.fromAvatar} alt={notif.fromUsername} />
-                        ) : (
-                          <span className="font-pixel text-xs">
-                            {notif.fromUsername?.[0]?.toUpperCase() || 'U'}
-                          </span>
-                        )}
+                        <ProfileAvatar uid={notif.fromUid} name={notif.fromUsername} saved={notif.fromAvatar} initialClassName="font-pixel text-xs" />
                       </div>
                       <span className={`stitch-notif-type-icon ${notif.type === 'follow' ? 'bg-status-playing' : 'bg-arcade-crimson'}`}>
                         <span className="material-symbols-outlined text-[10px] text-pure-white">
