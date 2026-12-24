@@ -1,0 +1,121 @@
+﻿/* Shared catalog geometry. Surfaces and selected states inherit each theme. */
+.stitch-main-container { gap: 1.5rem; }
+.stitch-hero-banner, .stitch-hero-loading-state { min-height: 19rem; }
+.stitch-hero-content { padding: clamp(1rem, 3vw, 2.25rem); }
+
+.stitch-filter-strip, .stitch-filter-panel { padding: 0; }
+.stitch-filter-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.stitch-genre-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+}
+.genre-heading, .stitch-filter-panel-top, .stitch-shelf-header, .stitch-results-bar {
+  padding: .7rem 1rem;
+  margin: 0;
+  background: var(--surface-container);
+}
+.genre-heading {
+  grid-column: 1 / -1;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+.stitch-genre-filters .stitch-genre-filter-btn {
+  min-height: 44px;
+  padding: .4rem;
+  border-width: 1px 0 0 1px;
+  white-space: normal;
+}
+.stitch-genre-filter-btn:nth-of-type(4n + 1) { border-left-width: 0; }
+.stitch-filter-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+}
+.stitch-filter-controls .stitch-select-wrapper {
+  min-height: 44px;
+  min-width: 0;
+  border-width: 1px 0 0;
+}
+.stitch-filter-controls .stitch-select-wrapper + .stitch-select-wrapper { border-left-width: 1px; }
+.stitch-select-wrapper select { min-width: 0; flex: 1; }
+.stitch-filters-grid { gap: 1px; background: var(--surface-border); }
+.stitch-filter-group { padding: .75rem 1rem; min-width: 0; background: var(--surface-card); }
+.stitch-filter-select { min-height: 36px; }
+.stitch-discover-search-input { min-width: 0; }
+.stitch-shelf-section, .stitch-results-bar { border: 1px solid var(--surface-border); }
+.stitch-shelf-section { gap: 0; min-width: 0; }
+.stitch-shelf-title-wrap { min-width: 0; }
+.stitch-shelf-explore { flex-shrink: 0; }
+.stitch-shelf-header { flex-wrap: wrap; gap: .4rem 1rem; }
+
+.stitch-cards-grid, .stitch-tabular-grid, .stitch-discover-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.stitch-discover-grid { border: 1px solid var(--surface-border); border-top: 0; }
+.catalog-row, .stitch-discover-grid .stitch-card-skeleton, .stitch-cards-grid .stitch-backlog-target-card {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+  min-height: 6rem;
+  border: 0;
+}
+.catalog-row .stitch-card-image-wrapper, .stitch-backlog-target-card .stitch-target-image-wrapper {
+  aspect-ratio: auto;
+  height: 100%;
+}
+.catalog-row .stitch-card-details, .stitch-backlog-target-card .stitch-target-body {
+  justify-content: center;
+  min-width: 0;
+  padding: .6rem .8rem;
+  border-top: 0;
+}
+.catalog-row .stitch-card-title { font-size: 1rem; }
+.catalog-row .stitch-card-action-dock {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(2, 2.5rem);
+  gap: 0;
+  align-items: stretch;
+  opacity: 1;
+  transform: none;
+}
+.catalog-row .stitch-card-dock-btn {
+  width: 100%;
+  height: 100%;
+  border-width: 0 0 0 1px;
+}
+.catalog-row .stitch-card-dock-btn:nth-child(n + 3) { border-top-width: 1px; }
+.stitch-cards-grid .stitch-backlog-target-card { grid-template-columns: 6rem minmax(0, 1fr); }
+.stitch-shelf-section .stitch-tabular-card { border: 0; }
+.stitch-discover-grid .stitch-card-skeleton { grid-template-columns: 4.75rem 1fr; align-items: center; }
+.stitch-tabs-flex, .stitch-profile-tabs-bar, .stitch-tabs-scroll-wrap { gap: 0; padding-block: 0; }
+:is(.stitch-tabs-flex, .stitch-profile-tabs-bar, .stitch-tabs-scroll-wrap) > button {
+  min-height: 44px;
+  border-inline-end: 1px solid var(--surface-border);
+}
+@media (min-width: 800px) {
+  .stitch-discover-grid, .stitch-tabular-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .stitch-shelf-badge { display: none; }
+  .catalog-row { grid-template-columns: 3.75rem minmax(0, 1fr) auto; }
+  .catalog-row .stitch-card-action-dock { grid-template-columns: repeat(2, 2rem); }
+  .stitch-filter-controls .stitch-select-wrapper { padding-inline: .4rem; }
+}
+
+/* Selection and hover respond immediately. Keep rotation for pending work. */
+#root *, #root *::before, #root *::after { transition: none; }
+#root :is(.fade-in-up, .stitch-card-action-dock) { animation: none; }
+#root :is(.settings-color-btn, .onboarding-color-btn, .stitch-card-dock-btn, .top-five-action-icon-btn):hover {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *, #root *::before, #root *::after { animation: none !important; }
+}
