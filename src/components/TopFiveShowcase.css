@@ -339,7 +339,7 @@
 }
 
 .top-five-modal-close-btn {
-  background: transparent;
+  background: #0d0d0d;
   border: none;
   color: var(--slate-gray, #94a3b8);
   cursor: pointer;
@@ -481,7 +481,7 @@
 .top-five-input-clear {
   position: absolute;
   right: 12px;
-  background: transparent;
+  background: #0d0d0d;
   border: none;
   color: var(--slate-gray, #94a3b8);
   cursor: pointer;
@@ -499,7 +499,7 @@
   font-size: 0.72rem;
   padding: 5px 12px;
   border-radius: 4px;
-  background: transparent;
+  background: #0d0d0d;
   border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.1));
   color: var(--slate-gray, #94a3b8);
   cursor: pointer;

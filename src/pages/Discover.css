@@ -64,7 +64,7 @@
 
 .stitch-discover-search-input {
   flex: 1;
-  background: transparent;
+  background: #ffffff;
   border: none;
   font-size: 0.95rem;
   color: var(--pure-white);
@@ -97,7 +97,7 @@
 
 .stitch-discover-submit-btn {
   background: var(--arcade-crimson);
-  color: #ffffff;
+  color: var(--on-accent);
   font-size: 0.85rem;
   font-weight: 700;
   padding: 7px 16px;
@@ -316,7 +316,7 @@
 
 .stitch-load-more-btn:hover {
   background: var(--arcade-crimson);
-  color: #ffffff;
+  color: var(--on-accent);
   border-color: var(--arcade-crimson);
 }
 

@@ -192,7 +192,7 @@
   top: -24px;
   right: 0;
   background: var(--arcade-crimson);
-  color: #ffffff;
+  color: var(--on-accent);
   font-size: 9px;
   padding: 2px 5px;
   border-radius: 2px;

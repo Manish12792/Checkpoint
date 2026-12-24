@@ -713,7 +713,7 @@ export default function Home({
                           <span className="font-retro-badge text-[7px]">REVEAL</span>
                         </div>
                       ) : (
-                        <p className="font-body text-[11px] text-[#cccccc] leading-relaxed line-clamp-3">
+                        <p className="font-body text-[11px] text-slate-gray leading-relaxed line-clamp-3">
                           "{entry.text}"
                         </p>
                       )}

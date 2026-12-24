@@ -67,28 +67,28 @@ export default function CheckpointLogo({
           <rect x="26" y="20" width="2" height="76" fill="#7b7b7b" />
 
           {/* Checkpoint Banner / Flag (Pixel Steps in Red & Wine) */}
-          <rect x="36" y="20" width="48" height="10" fill="#d92323" />
-          <rect x="84" y="20" width="16" height="10" fill="#732424" />
-          <rect x="36" y="30" width="60" height="10" fill="#d92323" />
-          <rect x="96" y="30" width="12" height="10" fill="#732424" />
-          <rect x="36" y="40" width="48" height="10" fill="#d92323" />
-          <rect x="84" y="40" width="12" height="10" fill="#732424" />
-          <rect x="36" y="50" width="36" height="10" fill="#d92323" />
-          <rect x="72" y="50" width="12" height="10" fill="#732424" />
-          <rect x="36" y="60" width="24" height="10" fill="#d92323" />
-          <rect x="60" y="60" width="10" height="10" fill="#732424" />
+          <rect x="36" y="20" width="48" height="10" fill="#edac55" />
+          <rect x="84" y="20" width="16" height="10" fill="#edac55" />
+          <rect x="36" y="30" width="60" height="10" fill="#edac55" />
+          <rect x="96" y="30" width="12" height="10" fill="#edac55" />
+          <rect x="36" y="40" width="48" height="10" fill="#edac55" />
+          <rect x="84" y="40" width="12" height="10" fill="#edac55" />
+          <rect x="36" y="50" width="36" height="10" fill="#edac55" />
+          <rect x="72" y="50" width="12" height="10" fill="#edac55" />
+          <rect x="36" y="60" width="24" height="10" fill="#edac55" />
+          <rect x="60" y="60" width="10" height="10" fill="#edac55" />
 
           {/* Save Point Pixel Star / Checkpoint Beacon on Masthead */}
-          <rect x="26" y="8" width="12" height="12" fill={isLight ? '#d92323' : '#ffffff'} />
-          <rect x="29" y="5" width="6" height="18" fill={isLight ? '#d92323' : '#ffffff'} />
-          <rect x="23" y="11" width="18" height="6" fill={isLight ? '#d92323' : '#ffffff'} />
-          <rect x="29" y="11" width="6" height="6" fill={isLight ? '#ffffff' : '#d92323'} />
+          <rect x="26" y="8" width="12" height="12" fill={isLight ? '#edac55' : '#ffffff'} />
+          <rect x="29" y="5" width="6" height="18" fill={isLight ? '#edac55' : '#ffffff'} />
+          <rect x="23" y="11" width="18" height="6" fill={isLight ? '#edac55' : '#ffffff'} />
+          <rect x="29" y="11" width="6" height="6" fill={isLight ? '#ffffff' : '#edac55'} />
 
           {/* Glowing Checkpoint Ring / Halo */}
-          <rect x="8" y="40" width="6" height="6" fill="#d92323" opacity={isLight ? '0.6' : '0.8'} />
-          <rect x="14" y="28" width="6" height="6" fill="#d92323" opacity={isLight ? '0.4' : '0.6'} />
-          <rect x="114" y="26" width="6" height="6" fill="#d92323" opacity={isLight ? '0.7' : '0.8'} />
-          <rect x="104" y="46" width="6" height="6" fill="#d92323" opacity={isLight ? '0.4' : '0.5'} />
+          <rect x="8" y="40" width="6" height="6" fill="#edac55" opacity={isLight ? '0.6' : '0.8'} />
+          <rect x="14" y="28" width="6" height="6" fill="#edac55" opacity={isLight ? '0.4' : '0.6'} />
+          <rect x="114" y="26" width="6" height="6" fill="#edac55" opacity={isLight ? '0.7' : '0.8'} />
+          <rect x="104" y="46" width="6" height="6" fill="#edac55" opacity={isLight ? '0.4' : '0.5'} />
         </g>
       </svg>
     );
@@ -116,28 +116,28 @@ export default function CheckpointLogo({
             <rect x="26" y="20" width="2" height="76" fill="#7b7b7b" />
 
             {/* Checkpoint Banner / Flag (Pixel Steps in Red & Wine) */}
-            <rect x="36" y="20" width="48" height="10" fill="#d92323" />
-            <rect x="84" y="20" width="16" height="10" fill="#732424" />
-            <rect x="36" y="30" width="60" height="10" fill="#d92323" />
-            <rect x="96" y="30" width="12" height="10" fill="#732424" />
-            <rect x="36" y="40" width="48" height="10" fill="#d92323" />
-            <rect x="84" y="40" width="12" height="10" fill="#732424" />
-            <rect x="36" y="50" width="36" height="10" fill="#d92323" />
-            <rect x="72" y="50" width="12" height="10" fill="#732424" />
-            <rect x="36" y="60" width="24" height="10" fill="#d92323" />
-            <rect x="60" y="60" width="10" height="10" fill="#732424" />
+            <rect x="36" y="20" width="48" height="10" fill="#edac55" />
+            <rect x="84" y="20" width="16" height="10" fill="#edac55" />
+            <rect x="36" y="30" width="60" height="10" fill="#edac55" />
+            <rect x="96" y="30" width="12" height="10" fill="#edac55" />
+            <rect x="36" y="40" width="48" height="10" fill="#edac55" />
+            <rect x="84" y="40" width="12" height="10" fill="#edac55" />
+            <rect x="36" y="50" width="36" height="10" fill="#edac55" />
+            <rect x="72" y="50" width="12" height="10" fill="#edac55" />
+            <rect x="36" y="60" width="24" height="10" fill="#edac55" />
+            <rect x="60" y="60" width="10" height="10" fill="#edac55" />
 
             {/* Save Point Pixel Star / Checkpoint Beacon on Masthead */}
-            <rect x="26" y="8" width="12" height="12" fill={isLight ? '#d92323' : '#ffffff'} />
-            <rect x="29" y="5" width="6" height="18" fill={isLight ? '#d92323' : '#ffffff'} />
-            <rect x="23" y="11" width="18" height="6" fill={isLight ? '#d92323' : '#ffffff'} />
-            <rect x="29" y="11" width="6" height="6" fill={isLight ? '#ffffff' : '#d92323'} />
+            <rect x="26" y="8" width="12" height="12" fill={isLight ? '#edac55' : '#ffffff'} />
+            <rect x="29" y="5" width="6" height="18" fill={isLight ? '#edac55' : '#ffffff'} />
+            <rect x="23" y="11" width="18" height="6" fill={isLight ? '#edac55' : '#ffffff'} />
+            <rect x="29" y="11" width="6" height="6" fill={isLight ? '#ffffff' : '#edac55'} />
 
             {/* Glowing Accent Pixels */}
-            <rect x="8" y="40" width="6" height="6" fill="#d92323" opacity={isLight ? '0.6' : '0.8'} />
-            <rect x="14" y="28" width="6" height="6" fill="#d92323" opacity={isLight ? '0.4' : '0.6'} />
-            <rect x="114" y="26" width="6" height="6" fill="#d92323" opacity={isLight ? '0.7' : '0.8'} />
-            <rect x="104" y="46" width="6" height="6" fill="#d92323" opacity={isLight ? '0.4' : '0.5'} />
+            <rect x="8" y="40" width="6" height="6" fill="#edac55" opacity={isLight ? '0.6' : '0.8'} />
+            <rect x="14" y="28" width="6" height="6" fill="#edac55" opacity={isLight ? '0.4' : '0.6'} />
+            <rect x="114" y="26" width="6" height="6" fill="#edac55" opacity={isLight ? '0.7' : '0.8'} />
+            <rect x="104" y="46" width="6" height="6" fill="#edac55" opacity={isLight ? '0.4' : '0.5'} />
           </g>
         </svg>
 
@@ -175,7 +175,7 @@ export default function CheckpointLogo({
         width="584"
         height="184"
         fill="none"
-        stroke={isLight ? '#e6e4e4' : '#262626'}
+        stroke={isLight ? '#f0eeee' : '#171717'}
         strokeWidth="2"
         rx="10"
       />
@@ -199,28 +199,28 @@ export default function CheckpointLogo({
         <rect x="26" y="20" width="2" height="76" fill="#7b7b7b" />
 
         {/* Checkpoint Banner / Flag (Pixel Steps in Red & Wine) */}
-        <rect x="36" y="20" width="48" height="10" fill="#d92323" />
-        <rect x="84" y="20" width="16" height="10" fill="#732424" />
-        <rect x="36" y="30" width="60" height="10" fill="#d92323" />
-        <rect x="96" y="30" width="12" height="10" fill="#732424" />
-        <rect x="36" y="40" width="48" height="10" fill="#d92323" />
-        <rect x="84" y="40" width="12" height="10" fill="#732424" />
-        <rect x="36" y="50" width="36" height="10" fill="#d92323" />
-        <rect x="72" y="50" width="12" height="10" fill="#732424" />
-        <rect x="36" y="60" width="24" height="10" fill="#d92323" />
-        <rect x="60" y="60" width="10" height="10" fill="#732424" />
+        <rect x="36" y="20" width="48" height="10" fill="#edac55" />
+        <rect x="84" y="20" width="16" height="10" fill="#edac55" />
+        <rect x="36" y="30" width="60" height="10" fill="#edac55" />
+        <rect x="96" y="30" width="12" height="10" fill="#edac55" />
+        <rect x="36" y="40" width="48" height="10" fill="#edac55" />
+        <rect x="84" y="40" width="12" height="10" fill="#edac55" />
+        <rect x="36" y="50" width="36" height="10" fill="#edac55" />
+        <rect x="72" y="50" width="12" height="10" fill="#edac55" />
+        <rect x="36" y="60" width="24" height="10" fill="#edac55" />
+        <rect x="60" y="60" width="10" height="10" fill="#edac55" />
 
         {/* Save Point Pixel Star / Checkpoint Beacon on Masthead */}
-        <rect x="26" y="8" width="12" height="12" fill={isLight ? '#d92323' : '#ffffff'} />
-        <rect x="29" y="5" width="6" height="18" fill={isLight ? '#d92323' : '#ffffff'} />
-        <rect x="23" y="11" width="18" height="6" fill={isLight ? '#d92323' : '#ffffff'} />
-        <rect x="29" y="11" width="6" height="6" fill={isLight ? '#ffffff' : '#d92323'} />
+        <rect x="26" y="8" width="12" height="12" fill={isLight ? '#edac55' : '#ffffff'} />
+        <rect x="29" y="5" width="6" height="18" fill={isLight ? '#edac55' : '#ffffff'} />
+        <rect x="23" y="11" width="18" height="6" fill={isLight ? '#edac55' : '#ffffff'} />
+        <rect x="29" y="11" width="6" height="6" fill={isLight ? '#ffffff' : '#edac55'} />
 
         {/* Glowing Checkpoint Ring / Halo */}
-        <rect x="8" y="40" width="6" height="6" fill="#d92323" opacity={isLight ? '0.6' : '0.8'} />
-        <rect x="14" y="28" width="6" height="6" fill="#d92323" opacity={isLight ? '0.4' : '0.6'} />
-        <rect x="114" y="26" width="6" height="6" fill="#d92323" opacity={isLight ? '0.7' : '0.8'} />
-        <rect x="104" y="46" width="6" height="6" fill="#d92323" opacity={isLight ? '0.4' : '0.5'} />
+        <rect x="8" y="40" width="6" height="6" fill="#edac55" opacity={isLight ? '0.6' : '0.8'} />
+        <rect x="14" y="28" width="6" height="6" fill="#edac55" opacity={isLight ? '0.4' : '0.6'} />
+        <rect x="114" y="26" width="6" height="6" fill="#edac55" opacity={isLight ? '0.7' : '0.8'} />
+        <rect x="104" y="46" width="6" height="6" fill="#edac55" opacity={isLight ? '0.4' : '0.5'} />
       </g>
 
       {/* Typography: CHECKPOINT */}
@@ -238,7 +238,7 @@ export default function CheckpointLogo({
           CHECKPOINT
         </text>
         {/* Accent Red Dot on 'I' / End Square */}
-        <rect x="388" y="12" width="10" height="10" fill="#d92323" />
+        <rect x="388" y="12" width="10" height="10" fill="#edac55" />
 
         {/* Subtitle / Tagline */}
         <text
@@ -255,7 +255,7 @@ export default function CheckpointLogo({
 
         {/* Retro Status Indicator Pill */}
         <g transform="translate(2, 92)">
-          <rect x="0" y="0" width="8" height="8" fill="#d92323" />
+          <rect x="0" y="0" width="8" height="8" fill="#edac55" />
           <text
             x="14"
             y="8"
@@ -263,7 +263,7 @@ export default function CheckpointLogo({
             fontSize="10"
             fontWeight="700"
             letterSpacing="2"
-            fill="#732424"
+            fill="#edac55"
           >
             SAVE STATE ACTIVE
           </text>

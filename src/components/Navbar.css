@@ -9,7 +9,7 @@
   z-index: 50;
   width: 100%;
   height: 64px;
-  background: rgba(13, 13, 13, 0.95);
+  background: var(--bg-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--surface-border);
@@ -17,7 +17,7 @@
 }
 
 .light-theme .stitch-header {
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--bg-glass);
   border-bottom: 1px solid var(--surface-border);
 }
 
@@ -410,7 +410,7 @@
   align-items: center;
   gap: 6px;
   background: var(--arcade-crimson);
-  color: #ffffff;
+  color: var(--on-accent);
   font-family: var(--font-pixel);
   font-size: 0.82rem;
   font-weight: 700;
@@ -440,7 +440,7 @@
   gap: 6px;
   padding: 4px 8px;
   background: rgba(115, 36, 36, 0.3);
-  border: 1px solid rgba(217, 35, 35, 0.4);
+  border: 1px solid rgba(233, 165, 68, 0.4);
   border-radius: 9999px;
   text-decoration: none;
   color: #ff9994;
@@ -604,7 +604,7 @@
   font-size: 0.85rem;
   font-weight: 700;
   background: var(--arcade-crimson);
-  color: #ffffff;
+  color: var(--on-accent);
   border-radius: var(--radius-sm);
   text-decoration: none;
 }

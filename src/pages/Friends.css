@@ -137,7 +137,7 @@
 .stitch-friend-search-input {
   min-width: 0;
   flex: 1;
-  background: transparent;
+  background: #ffffff;
   border: none;
   outline: none;
   color: var(--text-primary, #ffffff);
@@ -151,7 +151,7 @@
 }
 
 .stitch-search-clear-btn {
-  background: transparent;
+  background: #ffffff;
   border: none;
   color: var(--text-secondary, #94a3b8);
   cursor: pointer;
@@ -197,7 +197,7 @@
 }
 
 .stitch-close-search-btn {
-  background: transparent;
+  background: #ffffff;
   border: none;
   color: var(--text-accent);
   font-size: 11px;
@@ -266,7 +266,7 @@
 }
 
 .stitch-copy-mini-btn {
-  background: transparent;
+  background: #ffffff;
   border: none;
   color: var(--text-secondary, #94a3b8);
   cursor: pointer;
@@ -367,7 +367,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 18px;
-  background: transparent;
+  background: #ffffff;
   border: 1px solid transparent;
   border-radius: var(--radius-sm, 6px);
   color: var(--text-secondary, #94a3b8);
@@ -560,7 +560,7 @@
 }
 
 .stitch-side-link {
-  background: transparent;
+  background: #ffffff;
   border: none;
   font-size: 11px;
   color: var(--text-accent);
@@ -658,7 +658,7 @@
 .light-theme .stitch-empty-feed-box,
 .light-theme .stitch-empty-notice {
   background: #ffffff;
-  border-color: #e2e8f0;
+  border-color: #cbd5e1;
 }
 
 .light-theme .stitch-friends-tabs-bar {

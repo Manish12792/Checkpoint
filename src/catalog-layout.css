@@ -1,4 +1,4 @@
-﻿/* Shared catalog geometry. Surfaces and selected states inherit each theme. */
+/* Shared catalog geometry. Surfaces and selected states inherit each theme. */
 .stitch-main-container { gap: 1.5rem; }
 .stitch-hero-banner, .stitch-hero-loading-state { min-height: 19rem; }
 .stitch-hero-content { padding: clamp(1rem, 3vw, 2.25rem); }

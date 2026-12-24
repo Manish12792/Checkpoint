@@ -25,9 +25,9 @@
 
 .stitch-notif-btn:hover,
 .stitch-notif-btn--active {
-  background: var(--surface-card, rgba(255, 255, 255, 0.08));
+  background: var(--surface-card, rgba(255, 255, 255, 0.03));
   color: var(--text-primary, #ffffff);
-  border-color: rgba(225, 29, 72, 0.4);
+  border-color: #cbd5e1;
 }
 
 .stitch-notif-icon {
@@ -92,7 +92,7 @@
 }
 
 .stitch-notif-text-btn {
-  background: transparent;
+  background: #f1f5f9;
   border: none;
   font-size: 11px;
   color: var(--text-accent);
@@ -298,8 +298,8 @@
 
 .light-theme .stitch-notif-header,
 .light-theme .stitch-notif-footer {
-  background: #f8fafc;
-  border-color: #e2e8f0;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
 }
 
 .light-theme .stitch-notif-item {

@@ -78,26 +78,17 @@
   opacity: 0.9;
 }
 
+.stitch-hero-scrim-vertical, .stitch-hero-scrim-horizontal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .stitch-hero-scrim-vertical {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(13, 13, 13, 0.75) 0%, rgba(13, 13, 13, 0.25) 40%, transparent 75%);
+  background: linear-gradient(to top, rgb(12 13 16 / .88), transparent 85%);
 }
-
-.light-theme .stitch-hero-scrim-vertical {
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.25) 40%, transparent 75%);
-}
-
 .stitch-hero-scrim-horizontal {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to right, rgba(13, 13, 13, 0.7) 0%, rgba(13, 13, 13, 0.2) 45%, transparent 75%);
+  background: linear-gradient(to right, rgb(12 13 16 / .94), rgb(12 13 16 / .72) 42%, transparent 82%);
 }
-
-.light-theme .stitch-hero-scrim-horizontal {
-  background: linear-gradient(to right, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.2) 45%, transparent 75%);
-}
-
 .stitch-hero-content {
   position: relative;
   z-index: 10;
@@ -137,7 +128,7 @@
   padding: 4px 8px;
   font-size: 9px;
   background: var(--arcade-crimson);
-  color: #ffffff;
+  color: var(--on-accent);
   border-radius: var(--radius-sm);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -286,7 +277,7 @@
   align-items: center;
   gap: 8px;
   background: var(--arcade-crimson);
-  color: #ffffff;
+  color: var(--on-accent);
   padding: 10px 20px;
   border-radius: var(--radius-sm);
   font-family: var(--font-pixel);
@@ -387,29 +378,18 @@
 
 /* Community Pulse Widget */
 .stitch-hero-community-pulse {
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-  background: rgba(13, 13, 13, 0.92);
-  border: 1px solid var(--surface-border);
-  backdrop-filter: blur(8px);
-  padding: var(--space-md);
-  border-radius: var(--radius-sm);
-  min-width: 250px;
+  align-self: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .3rem .6rem;
+  background: rgb(16 17 20 / .85);
+  color: #eee9e2;
+  font: .7rem var(--font-mono);
 }
-
-@media (min-width: 1024px) {
-  .stitch-hero-community-pulse {
-    display: flex;
-  }
+@media (max-width: 899px) {
+  .stitch-hero-community-pulse { align-self: flex-start; }
 }
-
-.light-theme .stitch-hero-community-pulse {
-  background: #ffffff;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-}
-
 .stitch-pulse-stat-card {
   padding: 8px;
   background: var(--surface-card);
@@ -477,7 +457,7 @@
 
 .stitch-genre-filter-btn--active {
   background: var(--arcade-crimson);
-  color: #ffffff !important;
+  color: var(--on-accent) !important;
   border-color: var(--arcade-crimson);
 }
 
@@ -490,7 +470,7 @@
 
 .light-theme .stitch-genre-filter-btn--active {
   background: var(--arcade-crimson);
-  color: #ffffff !important;
+  color: var(--on-accent) !important;
   border: 1px solid var(--surface-border);
 }
 
@@ -521,7 +501,7 @@
 }
 
 .stitch-select {
-  background: transparent;
+  background: var(--surface-base);
   border: none;
   color: var(--pure-white);
   font-size: 0.8rem;
@@ -773,7 +753,7 @@
   top: 8px;
   left: 8px;
   background: var(--arcade-crimson);
-  color: #ffffff;
+  color: var(--on-accent);
   font-size: 8px;
   padding: 2px 6px;
   border-radius: 2px;
@@ -830,13 +810,13 @@
 
 .stitch-target-action-btn:hover {
   background: var(--arcade-crimson);
-  color: #ffffff;
+  color: var(--on-accent);
   border-color: var(--arcade-crimson);
 }
 
 .stitch-target-action-btn--active {
   background: var(--arcade-crimson);
-  color: #ffffff;
+  color: var(--on-accent);
   border-color: var(--arcade-crimson);
 }
 
@@ -1004,7 +984,7 @@
 }
 
 .stitch-review-ticker-card:hover {
-  border-color: rgba(217, 35, 35, 0.4);
+  border-color: rgba(233, 165, 68, 0.4);
 }
 
 .light-theme .stitch-review-ticker-card {
@@ -1140,3 +1120,10 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* Art always sits on a dark scrim, including in the paper theme. */
+.stitch-hero-banner .stitch-hero-title { color: #fffaf2; letter-spacing: -.035em; }
+.stitch-hero-banner .stitch-hero-synopsis { color: #e3e0dc; }
+.stitch-hero-banner .stitch-hero-meta { --pure-white: #fffaf2; --slate-gray: #ded9d2; color: var(--slate-gray); }
+.stitch-hero-banner .stitch-platform-tag { color: #ddd8d2; background: #202126; border-color: #44444a; }
+.stitch-hero-banner .stitch-badge-spotlight { background: #edac55; color: #241a0c; }
