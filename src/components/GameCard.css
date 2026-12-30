@@ -1,277 +1,125 @@
-/* ============================================================
-   Stitch GameCard Component Styles
-   Supports both Checkpoint Dark Mode and Light Paper Edition
-   ============================================================ */
-
-.stitch-game-card {
-  position: relative;
-  background: var(--surface-card);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--card-radius);
-  overflow: hidden;
+.stitch-game-card, .stitch-backlog-target-card {
   display: flex;
   flex-direction: column;
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  height: 100%;
+  min-width: 0;
 }
 
-.stitch-game-card:hover {
-  border-color: var(--arcade-crimson);
+.stitch-card-body, .stitch-target-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-top: .75rem;
 }
 
-/* Image Wrapper (3:4 aspect ratio) */
-.stitch-card-image-wrapper {
+.stitch-card-image-wrapper, .stitch-target-image-wrapper {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  flex-shrink: 0;
+  aspect-ratio: 3/4;
+  border-radius: var(--card-radius);
+  background: var(--surface-card);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.stitch-card-image-link, .stitch-target-image-wrapper > a {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  background: var(--surface-base);
+  border-radius: inherit;
 }
-
-.stitch-card-image-link {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.stitch-card-image {
+.stitch-card-image-link, .stitch-card-image {
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 300ms ease;
+  border-radius: inherit;
+  color: var(--text-secondary);
 }
-
-.stitch-card-scrim {
+.stitch-card-image-wrapper > .catalog-metascore {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(13, 13, 13, 0.85) 0%, rgba(13, 13, 13, 0) 50%);
+  top: .5rem;
+  right: .5rem;
   pointer-events: none;
 }
-
-.light-theme .stitch-card-scrim {
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 40%);
-}
-
-.stitch-card-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  background: var(--surface-container);
-}
-
-/* Metacritic Pill Top-Right */
-.stitch-card-metacritic {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  font-size: 8px;
-  font-weight: 700;
-  padding: 2px 5px;
-  border-radius: 3px;
-  z-index: 2;
-  line-height: 1;
-}
-
-.stitch-metacritic--high {
-  background: #047454;
-  color: #ffffff;
-}
-
-.stitch-metacritic--med {
-  background: #995100;
-  color: #ffffff;
-}
-
-.stitch-metacritic--low {
-  background: #dc2626;
-  color: #ffffff;
-}
-
-.light-theme .stitch-card-metacritic {
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-}
-
-/* Year Tag Top-Left */
-.stitch-card-year {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  background: rgba(13, 13, 13, 0.85);
-  color: var(--slate-gray);
-  border: 1px solid var(--surface-border);
-  padding: 2px 5px;
-  border-radius: 2px;
-  z-index: 2;
-}
-
-.light-theme .stitch-card-year {
-  background: #ffffff;
-  color: #0d0d0d;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-}
-
-/* Hover Quick-Action Dock */
 .stitch-card-action-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
   position: absolute;
-  bottom: 8px;
-  left: 8px;
-  right: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 200ms ease, transform 200ms ease;
-  z-index: 5;
-}
-
-.stitch-game-card:is(:hover, :focus-within) .stitch-card-action-dock {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.stitch-card-dock-btn {
-  width: 28px;
-  height: 28px;
+  bottom: .5rem;
+  inset-inline: .5rem;
   border-radius: var(--radius-sm);
-  background: var(--surface-elevated);
-  border: 1px solid var(--surface-border);
-  color: var(--pure-white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all var(--transition-fast);
-  cursor: pointer;
+  background: rgb(15 17 21 / 92%);
+  color: var(--paper);
+  padding: .15rem;
+  transition: opacity var(--transition-fast);
 }
-
-.stitch-card-dock-btn:hover {
-  background: var(--arcade-crimson);
-  color: var(--on-accent);
-  border-color: var(--arcade-crimson);
-  transform: scale(1.1);
-}
-
-.stitch-card-dock-btn--active {
-  background: var(--arcade-crimson);
-  color: var(--on-accent);
-  border-color: var(--arcade-crimson);
-}
-
-.stitch-card-dock-btn--playing {
-  background: var(--status-playing);
-  color: #ffffff;
-  border-color: var(--status-playing);
-}
-
-.stitch-card-dock-btn--liked {
-  color: var(--text-accent);
-}
-
-.stitch-card-dock-btn--liked:hover {
-  background: var(--arcade-crimson);
-  color: var(--on-accent);
-}
-
-/* Card Details */
-.stitch-card-details {
-  padding: var(--space-xs);
+.stitch-card-dock-btn {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: var(--surface-card);
+  display: grid;
+  place-items: center;
+  height: 35px;
+  border-radius: 6px;
 }
-
-.light-theme .stitch-card-details {
-  background: #ffffff;
-  padding: 8px 10px;
-  border-top: 1px solid var(--surface-border);
+.stitch-card-dock-btn:hover { background: rgb(255 255 255 / 10%); }
+.stitch-card-dock-btn:is(:hover, [aria-pressed=true]) { color: var(--gold); }
+.stitch-card-action-dock .custom-list-saved {
+  position: absolute;
+  bottom: 100%;
+  background: var(--ink);
+  padding: .25rem;
 }
-
-.stitch-card-title-link {
-  text-decoration: none;
-  display: block;
+@media (hover: hover) and (pointer: fine) {
+  .stitch-game-card:is(:hover,:focus-within) .stitch-card-image-wrapper,
+  .stitch-backlog-target-card:is(:hover,:focus-within) .stitch-target-image-wrapper {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 20%);
+  }
+  .stitch-game-card:not(:hover,:focus-within) .stitch-card-action-dock {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
-
 .stitch-card-title {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--pure-white);
-  white-space: nowrap;
+  font-size: .98rem;
+  letter-spacing: -.018em;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.stitch-card-title, .stitch-target-title, .stitch-tabular-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.35;
+  min-height: 2lh;
   overflow: hidden;
-  text-overflow: ellipsis;
-  transition: color var(--transition-fast);
-  margin-bottom: 2px;
 }
 
-.stitch-game-card:hover .stitch-card-title {
-  color: var(--text-accent);
+.stitch-card-title:hover { color: var(--text-accent); }
+
+.stitch-card-sub, .stitch-card-footer {
+  color: var(--text-secondary);
+  font-size: .8rem;
+  min-height: 1.5em;
 }
 
-.light-theme .stitch-card-title {
-  color: #0d0d0d;
-}
+.stitch-card-sub { display: flex; gap: .2rem; }
+.stitch-card-sub > span:last-child { flex-shrink: 0; }
 
-.stitch-card-sub {
-  font-size: 10px;
-  color: var(--slate-gray);
+.stitch-card-sub, .stitch-target-meta, .stitch-tabular-meta {
+  margin-top: auto;
+  padding-top: .3rem;
   white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
+  overflow: hidden;
 }
 
-.light-theme .stitch-card-sub {
-  color: #666666;
-}
-
-/* Footer with Rating and Status */
 .stitch-card-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 8px;
-  padding-top: 4px;
-  border-top: 1px solid var(--surface-border);
+  gap: .25rem;
+  margin-top: .3rem;
 }
 
-.light-theme .stitch-card-footer {
-  border-top: 1px solid #ebebeb;
-}
-
-.stitch-card-rating {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--amber-rating);
-}
-
-.stitch-card-rating span:last-child {
-  color: var(--text-secondary);
-}
-
-.stitch-card-footer .text-status-playing { color: var(--status-playing); }
-.stitch-card-footer .text-status-played { color: var(--status-played); }
-.stitch-card-footer .text-arcade-crimson { color: var(--text-accent); }
-
-@media (hover: none) {
-  .stitch-card-action-dock {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.stitch-bookmark-fill {
-  clip-path: inset(100% 0 0);
-  transition: clip-path 220ms ease-out;
-}
-.stitch-card-dock-btn[aria-pressed="true"] .stitch-bookmark-fill {
-  clip-path: inset(0);
-}
-@media (prefers-reduced-motion: reduce) {
-  .stitch-bookmark-fill { transition: none; }
-}
+.stitch-card-footer > span:not(.catalog-score) { margin-left: auto; font-size: .73rem; }

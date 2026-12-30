@@ -1,12 +1,10 @@
+import { ProfileHeader, ProfileTabs } from '../components/ProfileHeader';
 import {PlayHistory} from '../components/PlayHistory';
 import { GameLists } from '../components/GameLists';
 import { completedGameRating, formatRating } from '../utils/rating.js';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import {
-  Gamepad2, Star, Heart, TriangleAlert, BookOpen, Clock, Settings,
-  BarChart3, Share2, CheckCircle2, Copy, Check, Users
-} from 'lucide-react';
+import { ArrowRight, ImageOff, Star, StarHalf, Heart, TriangleAlert, BookOpen } from 'lucide-react';
 import GameImage from '../components/GameImage';
 import GameCard from '../components/GameCard';
 import StarRating from '../components/StarRating';
@@ -41,9 +39,8 @@ export default function Profile({
   followersCount = 0
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const profileMain = useRef(null);
   const [hoveredRating, setHoveredRating] = useState(null);
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedUid, setCopiedUid] = useState(false);
 
   const allReviews = useMemo(() => (getAllReviews ? getAllReviews() : Object.values(reviews || {})), [reviews, getAllReviews]);
   const stats = useMemo(() => (getStats ? getStats() : { played: 0, playing: 0, wantToPlay: 0 }), [getStats]);
@@ -64,29 +61,12 @@ export default function Profile({
 
     const maxCount = Math.max(...Object.values(counts), 1);
 
-    const getStarString = (v) => {
-      switch (v) {
-        case '0.5': return '½★';
-        case '1': return '★';
-        case '1.5': return '★½';
-        case '2': return '★★';
-        case '2.5': return '★★½';
-        case '3': return '★★★';
-        case '3.5': return '★★★½';
-        case '4': return '★★★★';
-        case '4.5': return '★★★★½';
-        case '5': return '★★★★★';
-        default: return `${v}★`;
-      }
-    };
-
     const tiers = ['0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'].map(val => {
       const count = counts[val];
       const percentage = total ? Math.round((count / total) * 100) : 0;
       const heightPct = total && count > 0 ? Math.max((count / maxCount) * 100, 10) : 6;
       return {
         value: val,
-        stars: getStarString(val),
         count,
         percentage,
         heightPct
@@ -160,7 +140,7 @@ export default function Profile({
 
   const recentActivities = useMemo(() => {
     const list = [];
-    
+
     // Reviews
     Object.values(reviews || {}).forEach(r => {
       if (r && r.createdAt) {
@@ -168,7 +148,8 @@ export default function Profile({
           id: `rev-${r.id || r.gameId}-${r.createdAt}`,
           type: 'review',
           icon: BookOpen,
-          actionText: `Reviewed "${r.gameName}" ★ ${formatRating(r.rating)}`,
+          label: 'Reviewed',
+          score: r.rating,
           detailText: r.text || '',
           gameId: r.gameId,
           gameName: r.gameName,
@@ -186,7 +167,8 @@ export default function Profile({
             id: `rat-${r.gameId}-${r.ratedAt}`,
             type: 'rating',
             icon: Star,
-            actionText: `Rated "${r.gameName}" ★ ${formatRating(r.rating)}`,
+            label: 'Rated',
+            score: r.rating,
             detailText: '',
             gameId: r.gameId,
             gameName: r.gameName,
@@ -204,7 +186,7 @@ export default function Profile({
           id: `like-${l.gameId || l.gameName}`,
           type: 'like',
           icon: Heart,
-          actionText: `Liked "${l.gameName}"`,
+          label: 'Liked',
           detailText: '',
           gameId: l.gameId,
           gameName: l.gameName,
@@ -219,22 +201,15 @@ export default function Profile({
 
   const age = user ? (user.birthDate ? calculateAge(user.birthDate) : null) : null;
 
-  const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
-  };
-
   if (!user) {
     return (
       <div className="stitch-profile-page">
         <div className="container stitch-profile-empty">
-          <Gamepad2 size={64} className="text-arcade-crimson mb-3" />
-          <h3 className="font-pixel text-2xl text-pure-white">Sign In to View Your Archive</h3>
-          <p className="font-mono text-xs text-slate-gray max-w-sm mt-2">
-            Track your hours, write game critiques, compile your backlog, and view your personal rating histogram.
+          <h3 className="text-2xl text-pure-white">{searchParams.get('tab') === 'reviews' ? 'Your Reviews' : searchParams.get('tab') === 'playlist' ? 'Your Playlist' : 'Your Profile'}</h3>
+          <p className="text-xs text-slate-gray max-w-sm mt-2">
+            Sign in to track games, save your playlist, and write reviews.
           </p>
-          <Link to="/onboarding" className="btn btn--primary mt-4 font-pixel">
+          <Link to="/onboarding" className="btn btn--primary mt-4">
             Sign In / Create Account
           </Link>
         </div>
@@ -243,16 +218,17 @@ export default function Profile({
   }
 
   const TABS = [
-    { id: 'overview', label: 'Overview', icon: BarChart3 },
-    { id: 'activity', label: 'Activity Feed', icon: Clock },
-    { id: 'reviews', label: `Reviews (${allReviews.length})`, icon: Star },
-    { id: 'playlist', label: `Playlist (${playlistItems.length})`, icon: BookOpen },
-    { id: 'liked', label: `Liked (${likedGames.length})`, icon: Heart },
-    { id: 'playing', label: `Playing (${playingGames.length})`, icon: Gamepad2 },
-    { id: 'played', label: `Completed (${playedGames.length})`, icon: CheckCircle2 },
+    { id: 'overview', label: 'Overview' },
+    { id: 'activity', label: 'Activity' },
+    { id: 'reviews', label: 'Reviews' },
+    { id: 'playlist', label: 'Playlist' },
+    { id: 'liked', label: 'Liked' },
+    { id: 'playing', label: 'Playing' },
+    { id: 'played', label: 'Completed' },
   ];
   const activeTab = TABS.find(tab => tab.id === searchParams.get('tab'))?.id ?? 'overview';
 
+  const pageTitle = activeTab === 'playlist' ? 'My Playlist' : activeTab === 'reviews' ? 'My Reviews' : '';
   function setActiveTab(tab) {
     if (tab === activeTab) return;
     const next = new URLSearchParams(searchParams);
@@ -263,249 +239,153 @@ export default function Profile({
 
   return (
     <div className="stitch-profile-page">
-      {/* ============================================================
-          PROFILE HEADER & USER ARCHIVAL STATUS
-          ============================================================ */}
-      <section className="stitch-profile-header-section">
-        <div className="container">
-          <div className="stitch-profile-header-inner">
-            {/* User Info Cluster */}
-            <div className="stitch-profile-info-cluster">
-              <div className="stitch-profile-avatar-wrapper">
-                <div className="stitch-profile-avatar">
-                  {user.avatar || user.pfp || user.avatarUrl ? (
-                    <img src={user.avatar || user.pfp || user.avatarUrl} alt={user.username} />
-                  ) : (
-                    <span className="font-pixel text-2xl text-pure-white">
-                      {user.username?.[0]?.toUpperCase() || 'U'}
-                    </span>
-                  )}
-                </div>
-                <span className="stitch-profile-online-badge"></span>
-              </div>
+      {pageTitle ? (
+        <header className="container journal-header">
+          <h1>{pageTitle}</h1>
+          <Link to="/profile">View profile</Link>
+        </header>
+      ) : (
+        <ProfileHeader
+          profile={user}
+          age={age}
+          stats={[
+            { label: 'Played', count: stats.played || 0, to: '/profile?tab=played' },
+            { label: 'Playing', count: stats.playing || 0, to: '/profile?tab=playing' },
+            { label: 'Reviews', count: allReviews.length, to: '/profile?tab=reviews' },
+            { label: 'Liked', count: likedGames.length, to: '/profile?tab=liked' },
+            { label: 'Following', count: followingCount, to: '/friends?tab=following' },
+            { label: 'Followers', count: followersCount, to: '/friends?tab=followers' },
+          ]}
+        >
+          <Link to="/settings" className="profile-action">Edit Profile</Link>
+        </ProfileHeader>
+      )}
 
-              <div className="stitch-profile-titles">
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h1 className="stitch-profile-username font-pixel">
-                    {user.displayName || user.username}
-                  </h1>
-                  {user.username && (
-                    <button
-                      type="button"
-                      className="stitch-profile-uid-pill font-mono"
-                      onClick={() => {
-                        navigator.clipboard.writeText(user.username);
-                        setCopiedUid(true);
-                        setTimeout(() => setCopiedUid(false), 2000);
-                      }}
-                      title="Copy public UID"
-                    >
-                      {copiedUid ? <Check size={12} className="text-status-played" /> : <Copy size={12} />}
-                      <span>{copiedUid ? 'Copied!' : `@${user.username}`}</span>
-                    </button>
-                  )}
-                </div>
-                <div className="stitch-profile-tags font-mono">
-                  <Link to="/friends" className="stitch-friends-stat-link">
-                    <Users size={13} className="text-arcade-crimson" />
-                    <span><b>{followersCount}</b> Followers</span>
-                    <span>•</span>
-                    <span><b>{followingCount}</b> Following</span>
-                  </Link>
-                  <div className="flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[15px] text-slate-gray">calendar_today</span>
-                    <span>Joined {new Date(user.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-status-played font-semibold">
-                    <span className="material-symbols-outlined text-[15px]">cloud_done</span>
-                    <span>Firestore Synced</span>
-                  </div>
+      <main ref={profileMain} className="container stitch-profile-main" tabIndex={-1}>
+        <ProfileTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
 
-                  {age !== null && (
-                    <span className="stitch-profile-age-badge font-mono">Age: {age}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Actions: Settings & Share */}
-            <div className="stitch-profile-actions">
-              <Link to="/settings" className="stitch-profile-action-btn font-pixel">
-                <Settings size={16} />
-                <span>Edit Profile & Settings</span>
-              </Link>
-              <button
-                type="button"
-                className="stitch-profile-icon-btn"
-                onClick={handleShare}
-                title="Share Archival Log"
-              >
-                <Share2 size={16} />
-                {copiedLink && <span className="stitch-copied-tooltip font-mono">Copied!</span>}
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-          JOURNAL SUMMARY STATS & RATING HISTOGRAM
-          ============================================================ */}
-      <section className="stitch-summary-stats-section">
-        <div className="container">
-          <div className="stitch-summary-grid">
-            {/* Numerical Key Metrics */}
-            <div className="stitch-metrics-row">
-              {/* Stat: Played */}
-              <div className="stitch-metric-box">
-                <div className="font-pixel text-3xl sm:text-4xl text-pure-white font-bold leading-none">
-                  {stats.played || 0}
-                </div>
-                <div className="font-mono text-[11px] text-slate-gray uppercase tracking-wider mt-1.5 flex items-center justify-center gap-1">
-                  <span>Played</span>
-                </div>
-              </div>
-
-              {/* Stat: Playing */}
-              <div className="stitch-metric-box">
-                <div className="font-pixel text-3xl sm:text-4xl text-status-playing font-bold leading-none">
-                  {stats.playing || 0}
-                </div>
-                <div className="font-mono text-[11px] text-slate-gray uppercase tracking-wider mt-1.5 flex items-center justify-center gap-1">
-                  <span>Playing</span>
-                </div>
-              </div>
-
-              {/* Stat: Reviews */}
-              <div className="stitch-metric-box">
-                <div className="font-pixel text-3xl sm:text-4xl text-pure-white font-bold leading-none">
-                  {allReviews.length}
-                </div>
-                <div className="font-mono text-[11px] text-slate-gray uppercase tracking-wider mt-1.5 flex items-center justify-center gap-1">
-                  <span>Reviews</span>
-                </div>
-              </div>
-
-              {/* Stat: Liked */}
-              <div className="stitch-metric-box">
-                <div className="font-pixel text-3xl sm:text-4xl text-arcade-crimson font-bold leading-none">
-                  {likedGames.length}
-                </div>
-                <div className="font-mono text-[11px] text-slate-gray uppercase tracking-wider mt-1.5 flex items-center justify-center gap-1">
-                  <span>Liked</span>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Rating Distribution Histogram */}
-            <div className="stitch-histogram-box">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-pixel text-xs text-pure-white uppercase font-bold tracking-wider">
-                  Rating Spread ({ratingDistribution.total} Logs)
-                </span>
-              </div>
-
-              {ratingDistribution.total === 0 ? (
-                <div className="stitch-empty-histogram font-mono text-xs text-slate-gray py-4 text-center">
-                  No ratings assigned yet. Rate games from ½★ to ★★★★★!
-                </div>
-              ) : (
-                <div className="stitch-histogram-bars-wrapper">
-                  {ratingDistribution.tiers.map((tier) => (
-                    <div
-                      key={tier.value}
-                      className="stitch-histogram-col group relative"
-                      onMouseEnter={() => setHoveredRating(tier)}
-                      onMouseLeave={() => setHoveredRating(null)}
-                    >
-                      {hoveredRating?.value === tier.value && (
-                        <div className="stitch-histogram-tooltip font-mono">
-                          {tier.count} {tier.stars} ({tier.percentage}%)
-                        </div>
-                      )}
-                      <div
-                        className={`stitch-histogram-bar ${tier.count > 0 ? 'stitch-histogram-bar--filled' : ''}`}
-                        style={{ height: `${tier.heightPct}%` }}
-                      />
-                      <span className="stitch-histogram-label font-mono text-[9px] text-slate-gray">
-                        {formatRating(tier.value)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-          TABBED NAVIGATION & ARCHIVAL VIEWS
-          ============================================================ */}
-      <main className="container stitch-profile-main">
-        {/* Tab Bar */}
-        <div className="stitch-profile-tabs-bar">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={`stitch-profile-tab font-pixel ${activeTab === tab.id ? 'stitch-profile-tab--active' : ''}`}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Tab Content Panels */}
         <div className="stitch-tab-content">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
-            <div className="stitch-overview-tab space-y-8">
-              {/* Top 5 Favorite Games (Letterboxd Showcase) */}
-              <TopFiveShowcase user={user}
-                topGames={topGames}
-                onSetTopGame={setTopGame}
-                onRemoveTopGame={removeTopGame}
-                libraryGames={libraryGames}
-              />
-
-              {/* Currently Playing Shelf */}
-              {playingGames.length > 0 && (
-                <section className="stitch-shelf-section">
-                  <div className="stitch-shelf-header">
-                    <div className="stitch-shelf-title-wrap">
-                      <span className="stitch-shelf-indicator stitch-shelf-indicator--emerald"></span>
-                      <h2 className="stitch-shelf-title font-pixel">Currently Playing</h2>
+            <div className="stitch-overview-tab">
+              <div className="profile-highlights">
+                <TopFiveShowcase
+                  user={user}
+                  topGames={topGames}
+                  onSetTopGame={setTopGame}
+                  onRemoveTopGame={removeTopGame}
+                  libraryGames={libraryGames}
+                />
+                <aside className="profile-sidebar">
+                  <div className="stitch-histogram-box">
+                    <div className="profile-sidebar-heading">
+                      <h2 className="stitch-shelf-title">Rating spread</h2>
+                      <span>{ratingDistribution.total} {ratingDistribution.total === 1 ? 'rating' : 'ratings'}</span>
                     </div>
+
+                    {ratingDistribution.total === 0 ? (
+                      <div className="stitch-empty-histogram text-xs text-slate-gray py-4 text-center">
+                        Rate a game to see your rating distribution.
+                      </div>
+                    ) : (
+                      <div className="stitch-histogram-bars-wrapper">
+                        {ratingDistribution.tiers.map((tier) => (
+                          <div
+                            key={tier.value}
+                            className="stitch-histogram-col group relative"
+                            onMouseEnter={() => setHoveredRating(tier)}
+                            onMouseLeave={() => setHoveredRating(null)}
+                          >
+                            {hoveredRating?.value === tier.value && (
+                              <div className="stitch-histogram-tooltip">
+                                {tier.count} at
+                                <span className="rating-spread-stars" role="img" aria-label={`${tier.value} stars`}>
+                                  {Array.from({ length: Math.floor(tier.value) }, (_, index) => (
+                                    <Star key={index} size={13} fill="currentColor" />
+                                  ))}
+                                  {tier.value % 1 !== 0 && <StarHalf size={13} fill="currentColor" />}
+                                </span>
+                                ({tier.percentage}%)
+                              </div>
+                            )}
+                            <div
+                              className={`stitch-histogram-bar ${tier.count > 0 ? 'stitch-histogram-bar--filled' : ''}`}
+                              style={{ height: `${tier.heightPct}%` }}
+                            />
+                            <span className="stitch-histogram-label text-[9px] text-slate-gray">
+                              {formatRating(tier.value)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="stitch-cards-grid">
-                    {playingGames.map((item) => (
-                      <GameCard
-                        key={item.gameId}
-                        game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
-                        status="playing"
-                      />
+                  <section className="activity-preview">
+                    <div className="profile-sidebar-heading">
+                      <h2 className="stitch-shelf-title">Recent activity</h2>
+                      {recentActivities.length > 0 && (
+                        <button type="button" onClick={() => {
+                          setActiveTab('activity');
+                          profileMain.current.focus({ preventScroll: true });
+                          profileMain.current.scrollIntoView({ block: 'start' });
+                        }}>
+                          Show more <ArrowRight size={14} aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                    {recentActivities.length === 0 && <p>Your reviews, ratings and likes will appear here.</p>}
+                    {recentActivities.slice(0, 4).map(activity => (
+                      <Link key={activity.id} to={activity.gameId ? '/game/' + activity.gameId : '?tab=activity'}
+                        className="activity-preview-row">
+                        <GameImage src={activity.gameImage} thumbnail sizes="32px" className="activity-preview-cover" />
+                        <span className="activity-preview-info">
+                          <strong className="truncate">{activity.gameName}</strong>
+                          <span>
+                            <activity.icon size={12} aria-hidden="true" />
+                            {activity.label}
+                            {activity.score > 0 && <b>{formatRating(activity.score)}/5</b>}
+                          </span>
+                        </span>
+                        <span>{formatActivityTime(activity.timestamp)}</span>
+                      </Link>
                     ))}
-                  </div>
-                </section>
-              )}
+                  </section>
+                </aside>
+                {/* Currently Playing Shelf */}
+                {playingGames.length > 0 && (
+                  <section className="stitch-shelf-section">
+                    <div className="stitch-shelf-header">
+                      <div className="stitch-shelf-title-wrap">
+                        <h2 className="stitch-shelf-title">Currently Playing</h2>
+                      </div>
+                    </div>
+                    <div className="stitch-cards-grid">
+                      {playingGames.map((item) => (
+                        <GameCard
+                          key={item.gameId}
+                          game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
+                          rating={completedGameRating(item.gameId, ratings, reviews)}
+                          status="playing"
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
 
               {/* Recent Reviews Shelf */}
               {allReviews.length > 0 && (
                 <section className="stitch-shelf-section">
                   <div className="stitch-shelf-header">
                     <div className="stitch-shelf-title-wrap">
-                      <span className="stitch-shelf-indicator stitch-shelf-indicator--crimson"></span>
-                      <h2 className="stitch-shelf-title font-pixel">Recent Reviews</h2>
+                      <h2 className="stitch-shelf-title">Recent Reviews</h2>
                     </div>
                     <button
                       type="button"
-                      className="font-pixel text-arcade-crimson text-xs font-bold hover:underline"
+                      className="text-accent text-xs font-bold hover:underline"
                       onClick={() => setActiveTab('reviews')}
                     >
-                      View All Reviews →
+                      View All Reviews
                     </button>
                   </div>
                   <div className="stitch-user-reviews-list space-y-4">
@@ -514,17 +394,17 @@ export default function Profile({
                         <GameImage src={rev.gameImage} alt="" loading="lazy" thumbnail sizes="80px" className="journal-review-cover" />
                         <div className="journal-review-content">
                           <div className="stitch-journal-review-header">
-                            <Link to={`/game/${rev.gameId}`} className="font-pixel text-base text-pure-white font-bold hover:text-arcade-crimson">
+                            <Link to={`/game/${rev.gameId}`} className="text-base text-pure-white font-bold hover:text-accent">
                               {rev.gameName}
                             </Link>
                             <StarRating value={rev.rating} readOnly size="sm" />
                           </div>
                           {rev.text && (
-                            <p className="font-body text-xs text-on-surface leading-relaxed mt-2">
+                            <p className="text-xs text-on-surface leading-relaxed mt-2">
                               "{rev.text}"
                             </p>
                           )}
-                          <div className="font-mono text-[10px] text-slate-gray mt-2">
+                          <div className="text-[10px] text-slate-gray mt-2">
                             Logged on {new Date(rev.createdAt).toLocaleDateString()}
                           </div>
                         </div>
@@ -539,15 +419,14 @@ export default function Profile({
                 <section className="stitch-shelf-section">
                   <div className="stitch-shelf-header">
                     <div className="stitch-shelf-title-wrap">
-                      <span className="stitch-shelf-indicator stitch-shelf-indicator--flame"></span>
-                      <h2 className="stitch-shelf-title font-pixel">Backlog & Playlist</h2>
+                      <h2 className="stitch-shelf-title">Backlog & Playlist</h2>
                     </div>
                     <button
                       type="button"
-                      className="font-pixel text-arcade-crimson text-xs font-bold hover:underline"
+                      className="text-accent text-xs font-bold hover:underline"
                       onClick={() => setActiveTab('playlist')}
                     >
-                      View Full Playlist →
+                      View Full Playlist
                     </button>
                   </div>
                   <div className="stitch-cards-grid">
@@ -555,6 +434,7 @@ export default function Profile({
                       <GameCard
                         key={item.gameId}
                         game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
+                        rating={completedGameRating(item.gameId, ratings, reviews)}
                         isInPlaylist={true}
                       />
                     ))}
@@ -565,12 +445,11 @@ export default function Profile({
               {/* Fallback if user profile is brand new and has no top games */}
               {playingGames.length === 0 && allReviews.length === 0 && playlistItems.length === 0 && Object.keys(topGames || {}).length === 0 && (
                 <div className="stitch-profile-starter-box">
-                  <span className="material-symbols-outlined text-4xl text-arcade-crimson mb-2">sports_esports</span>
-                  <h3 className="font-pixel text-xl font-bold text-pure-white">Your Gaming Journal is Ready</h3>
-                  <p className="font-mono text-xs text-slate-gray max-w-sm mt-1">
+                  <h3 className="text-xl font-bold text-pure-white">Your Gaming Journal is Ready</h3>
+                  <p className="text-xs text-slate-gray max-w-sm mt-1">
                     Start cataloging games to populate your personal gaming library and rating histogram.
                   </p>
-                  <Link to="/discover" className="btn btn--primary mt-4 font-pixel">
+                  <Link to="/discover" className="btn btn--primary mt-4">
                     Explore Games to Log
                   </Link>
                 </div>
@@ -583,7 +462,7 @@ export default function Profile({
             <div className="stitch-activity-tab">
               {recentActivities.length === 0 ? (
                 <div className="stitch-empty-tab-box">
-                  <p className="font-mono text-xs text-slate-gray">No activity logged yet.</p>
+                  <p className="text-xs text-slate-gray">No activity logged yet.</p>
                 </div>
               ) : (
                 <div className="stitch-activity-feed-list">
@@ -597,13 +476,14 @@ export default function Profile({
                         {act.gameImage ? (
                           <img src={act.gameImage} alt="" />
                         ) : (
-                          <span className="stitch-activity-msg-placeholder"><Gamepad2 size={19} aria-hidden="true" /></span>
+                          <span className="stitch-activity-msg-placeholder"><ImageOff size={19} aria-hidden="true" /></span>
                         )}
                       </div>
                       <div className="stitch-activity-msg-body">
                         <span className="stitch-activity-msg-action">
                           <act.icon className="profile-inline-icon" size={15} aria-hidden="true" />
-                          {act.actionText}
+                          {act.label} "{act.gameName}"
+                          {act.score > 0 && ` · ${formatRating(act.score)}/5`}
                         </span>
                         {act.detailText && (
                           <span className="stitch-activity-msg-detail">
@@ -626,10 +506,9 @@ export default function Profile({
             <div className="stitch-reviews-tab space-y-4">
               {allReviews.length === 0 ? (
                 <div className="stitch-empty-tab-box">
-                  <span className="material-symbols-outlined text-3xl text-slate-gray mb-1">rate_review</span>
-                  <p className="font-mono text-xs text-slate-gray">You haven't written any game reviews yet.</p>
-                  <Link to="/discover" className="font-pixel text-arcade-crimson text-xs font-bold hover:underline mt-2">
-                    Browse games to review →
+                  <p className="text-xs text-slate-gray">You haven't written any game reviews yet.</p>
+                  <Link to="/discover" className="text-accent text-xs font-bold hover:underline mt-2">
+                    Browse games to review
                   </Link>
                 </div>
               ) : (
@@ -638,29 +517,29 @@ export default function Profile({
                     <GameImage src={rev.gameImage} alt="" loading="lazy" thumbnail sizes="80px" className="journal-review-cover" />
                     <div className="journal-review-content">
                       <div className="flex items-center justify-between border-b border-surface-border pb-2">
-                        <Link to={`/game/${rev.gameId}`} className="font-pixel text-lg text-pure-white font-bold hover:text-arcade-crimson">
+                        <Link to={`/game/${rev.gameId}`} className="text-lg text-pure-white font-bold hover:text-accent">
                           {rev.gameName}
                         </Link>
                         <div className="flex items-center gap-3">
                           <StarRating value={rev.rating} readOnly size="sm" />
-                          <span className="font-mono text-slate-gray text-xs">
+                          <span className="text-slate-gray text-xs">
                             {new Date(rev.createdAt).toLocaleDateString()}
                           </span>
                         </div>
                       </div>
                       {rev.spoiler && (
-                        <div className="stitch-spoiler-tag font-mono text-[10px] text-arcade-crimson mt-2">
+                        <div className="stitch-spoiler-tag text-[10px] text-accent mt-2">
                           <TriangleAlert className="profile-inline-icon" size={15} aria-hidden="true" /> Contains Story Spoilers
                         </div>
                       )}
                       {rev.text && (
-                        <p className="font-body text-sm text-on-surface leading-relaxed my-3">
+                        <p className="text-sm text-on-surface leading-relaxed my-3">
                           "{rev.text}"
                         </p>
                       )}
                       <div className="flex justify-end">
-                        <Link to={`/game/${rev.gameId}`} className="font-pixel text-arcade-crimson text-xs font-bold hover:underline">
-                          View Game Page →
+                        <Link to={`/game/${rev.gameId}`} className="text-accent text-xs font-bold hover:underline">
+                          View Game Page
                         </Link>
                       </div>
                     </div>
@@ -675,10 +554,9 @@ export default function Profile({
             <div className="stitch-playlist-tab">
               {playlistItems.length === 0 ? (
                 <div className="stitch-empty-tab-box">
-                  <span className="material-symbols-outlined text-3xl text-slate-gray mb-1">bookmark</span>
-                  <p className="font-mono text-xs text-slate-gray">Your playlist backlog is currently empty.</p>
-                  <Link to="/discover" className="font-pixel text-arcade-crimson text-xs font-bold hover:underline mt-2">
-                    Add games to your playlist →
+                  <p className="text-xs text-slate-gray">Your playlist backlog is currently empty.</p>
+                  <Link to="/discover" className="text-accent text-xs font-bold hover:underline mt-2">
+                    Add games to your playlist
                   </Link>
                 </div>
               ) : (
@@ -687,6 +565,7 @@ export default function Profile({
                     <GameCard
                       key={item.gameId}
                       game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
+                      rating={completedGameRating(item.gameId, ratings, reviews)}
                       isInPlaylist={true}
                     />
                   ))}
@@ -700,8 +579,7 @@ export default function Profile({
             <div className="stitch-liked-tab">
               {likedGames.length === 0 ? (
                 <div className="stitch-empty-tab-box">
-                  <span className="material-symbols-outlined text-3xl text-slate-gray mb-1">favorite_border</span>
-                  <p className="font-mono text-xs text-slate-gray">No liked titles recorded.</p>
+                  <p className="text-xs text-slate-gray">No liked titles recorded.</p>
                 </div>
               ) : (
                 <div className="stitch-cards-grid">
@@ -709,6 +587,7 @@ export default function Profile({
                     <GameCard
                       key={item.gameId}
                       game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
+                      rating={completedGameRating(item.gameId, ratings, reviews)}
                       isLiked={true}
                     />
                   ))}
@@ -722,8 +601,7 @@ export default function Profile({
             <div className="stitch-playing-tab">
               {playingGames.length === 0 ? (
                 <div className="stitch-empty-tab-box">
-                  <span className="material-symbols-outlined text-3xl text-slate-gray mb-1">sports_esports</span>
-                  <p className="font-mono text-xs text-slate-gray">No games currently active in your play queue.</p>
+                  <p className="text-xs text-slate-gray">No games currently active in your play queue.</p>
                 </div>
               ) : (
                 <div className="stitch-cards-grid">
@@ -731,6 +609,7 @@ export default function Profile({
                     <GameCard
                       key={item.gameId}
                       game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
+                      rating={completedGameRating(item.gameId, ratings, reviews)}
                       status="playing"
                     />
                   ))}
@@ -744,8 +623,7 @@ export default function Profile({
             <div className="stitch-played-tab">
               {playedGames.length === 0 ? (
                 <div className="stitch-empty-tab-box">
-                  <span className="material-symbols-outlined text-3xl text-slate-gray mb-1">check_circle</span>
-                  <p className="font-mono text-xs text-slate-gray">No games recorded as completed yet.</p>
+                  <p className="text-xs text-slate-gray">No games recorded as completed yet.</p>
                 </div>
               ) : (
                 <div className="stitch-cards-grid">

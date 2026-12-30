@@ -6,16 +6,7 @@ import { updateUserProfile, logoutUser } from '../api/auth';
 import { compressImageFile } from '../utils/image';
 import './Settings.css';
 
-const AVATAR_COLORS = [
-  'linear-gradient(135deg, #8b5cf6, #ec4899)',
-  'linear-gradient(135deg, #06b6d4, #22d3ee)',
-  'linear-gradient(135deg, #f59e0b, #fbbf24)',
-  'linear-gradient(135deg, #ef4444, #f87171)',
-  'linear-gradient(135deg, #10b981, #34d399)',
-  'linear-gradient(135deg, #ec4899, #f472b6)',
-  'linear-gradient(135deg, #3b82f6, #60a5fa)',
-  'linear-gradient(135deg, #f97316, #fb923c)',
-];
+import { AVATAR_COLORS } from '../utils/avatarColors';
 
 export default function SettingsPage({ user, saveUser }) {
   const navigate = useNavigate();
@@ -42,7 +33,7 @@ export default function SettingsPage({ user, saveUser }) {
     event.preventDefault();
     const patch = { [editing]:typeof draft === 'string' ? draft.trim() : draft };
     if (editing==='username' && !/^[A-Za-z0-9_]{3,20}$/.test(patch.username)) {
-      setError('Use 3?20 letters, numbers or underscores.'); return;
+      setError('Use 3 to 20 letters, numbers or underscores.'); return;
     }
     if (editing==='displayName' && !patch.displayName) {setError('Enter a display name.');return;}
     if (editing==='username' && !user.displayName) patch.displayName=user.username || patch.username;
@@ -105,12 +96,12 @@ export default function SettingsPage({ user, saveUser }) {
                   setBusy(true); try {setDraft(await compressImageFile(file));setError('');}
                   catch {setError('Could not read this image.');} finally {setBusy(false);}
                 }}/>
-                <input className="settings-input" type="url" aria-label="Picture URL" placeholder="https://?" value={draft.startsWith('data:')?'':draft} onChange={e=>setDraft(e.target.value)}/>
+                <input className="settings-input" type="url" aria-label="Picture URL" placeholder="https://..." value={draft.startsWith('data:')?'':draft} onChange={e=>setDraft(e.target.value)}/>
                 {draft && <button type="button" className="btn btn--ghost" onClick={()=>setDraft('')}>Remove picture</button>}
                </> : field==='showMatureContent' ? <input id={'edit-'+field} type="checkbox" checked={draft} onChange={e=>setDraft(e.target.checked)}/> :
                <input autoFocus required className="settings-input" id={'edit-'+field} type={field==='birthDate'?'date':'text'} max={field==='birthDate'?new Date().toLocaleDateString('en-CA'):undefined} maxLength={field==='displayName'?40:20} value={draft} onChange={e=>setDraft(e.target.value)}/>}
               {error && <p role="alert" className="settings-error">{error}</p>}
-              <div className="settings-row"><button className="btn btn--primary" type="submit">{busy?'Saving?':'Save'}</button>
+              <div className="settings-row"><button className="btn btn--primary" type="submit">{busy?'Saving...':'Save'}</button>
               <button className="btn btn--ghost" type="button" onClick={()=>setEditing('')}>Cancel</button></div>
               </fieldset>
             </form>}
@@ -126,19 +117,19 @@ export default function SettingsPage({ user, saveUser }) {
           </p>
           <div className="settings-accounts">
             <div className="settings-account">
-              <span className="settings-account-name">🎮 Steam</span>
+              <span className="settings-account-name">Steam</span>
               <button className="btn btn--secondary" disabled>Coming Soon</button>
             </div>
             <div className="settings-account">
-              <span className="settings-account-name">🎮 Epic Games</span>
+              <span className="settings-account-name">Epic Games</span>
               <button className="btn btn--secondary" disabled>Coming Soon</button>
             </div>
             <div className="settings-account">
-              <span className="settings-account-name">🎮 PlayStation</span>
+              <span className="settings-account-name">PlayStation</span>
               <button className="btn btn--secondary" disabled>Coming Soon</button>
             </div>
             <div className="settings-account">
-              <span className="settings-account-name">🎮 Xbox</span>
+              <span className="settings-account-name">Xbox</span>
               <button className="btn btn--secondary" disabled>Coming Soon</button>
             </div>
           </div>

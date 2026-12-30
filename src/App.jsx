@@ -1,12 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useState } from 'react';
-import { 
-  useUser, 
-  useReviews, 
-  useRatings, 
-  useLikes, 
-  usePlaylist, 
-  useGameStatus, 
+import {
+  useUser,
+  useReviews,
+  useRatings,
+  useLikes,
+  usePlaylist,
+  useGameStatus,
   useTopGames,
   useFriends,
   useNotifications
@@ -160,8 +160,9 @@ function AppLayout(props) {
 
   return (
     <>
-      <Navbar 
-        user={props.user} 
+      <Navbar
+        user={props.user}
+
         notifications={props.notifications}
         unreadCount={props.unreadCount}
         onMarkRead={props.markRead}
@@ -310,9 +311,9 @@ function AppLayout(props) {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes></Suspense>
-      <footer className="catalog-credits">Game data and artwork
-        <a href="https://www.igdb.com/">IGDB</a>
-        <a href="https://rawg.io/">RAWG</a>
+      <footer className="catalog-credits">Data via
+        <a href="https://www.igdb.com/">IGDB</a> ·
+        <a href="https://rawg.io/">RAWG</a> ·
         <a href="https://www.steamgriddb.com/">SteamGridDB</a>
       </footer>
       {showAuthPrompt && <AuthPrompt onClose={() => setShowAuthPrompt(false)} />}

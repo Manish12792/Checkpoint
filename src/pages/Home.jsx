@@ -1,5 +1,10 @@
+import { GameScore, MetacriticScore } from '../components/CatalogScores';
+import CatalogFilters from '../components/CatalogFilters';
 import ProfileAvatar from '../components/ProfileAvatar';
 import GamePoster from '../components/GamePoster';
+import {
+  ArrowRight, BookmarkCheck, BookmarkPlus, EyeOff, Heart, LoaderCircle
+} from 'lucide-react';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getTrendingGames, getTopRatedGames, getNewReleases } from '../api/games';
@@ -10,7 +15,6 @@ import StarRating from '../components/StarRating';
 import './Home.css';
 
 const FALLBACK_GENRES = [
-  { id: 0, name: 'All Genres', slug: '' },
   { id: 4, name: 'Action', slug: 'action' },
   { id: 5, name: 'RPG', slug: 'role-playing-games-rpg' },
   { id: 3, name: 'Adventure', slug: 'adventure' },
@@ -48,10 +52,6 @@ export default function Home({
   const [loading, setLoading] = useState(true);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
-  // Active filter states
-  const [selectedGenre, setSelectedGenre] = useState('');
-  const [selectedYear, setSelectedYear] = useState('all');
-  const [selectedSort, setSelectedSort] = useState('popular');
   const [communityReviews, setCommunityReviews] = useState(null);
   const reviewWidget=useRef(null);
 
@@ -101,12 +101,11 @@ export default function Home({
     return () => { active = false; };
   }, [user]);
 
-  // Featured Spotlight Game: Dynamically pick the #1 trending game (or top rated)
+  // Prefer the top trending game when multiple shelves are available.
   const featuredGame = useMemo(() => {
     if (trending.length > 0) return trending[0];
-    if (topRated.length > 0) return topRated[0];
-    return null;
-  }, [trending, topRated]);
+    return topRated[0] || newReleases[0] || null;
+  }, [trending, topRated, newReleases]);
 
   // User stats from store
   const userStats = useMemo(() => {
@@ -197,26 +196,11 @@ export default function Home({
     setRevealedSpoilers(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const handleFilterChange = (genreSlug) => {
-    setSelectedGenre(genreSlug);
-    navigate(`/discover${genreSlug ? `?genre=${genreSlug}` : ''}`);
-  };
-
-  const handleYearChange = (e) => {
-    const val = e.target.value;
-    setSelectedYear(val);
-    if (val !== 'all') {
-      navigate(`/discover?years=${val}`);
-    } else {
-      navigate('/discover');
-    }
-  };
-
-  const handleSortChange = (e) => {
-    const val = e.target.value;
-    setSelectedSort(val);
-    navigate(`/discover?sort=${val}`);
-  };
+  const synopsis = featuredGame?.description_raw?.trim() || '';
+  const excerpt = synopsis.length > 155 ? synopsis.slice(0, 156).replace(/\s+\S*$/, '') : synopsis;
+  const platforms = featuredGame?.platforms?.slice(0, 4).map(p => p.platform.name).join(', ');
+  const metadata = [featuredGame?.developers?.[0]?.name, featuredGame?.publishers?.[0]?.name, platforms]
+    .filter((value, i, values) => value && values.indexOf(value) === i);
 
   const featuredRating = featuredGame && getRating ? getRating(featuredGame.id) : 0;
   const featuredLiked = featuredGame && isLiked ? isLiked(featuredGame.id) : false;
@@ -225,81 +209,40 @@ export default function Home({
 
   return (
     <div className="stitch-home-page">
-      <main className="stitch-main-container">
-        {/* ============================================================
-            HERO SPOTLIGHT SECTION (Dynamic RAWG API Data)
-            ============================================================ */}
-        {loading && !featuredGame && (
-          <div className="stitch-hero-loading-state font-pixel">
-            <span className="material-symbols-outlined animate-spin text-2xl text-arcade-crimson">progress_activity</span>
-            <span>LOADING GAME CATALOG...</span>
-          </div>
+      <main>
+        {!featuredGame && (
+          <section className="journal-welcome stitch-hero-banner" aria-labelledby="journal-welcome-title">
+            <div className="container">
+              <h1 id="journal-welcome-title">Your game journal</h1>
+              <p>Keep a backlog, record what you play, and revisit your reviews.</p>
+              <Link className="journal-welcome-action" to={user ? '/profile' : '/onboarding'}>
+                {user ? 'Open my journal' : 'Start a journal'} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              {loading && <small role="status"><LoaderCircle size={14} aria-hidden="true" /> Loading game catalog…</small>}
+            </div>
+          </section>
         )}
-
-        {catalogError && <p role="alert">The game catalog is temporarily unavailable.</p>}
         {featuredGame && (
           <section className="stitch-hero-banner" id="hero-banner">
-            {/* Background Key Art Backdrop with Heavy Obsidian Gradient Scrim */}
-            <GamePoster game={featuredGame} kind="hero" className="stitch-hero-backdrop" style={{width:"100%",height:"100%",objectFit:"cover"}} alt="" />
-            <div className="stitch-hero-scrim-vertical" />
-            <div className="stitch-hero-scrim-horizontal" />
-
-            {/* Spotlight Content Track (Split Layout) */}
-            <div className="stitch-hero-content">
+            <GamePoster game={featuredGame} kind="hero" className="stitch-hero-backdrop" fetchPriority="high" alt="" />
+            <div className="container stitch-hero-content">
               <div className="stitch-hero-info">
-                {/* Category & Status Badge Row */}
                 <div className="stitch-hero-badge-row">
-                  <span className="stitch-badge-spotlight font-retro-badge">
-                    Spotlight Release
-                  </span>
-                  {featuredGame.released && (
-                    <span className="stitch-badge-date font-mono">
-                      {featuredGame.released}
-                    </span>
-                  )}
-                  {featuredGame.metacritic ? (
-                    <div className="stitch-badge-metacritic">
-                      <span className="font-retro-badge text-[8px]">METACRITIC</span>
-                      <span className="font-retro-badge text-[9px] font-bold">{featuredGame.metacritic}</span>
-                    </div>
-                  ) : null}
-                  {featuredGame.rating != null && <div className="stitch-badge-rawg font-retro-badge">
-                    <span className="material-symbols-outlined text-[13px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                      star
-                    </span>
-                    <span>{featuredGame.rating.toFixed(1)} / 5 ({featuredGame.ratingSource})</span>
-                  </div>}
+                  <span className="stitch-badge-spotlight">Spotlight</span>
+                  {featuredGame.released && <span>{featuredGame.released.slice(0, 4)}</span>}
+                  <MetacriticScore score={featuredGame.metacritic} spotlight />
+                  <GameScore game={featuredGame} size={15} />
                 </div>
-
-                {/* Hero Headline */}
-                <div className="stitch-hero-headline-wrap">
-                  <Link to={`/game/${featuredGame.id}`}>
-                    <h1 className="stitch-hero-title font-pixel">
-                      {featuredGame.name}
-                    </h1>
-                  </Link>
-                  <div className="stitch-hero-meta font-mono">
-                    <span className="font-semibold text-pure-white">
-                      {featuredGame.developers?.[0]?.name || ''}
-                    </span>
-                    <span>•</span>
-                    <span className="text-slate-gray">
-                      {featuredGame.publishers?.[0]?.name || (featuredGame.genres?.[0]?.name || 'Video Game')}
-                    </span>
-                    {featuredGame.parent_platforms?.slice(0, 3).map(p => (
-                      <span key={p.platform.id} className="stitch-platform-tag font-mono">
-                        {p.platform.name}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Editorial Synopsis */}
-                <p className="stitch-hero-synopsis">
-                  {featuredGame.description_raw
-                    ? featuredGame.description_raw.slice(0, 220) + '...'
-                    : ''}
-                </p>
+                <h1 className="stitch-hero-title">
+                  <Link to={'/game/' + featuredGame.id}>{featuredGame.name}</Link>
+                </h1>
+                {!!metadata.length && <p className="stitch-hero-meta">{metadata.join(' · ')}</p>}
+                {synopsis && (
+                  <p className="stitch-hero-synopsis">
+                    <span>{excerpt}{excerpt.length < synopsis.length && '…'}</span>
+                    <Link to={'/game/' + featuredGame.id}>Read more</Link>
+                  </p>
+                )}
 
                 {/* Call to Actions & Personal Status Dock */}
                 <div className="stitch-hero-actions-dock">
@@ -307,31 +250,31 @@ export default function Home({
                   <button
                     type="button"
                     className={`stitch-action-playing-btn ${featuredStatus === 'playing' ? 'stitch-action-playing-btn--active' : ''}`}
+                    aria-pressed={featuredStatus === 'playing'}
                     onClick={() => handleSpotlightStatus('playing')}
                   >
-                    <span className="material-symbols-outlined text-[18px]">sports_esports</span>
                     <span>{featuredStatus === 'playing' ? 'Currently Playing' : 'Mark as Playing'}</span>
                   </button>
 
-                  {/* + Playlist Action */}
+                  {/* Playlist action */}
                   <button
                     type="button"
                     className={`stitch-action-playlist-btn ${featuredInPlaylist || featuredStatus === 'want-to-play' ? 'stitch-action-playlist-btn--active' : ''}`}
+                    aria-pressed={featuredInPlaylist || featuredStatus === 'want-to-play'}
                     onClick={handleSpotlightPlaylist}
                   >
-                    <span className="material-symbols-outlined text-[18px]">
-                      {featuredInPlaylist || featuredStatus === 'want-to-play' ? 'bookmark_added' : 'bookmark_add'}
-                    </span>
-                    <span>{featuredInPlaylist || featuredStatus === 'want-to-play' ? 'In Playlist' : '+ Playlist'}</span>
+                    {featuredInPlaylist || featuredStatus === 'want-to-play'
+                      ? <BookmarkCheck size={18} aria-hidden="true" />
+                      : <BookmarkPlus size={18} aria-hidden="true" />}
+                    <span>{featuredInPlaylist || featuredStatus === 'want-to-play' ? 'In Playlist' : 'Add to Playlist'}</span>
                   </button>
 
                   {/* Quick Star Rating Scrub */}
-                  <div className="stitch-hero-rating-scrub">
-                    <span className="font-pixel text-slate-gray text-xs mr-1 font-semibold">Rate:</span>
+                  <div className="stitch-hero-rating-scrub" role="group" aria-label="Your rating">
                     <StarRating
                       value={featuredRating}
                       onChange={handleSpotlightRating}
-                      size="sm"
+                      size="md"
                     />
                   </div>
 
@@ -340,327 +283,222 @@ export default function Home({
                     type="button"
                     className={`stitch-hero-like-btn ${featuredLiked ? 'stitch-hero-like-btn--active' : ''}`}
                     onClick={handleSpotlightLike}
+                    aria-pressed={featuredLiked}
                     title={featuredLiked ? "Unlike" : "Like"}
                   >
-                    <span
-                      className="material-symbols-outlined text-[20px]"
-                      style={featuredLiked ? { fontVariationSettings: "'FILL' 1" } : {}}
-                    >
-                      {featuredLiked ? 'favorite' : 'favorite_border'}
-                    </span>
+                    <Heart size={20} fill={featuredLiked ? 'currentColor' : 'none'} aria-hidden="true" />
                   </button>
                 </div>
-              </div>
-
-              <div className="stitch-hero-community-pulse">
-                <span className="font-retro-badge">Catalog sources</span>
-                <p>{featuredGame.sources.map(s=>s.toUpperCase()).join(' · ')}</p>
               </div>
             </div>
           </section>
         )}
 
-        {/* ============================================================
-            FILTER & DISCOVERY CONTROL STRIP
-            ============================================================ */}
-        <section className="stitch-filter-strip">
-          <div className="stitch-filter-inner">
-            {/* Genre Quick Filter Buttons */}
-            <div className="stitch-genre-filters custom-scrollbar">
-              <span className="genre-heading">Genre</span>
-              {genres.map(genre => (
-                <button
-                  key={genre.slug || 'all'}
-                  type="button"
-                  className={`stitch-genre-filter-btn font-pixel ${
-                    selectedGenre === genre.slug ? 'stitch-genre-filter-btn--active' : ''
-                  }`}
-                  aria-pressed={selectedGenre === genre.slug}
-                  onClick={() => handleFilterChange(genre.slug)}
-                >
-                  {genre.name}
-                </button>
-              ))}
-            </div>
-
-            {/* Controls: Year Range & Sort Order */}
-            <div className="stitch-filter-controls">
-              {/* Release Year Select */}
-              <div className="stitch-select-wrapper">
-                <span className="material-symbols-outlined text-slate-gray text-[16px]">calendar_month</span>
-                <span className="font-mono text-slate-gray text-xs">Year:</span>
-                <select
-                  value={selectedYear}
-                  onChange={handleYearChange}
-                  className="stitch-select font-pixel"
-                >
-                  <option value="all">All Years</option>
-                  <option value="2024-01-01,2024-12-31">2024 Only</option>
-                  <option value="2023-01-01,2023-12-31">2023</option>
-                  <option value="2020-01-01,2022-12-31">2020 - 2022</option>
-                  <option value="2010-01-01,2019-12-31">2010 - 2019</option>
-                  <option value="1980-01-01,2009-12-31">Classics (Pre-2010)</option>
-                </select>
-              </div>
-
-              {/* Sort Select */}
-              <div className="stitch-select-wrapper">
-                <span className="material-symbols-outlined text-slate-gray text-[16px]">sort</span>
-                <span className="font-mono text-slate-gray text-xs">Sort:</span>
-                <select
-                  value={selectedSort}
-                  onChange={handleSortChange}
-                  className="stitch-select font-pixel"
-                >
-                  <option value="popular">Popularity / RAWG Trending</option>
-                  <option value="-rating">Highest User Rating</option>
-                  <option value="-metacritic">Highest Metacritic Score</option>
-                  <option value="-released">Newest Release Date</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================
-            CONTENT CANVAS: ASYMMETRIC GRID (8 COL CATALOG + 4 COL SIDE RAIL)
-            ============================================================ */}
-        <div className="stitch-layout-grid">
-          {/* LEFT 8-COLUMN TRACK: CURATED GAME SHELVES */}
+        <div className="container">
+          <CatalogFilters genres={genres} onChange={filters => navigate('/discover?' + new URLSearchParams(filters))} />
+        </div>
+        <div className="container stitch-layout-grid">
           <div className="stitch-catalog-col">
+            {loading && !featuredGame && (
+              <div className="stitch-cards-grid" aria-hidden="true">
+                {[0, 1, 2, 3].map(i => <div key={i} className="skeleton" style={{aspectRatio: '3/4'}} />)}
+              </div>
+            )}
+            {!loading && trending.length < 2 && !topRated.length && !newReleases.length && (
+              <section className="catalog-empty">
+                <h2>Explore the catalog</h2>
+                <p role="status">{catalogError ? 'Game data is unavailable right now.' : 'There are no games to feature right now.'}</p>
+                <Link to="/discover" className="stitch-shelf-explore">Browse games <ArrowRight size={14} /></Link>
+              </section>
+            )}
             {/* SHELF 1: TRENDING GAMES */}
-            <section className="stitch-shelf-section">
-              <div className="stitch-shelf-header">
-                <div className="stitch-shelf-title-wrap">
-                  <span className="stitch-shelf-indicator stitch-shelf-indicator--crimson"></span>
-                  <h2 className="stitch-shelf-title font-pixel">Trending Games</h2>
-                  <span className="stitch-shelf-badge font-retro-badge">GAME CATALOG</span>
+            {trending.length > 1 && (
+              <section className="stitch-shelf-section">
+                <div className="stitch-shelf-header">
+                  <div className="stitch-shelf-title-wrap">
+                    <h2 className="stitch-shelf-title">Trending Games</h2>
+                  </div>
+                  <Link to="/discover?sort=popular" className="stitch-shelf-explore">
+                    Explore All <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
                 </div>
-                <Link to="/discover?sort=popular" className="stitch-shelf-explore font-pixel">
-                  Explore All <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                </Link>
-              </div>
 
-              {/* 4-Card Responsive Grid */}
-              <div className="stitch-cards-grid">
-                {trending.slice(1, 5).map(game => (
-                  <GameCard compact
-                    key={game.id}
-                    game={game}
-                    rating={getRating ? getRating(game.id) : 0}
-                    isLiked={isLiked ? isLiked(game.id) : false}
-                    onLike={toggleLike}
-                    status={getGameStatus ? getGameStatus(game.id) : null}
-                    onStatusChange={(id, st) => setGameStatus && setGameStatus(id, st, game.name, game.background_image)}
-                    isInPlaylist={isInPlaylist ? isInPlaylist(game.id) : false}
-                    onPlaylistToggle={() => {
-                      if (isInPlaylist && isInPlaylist(game.id)) {
-                        if (removeFromPlaylist) removeFromPlaylist(game.id);
-                      } else {
-                        if (addToPlaylist) addToPlaylist(game.id, { gameName: game.name, gameImage: game.background_image });
-                      }
-                    }}
-                  />
-                ))}
-              </div>
-            </section>
+                {/* 4-Card Responsive Grid */}
+                <div className="stitch-cards-grid trending-covers">
+                  {trending.slice(1, 5).map(game => (
+                    <GameCard
+                      key={game.id}
+                      game={game}
+                      rating={getRating ? getRating(game.id) : 0}
+                      isLiked={isLiked ? isLiked(game.id) : false}
+                      onLike={toggleLike}
+                      status={getGameStatus ? getGameStatus(game.id) : null}
+                      onStatusChange={(id, st) => setGameStatus && setGameStatus(id, st, game.name, game.background_image)}
+                      isInPlaylist={isInPlaylist ? isInPlaylist(game.id) : false}
+                      onPlaylistToggle={() => {
+                        if (isInPlaylist && isInPlaylist(game.id)) {
+                          if (removeFromPlaylist) removeFromPlaylist(game.id);
+                        } else {
+                          if (addToPlaylist) addToPlaylist(game.id, { gameName: game.name, gameImage: game.background_image });
+                        }
+                      }}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* SHELF 2: TOP-RATED CLASSICS & MODERN HITS (Tabular Row) */}
-            <section className="stitch-shelf-section">
-              <div className="stitch-shelf-header">
-                <div className="stitch-shelf-title-wrap">
-                  <span className="stitch-shelf-indicator stitch-shelf-indicator--emerald"></span>
-                  <h2 className="stitch-shelf-title font-pixel">Top-Rated Classics & Modern Hits</h2>
-                  <span className="stitch-shelf-badge font-retro-badge">METACRITIC 90+</span>
-                </div>
-                <Link to="/discover?sort=-metacritic" className="stitch-shelf-explore font-pixel">
-                  Hall of Fame <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                </Link>
-              </div>
-
-              {/* Tabular Dense Card Grid (2-column layout) */}
-              <div className="stitch-tabular-grid">
-                {topRated.slice(0, 4).map(game => (
-                  <Link
-                    key={game.id}
-                    to={`/game/${game.id}`}
-                    className="stitch-tabular-card group"
-                  >
-                    <div className="stitch-tabular-thumb">
-                      <GamePoster game={game} alt={game.name} loading="lazy" />
-                    </div>
-                    <div className="stitch-tabular-info">
-                      <div className="stitch-tabular-top">
-                        <span className="stitch-tabular-title font-pixel">{game.name}</span>
-                        {game.metacritic && (
-                          <span className="metacritic-badge metacritic-badge--high">
-                            {game.metacritic}
-                          </span>
-                        )}
-                      </div>
-                      <div className="stitch-tabular-meta font-mono">
-                        {game.developers?.[0]?.name || ''} • {game.released?.split('-')[0] || ''}
-                      </div>
-                      <div className="stitch-tabular-rating-row">
-                        {game.rating != null && <span>{game.rating.toFixed(1)} / 5 · {game.ratingSource} ({game.ratings_count} ratings)</span>}
-                      </div>
-                    </div>
+            {topRated.length > 0 && (
+              <section className="stitch-shelf-section">
+                <div className="stitch-shelf-header">
+                  <div className="stitch-shelf-title-wrap">
+                    <h2 className="stitch-shelf-title">Top Rated</h2>
+                  </div>
+                  <Link to="/discover?sort=-rating" className="stitch-shelf-explore">
+                    Explore All <ArrowRight size={14} aria-hidden="true" />
                   </Link>
-                ))}
-              </div>
-            </section>
+                </div>
+
+                {/* Tabular Dense Card Grid (2-column layout) */}
+                <div className="stitch-tabular-grid">
+                  {topRated.slice(0, 4).map(game => (
+                    <Link
+                      key={game.id}
+                      to={`/game/${game.id}`}
+                      className="stitch-tabular-card group"
+                    >
+                      <div className="stitch-tabular-thumb">
+                        <GamePoster game={game} alt={game.name} loading="lazy" />
+                      </div>
+                      <div className="stitch-tabular-info">
+                        <div className="stitch-tabular-top">
+                          <span className="stitch-tabular-title" title={game.name}>{game.name}</span>
+                        </div>
+                        <div className="stitch-tabular-meta">
+                          {[game.developers?.[0]?.name, game.released?.slice(0,4)].filter(Boolean).join(' · ')}
+                        </div>
+                        <div className="stitch-tabular-rating-row">
+                          <GameScore game={game} />
+                          <MetacriticScore score={game.metacritic} />
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* SHELF 3: NEW RELEASES & BACKLOG TARGETS */}
-            <section className="stitch-shelf-section">
-              <div className="stitch-shelf-header">
-                <div className="stitch-shelf-title-wrap">
-                  <span className="stitch-shelf-indicator stitch-shelf-indicator--flame"></span>
-                  <h2 className="stitch-shelf-title font-pixel">New Releases & Backlog Targets</h2>
-                  <span className="stitch-shelf-badge font-retro-badge">CALENDAR WATCHLIST</span>
-                </div>
-                <Link to="/discover?sort=-released" className="stitch-shelf-explore font-pixel">
-                  Release Radar <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                </Link>
-              </div>
-
-              {/* 4-Card Responsive Grid */}
-              <div className="stitch-cards-grid">
-                {newReleases.slice(0, 4).map(game => (
-                  <div key={game.id} className="stitch-backlog-target-card">
-                    <div className="stitch-target-image-wrapper aspect-[3/4]">
-                      <Link to={`/game/${game.id}`}>
-                        <GamePoster game={game} alt={game.name} loading="lazy" />
-                      </Link>
-                      <span className="stitch-target-date-pill font-retro-badge">
-                        {game.released?.split('-')[1] ? `${new Date(game.released).toLocaleString('en', { month: 'short' })} ${game.released.split('-')[0]}` : 'Release date unknown'}
-                      </span>
-                    </div>
-                    <div className="stitch-target-body">
-                      <Link to={`/game/${game.id}`}>
-                        <h3 className="stitch-target-title font-pixel" title={game.name}>
-                          {game.name}
-                        </h3>
-                      </Link>
-                      <div className="stitch-target-meta font-mono">
-                        {game.genres?.[0]?.name || ''} • {game.parent_platforms?.[0]?.platform.name || ''}
-                      </div>
-                      <button
-                        type="button"
-                        className={`stitch-target-action-btn font-pixel ${
-                          isInPlaylist && isInPlaylist(game.id) ? 'stitch-target-action-btn--active' : ''
-                        }`}
-                        onClick={() => {
-                          if (isInPlaylist && isInPlaylist(game.id)) {
-                            if (removeFromPlaylist) removeFromPlaylist(game.id);
-                          } else {
-                            if (addToPlaylist) addToPlaylist(game.id, { gameName: game.name, gameImage: game.background_image });
-                          }
-                        }}
-                      >
-                        <span className="material-symbols-outlined text-[14px]">
-                          {isInPlaylist && isInPlaylist(game.id) ? 'bookmark_added' : 'bookmark_add'}
-                        </span>
-                        <span>{isInPlaylist && isInPlaylist(game.id) ? 'In Backlog' : 'Want to Play'}</span>
-                      </button>
-                    </div>
+            {newReleases.length > 0 && (
+              <section className="stitch-shelf-section">
+                <div className="stitch-shelf-header">
+                  <div className="stitch-shelf-title-wrap">
+                    <h2 className="stitch-shelf-title">New Releases</h2>
                   </div>
-                ))}
-              </div>
-            </section>
+                  <Link to="/discover?sort=-released" className="stitch-shelf-explore">
+                    Explore All <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                </div>
+
+                {/* 4-Card Responsive Grid */}
+                <div className="stitch-cards-grid">
+                  {newReleases.slice(0, 4).map(game => (
+                    <div key={game.id} className="stitch-backlog-target-card">
+                      <div className="stitch-target-image-wrapper aspect-[3/4]">
+                        <Link to={`/game/${game.id}`}>
+                          <GamePoster game={game} alt={game.name} loading="lazy" />
+                        </Link>
+                        <span className="stitch-target-date-pill">
+                          {game.released?.split('-')[1] ? `${new Date(game.released).toLocaleString('en', { month: 'short' })} ${game.released.split('-')[0]}` : 'Release date unknown'}
+                        </span>
+                      </div>
+                      <div className="stitch-target-body">
+                        <Link to={`/game/${game.id}`}>
+                          <h3 className="stitch-target-title" title={game.name}>
+                            {game.name}
+                          </h3>
+                        </Link>
+                        <div className="stitch-target-meta">
+                          {[game.genres?.[0]?.name, game.parent_platforms?.[0]?.platform.name].filter(Boolean).join(' · ')}
+                        </div>
+                        <button
+                          type="button"
+                          className={`stitch-target-action-btn ${
+                            isInPlaylist && isInPlaylist(game.id) ? 'stitch-target-action-btn--active' : ''
+                          }`}
+                          onClick={() => {
+                            if (isInPlaylist && isInPlaylist(game.id)) {
+                              if (removeFromPlaylist) removeFromPlaylist(game.id);
+                            } else {
+                              if (addToPlaylist) addToPlaylist(game.id, { gameName: game.name, gameImage: game.background_image });
+                            }
+                          }}
+                        >
+                          {isInPlaylist?.(game.id) ? <BookmarkCheck size={16} /> : <BookmarkPlus size={16} />}
+                          <span>{isInPlaylist && isInPlaylist(game.id) ? 'In Backlog' : 'Want to Play'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
 
           {/* RIGHT 4-COLUMN SIDE RAIL: PERSONAL TRACKER & COMMUNITY REVIEWS */}
           <aside className="stitch-sidebar-col">
             {/* WIDGET 1: YOUR ACTIVE JOURNAL & BACKLOG */}
             <div className="stitch-sidebar-widget">
-              <div className="stitch-widget-header playing-widget-header">
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-status-playing text-[18px]">sports_esports</span>
-                  <h3 className="font-pixel text-lg font-bold text-pure-white">Currently Playing</h3>
-                </div>
-                <span className="font-mono playing-widget-count status-badge--playing">
-                  {currentlyPlayingList.length} ACTIVE
-                </span>
-              </div>
-
+              <h3>Currently Playing</h3>
               {currentlyPlayingList.length > 0 ? (
-                <div className="space-y-2">
+                <ul className="playing-list">
                   {currentlyPlayingList.map(item => (
-                    <div key={item.id} className="stitch-active-game-item">
-                      <div className="stitch-active-game-row">
-                        <div className="stitch-active-game-thumb">
-                          {item.gameImage ? (
-                            <img src={item.gameImage} alt={item.gameName} className="w-full h-full object-cover" />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-xs">🎮</div>
-                          )}
+                    <li key={item.id}>
+                      <Link to={'/game/' + item.id} className="stitch-active-game-row">
+                        <GamePoster game={item} className="stitch-active-game-thumb" alt="" />
+                        <div className="min-w-0">
+                          <strong className="truncate">{item.gameName}</strong>
+                          <small>Session in progress</small>
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <Link to={`/game/${item.id}`} className="font-pixel text-pure-white text-sm font-bold truncate block hover:text-arcade-crimson">
-                            {item.gameName}
-                          </Link>
-                          <div className="font-mono text-slate-gray text-[10px]">Session in progress</div>
-                        </div>
-                        <Link to={`/game/${item.id}`} className="text-slate-gray hover:text-pure-white" title="Update journal">
-                          <span className="material-symbols-outlined text-[16px]">edit_calendar</span>
-                        </Link>
-                      </div>
-                      <div className="space-y-1 pt-1">
-                        <div className="flex justify-between font-mono text-[10px] text-slate-gray">
-                          <span>Story Progress</span>
-                          <span className="font-bold text-pure-white">Active</span>
-                        </div>
-                        <div className="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
-                          <div className="h-full bg-status-playing rounded-full" style={{ width: '65%' }}></div>
-                        </div>
-                      </div>
-                    </div>
+                        <span className="playing-status">Playing</span>
+                      </Link>
+                    </li>
                   ))}
-                </div>
+                </ul>
               ) : (
                 <div className="stitch-empty-active-box">
-                  <span className="material-symbols-outlined text-slate-gray text-2xl mb-1">sports_esports</span>
-                  <p className="font-mono text-xs text-slate-gray">No games marked as playing yet.</p>
-                  <Link to="/discover" className="font-pixel text-arcade-crimson text-xs font-bold hover:underline mt-1">
-                    Find a game to play →
-                  </Link>
+                  <p>No games marked as playing yet.</p>
+                  <Link to="/discover">Find a game to play <ArrowRight size={14} /></Link>
                 </div>
               )}
 
               {/* Personal Backlog Summary Snapshot */}
               <div className="stitch-backlog-summary-grid">
                 <div className="stitch-backlog-stat-box">
-                  <div className="font-retro-badge font-bold text-pure-white text-xs">
+                  <div className="font-bold text-pure-white text-xs">
                     {userStats.wantToPlay || 0}
                   </div>
-                  <div className="font-mono text-slate-gray text-[10px]">Want to Play</div>
+                  <div className="text-slate-gray text-[10px]">Want to Play</div>
                 </div>
                 <div className="stitch-backlog-stat-box">
-                  <div className="font-retro-badge font-bold text-status-played text-xs">
+                  <div className="font-bold text-status-played text-xs">
                     {userStats.played || 0}
                   </div>
-                  <div className="font-mono text-slate-gray text-[10px]">Played</div>
+                  <div className="text-slate-gray text-[10px]">Played</div>
                 </div>
               </div>
-
-              <Link to="/profile" className="stitch-open-journal-btn font-pixel">
-                Open Full Game Journal & Library
+              <Link to="/profile" className="stitch-open-journal-btn">
+                Open Journal
               </Link>
             </div>
 
             {/* WIDGET 2: RECENT COMMUNITY REVIEWS TICKER */}
             <div ref={reviewWidget} className="stitch-sidebar-widget">
-              <div className="stitch-widget-header">
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-arcade-crimson text-[18px]">rate_review</span>
-                  <h3 className="font-pixel text-lg font-bold text-pure-white">Community Reviews</h3>
-                </div>
-                <span className="font-retro-badge text-slate-gray text-[8px]">FEED</span>
-              </div>
-
+              <h3>Community Reviews</h3>
               <div className="stitch-review-ticker-list">
                 {communityReviews === null ? <div className="skeleton" aria-label="Loading reviews" style={{height:64}} /> : recentJournalEntries.length === 0 ? (
-                  <p className="font-mono text-xs text-slate-gray">No community reviews yet.</p>
+                  <p className="text-xs text-slate-gray">No community reviews yet.</p>
                 ) : recentJournalEntries.map(entry => (
                   <div key={entry.id} className="stitch-review-ticker-card">
                     {/* Left: Compact User Avatar Link */}
@@ -669,62 +507,50 @@ export default function Home({
                       className="stitch-review-pfp-box"
                       title={entry.user}
                     >
-                      <ProfileAvatar uid={entry.uid} name={entry.user} saved={entry.avatar} initialClassName="stitch-review-pfp-initial font-pixel" className="stitch-review-pfp-img" />
+                      <ProfileAvatar uid={entry.uid} name={entry.user} saved={entry.avatar} initialClassName="stitch-review-pfp-initial" className="stitch-review-pfp-img" />
                     </Link>
 
                     {/* Right: Review Content Box */}
                     <div className="stitch-review-body-box">
                       {/* User name & Star rating */}
                       <div className="flex items-center justify-between gap-1">
-                        <Link 
-                          to={entry.uid ? `/user/${entry.uid}` : '/friends'} 
-                          className="font-pixel font-bold text-pure-white text-xs hover:text-arcade-crimson truncate"
+                        <Link
+                          to={entry.uid ? `/user/${entry.uid}` : '/friends'}
+                          className="font-bold text-pure-white text-xs hover:text-accent truncate"
                         >
                           @{entry.user}
                         </Link>
-                        <div className="flex text-amber-rating shrink-0">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <span
-                              key={i}
-                              className="material-symbols-outlined text-[11px]"
-                              style={i < Math.floor(entry.rating) ? { fontVariationSettings: "'FILL' 1" } : {}}
-                            >
-                              {i < Math.floor(entry.rating) ? 'star' : i < entry.rating ? 'star_half' : 'star'}
-                            </span>
-                          ))}
-                        </div>
+                        <StarRating value={Number(entry.rating) || 0} size="sm" readOnly />
                       </div>
 
                       {/* Reviewing Game Title */}
-                      <div className="font-mono text-slate-gray text-[10px] leading-snug truncate">
-                        Reviewing: <Link to={`/game/${entry.gameId}`} className="font-pixel text-pure-white font-bold hover:text-arcade-crimson">{entry.gameName}</Link>
+                      <div className="text-slate-gray text-[10px] leading-snug truncate">
+                        Reviewing: <Link to={`/game/${entry.gameId}`} className="text-pure-white font-bold hover:text-accent">{entry.gameName}</Link>
                       </div>
 
                       {/* Review Text / Spoiler */}
                       {entry.spoiler && !revealedSpoilers[entry.id] ? (
-                        <div
-                          className="stitch-spoiler-guard cursor-pointer"
+                        <button type="button"
+                          className="stitch-spoiler-guard"
                           onClick={() => toggleSpoiler(entry.id)}
                         >
-                          <span className="flex items-center gap-1 font-pixel font-bold text-[10px]">
-                            <span className="material-symbols-outlined text-[12px]">visibility_off</span>
+                          <span className="flex items-center gap-1 font-bold text-[10px]">
+                            <EyeOff size={14} />
                             <span>Story Spoiler</span>
                           </span>
-                          <span className="font-retro-badge text-[7px]">REVEAL</span>
-                        </div>
+                          <span className="text-[7px]">REVEAL</span>
+                        </button>
                       ) : (
-                        <p className="font-body text-[11px] text-slate-gray leading-relaxed line-clamp-3">
+                        <p className="text-[11px] text-slate-gray leading-relaxed line-clamp-3">
                           "{entry.text}"
                         </p>
                       )}
 
                       {/* Footer: Time & Likes */}
-                      <div className="flex items-center justify-between font-mono text-slate-gray text-[9px] pt-1">
+                      <div className="flex items-center justify-between text-slate-gray text-[9px] pt-1">
                         <span>{entry.time}</span>
-                        <span className="flex items-center gap-1 text-arcade-crimson font-bold">
-                          <span className="material-symbols-outlined text-[11px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                            favorite
-                          </span>
+                        <span className="flex items-center gap-1 text-accent font-bold">
+                          <Heart size={13} fill="currentColor" />
                           <span>{entry.likes}</span>
                         </span>
                       </div>
@@ -733,45 +559,9 @@ export default function Home({
                 ))}
               </div>
             </div>
-
-            {/* WIDGET 3: RAWG ATTRIBUTION CALLOUT */}
-            <div className="stitch-rawg-callout">
-              <div className="font-retro-badge text-[8px] text-slate-gray">CATALOG POWERED BY</div>
-              <div className="font-pixel font-bold text-pure-white text-sm tracking-wider">
-                IGDB · RAWG · SteamGridDB
-              </div>
-              <p className="font-mono text-slate-gray text-[10px]">
-                Game metadata and artwork from the catalog providers.
-              </p>
-            </div>
           </aside>
         </div>
       </main>
-
-      {/* ============================================================
-          SHARED COMPONENT: FOOTER
-          ============================================================ */}
-      <footer className="stitch-footer">
-        <div className="stitch-footer-inner max-w-container mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="space-y-1 text-center md:text-left">
-            <div className="font-pixel text-xl font-bold text-pure-white flex items-center justify-center md:justify-start gap-2">
-              <span className="w-3 h-3 bg-arcade-crimson inline-block"></span>
-              CHECKPOINT
-            </div>
-            <p className="font-mono text-xs text-slate-gray">
-              © 2024 Checkpoint. All rights reserved.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 font-mono text-xs">
-            <Link to="/discover" className="text-slate-gray hover:text-arcade-crimson transition-colors">About</Link>
-            <a href="https://rawg.io" target="_blank" rel="noopener noreferrer" className="text-slate-gray hover:text-arcade-crimson transition-colors">RAWG API Data</a>
-            <Link to="/settings" className="text-slate-gray hover:text-arcade-crimson transition-colors">Privacy Policy</Link>
-            <Link to="/settings" className="text-slate-gray hover:text-arcade-crimson transition-colors">Terms of Service</Link>
-            <Link to="/settings" className="text-slate-gray hover:text-arcade-crimson transition-colors">Support</Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

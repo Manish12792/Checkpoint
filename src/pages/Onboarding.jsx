@@ -1,36 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import CheckpointLogo from '../components/CheckpointLogo';
 import { calculateAge } from '../utils/age';
 import { registerUser, loginUser, formatAuthError, checkUsernameAvailability } from '../api/auth';
 import './Onboarding.css';
 
-const AVATAR_COLORS = [
-  'linear-gradient(135deg, #8b5cf6, #ec4899)',
-  'linear-gradient(135deg, #06b6d4, #22d3ee)',
-  'linear-gradient(135deg, #f59e0b, #fbbf24)',
-  'linear-gradient(135deg, #ef4444, #f87171)',
-  'linear-gradient(135deg, #10b981, #34d399)',
-  'linear-gradient(135deg, #ec4899, #f472b6)',
-  'linear-gradient(135deg, #3b82f6, #60a5fa)',
-  'linear-gradient(135deg, #f97316, #fb923c)',
-];
+import { AVATAR_COLORS } from '../utils/avatarColors';
 
 export default function Onboarding({ onComplete, returnTo='/' }) {
   const [, setSearchParams] = useSearchParams();
   // Always default to Sign Up first as requested
   const [isLogin, setIsLogin] = useState(returnTo !== '/');
   const [step, setStep] = useState(1);
-  const [isLightMode, setIsLightMode] = useState(() => document.documentElement.classList.contains('light-theme'));
-
-  useEffect(() => {
-    const check = () => setIsLightMode(document.documentElement.classList.contains('light-theme'));
-    check();
-    const observer = new MutationObserver(check);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-  
   // Form fields
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,7 +23,7 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
   const [selectedColor, setSelectedColor] = useState(0);
   const [customPfp, setCustomPfp] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
-  
+
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -58,7 +40,7 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
     if (usernameCheckRef.current) clearTimeout(usernameCheckRef.current);
 
     const trimmed = username.trim();
-    
+
     if (!trimmed || trimmed.length < 3) {
       if (trimmed.length > 0 && trimmed.length < 3) {
         setUsernameStatus('invalid');
@@ -169,11 +151,11 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
         setError('');
         try {
           const userData = await registerUser(
-            email, 
-            password, 
-            username.trim(), 
-            birthDate, 
-            age >= 18 ? showMature : false, 
+            email,
+            password,
+            username.trim(),
+            birthDate,
+            age >= 18 ? showMature : false,
             AVATAR_COLORS[selectedColor],
             customPfp, displayName.trim()
           );
@@ -203,13 +185,13 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
   const getUsernameStatusIcon = () => {
     if (usernameStatus === 'checking') return <Loader2 size={16} className="spin" style={{ color: 'var(--slate-gray)' }} />;
     if (usernameStatus === 'available') return <CheckCircle size={16} style={{ color: 'var(--status-played)' }} />;
-    if (usernameStatus === 'taken' || usernameStatus === 'invalid') return <XCircle size={16} style={{ color: 'var(--arcade-crimson)' }} />;
+    if (usernameStatus === 'taken' || usernameStatus === 'invalid') return <XCircle size={16} style={{ color: 'var(--gold)' }} />;
     return null;
   };
 
   const getUsernameStatusColor = () => {
     if (usernameStatus === 'available') return 'var(--status-played)';
-    if (usernameStatus === 'taken' || usernameStatus === 'invalid') return 'var(--arcade-crimson)';
+    if (usernameStatus === 'taken' || usernameStatus === 'invalid') return 'var(--gold)';
     return 'var(--slate-gray)';
   };
 
@@ -218,11 +200,7 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
       <div className="onboarding-card">
         {/* Official Checkpoint Logo */}
         <div className="onboarding-logo">
-          <img
-            src={isLightMode ? "/logo_light.svg" : "/logo_dark.svg"}
-            alt="Checkpoint"
-            className="onboarding-logo-img"
-          />
+          <CheckpointLogo />
         </div>
 
         {isLogin ? (
@@ -230,37 +208,47 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
           <div className="onboarding-step fade-in-up">
             <h1 className="onboarding-heading">Log In</h1>
             <p className="onboarding-subtext">Welcome back! Log in to your account</p>
-
             <div className="onboarding-input-group">
               <label className="onboarding-label">Email</label>
-              <input 
-                type="email" 
+              <input
+                type="email"
+
                 placeholder="name@example.com"
-                value={email} 
-                onChange={(e) => { setEmail(e.target.value); setError(''); }} 
-                onKeyDown={handleKeyDown} 
-                className="onboarding-input" 
+                value={email}
+
+                onChange={(e) => { setEmail(e.target.value); setError(''); }}
+
+                onKeyDown={handleKeyDown}
+                className="onboarding-input"
+
               />
             </div>
             <div className="onboarding-input-group">
               <label className="onboarding-label">Password</label>
-              <input 
-                type="password" 
-                placeholder="••••••••"
-                value={password} 
-                onChange={(e) => { setPassword(e.target.value); setError(''); }} 
-                onKeyDown={handleKeyDown} 
-                className="onboarding-input" 
+              <input
+                type="password"
+
+                placeholder="Password"
+                value={password}
+
+                onChange={(e) => { setPassword(e.target.value); setError(''); }}
+
+                onKeyDown={handleKeyDown}
+                className="onboarding-input"
+
               />
             </div>
-            
             <div className="onboarding-input-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '10px', marginTop: '12px' }}>
-              <input 
-                type="checkbox" 
-                id="remember-me" 
-                checked={rememberMe} 
-                onChange={(e) => setRememberMe(e.target.checked)} 
-                style={{ width: 16, height: 16, accentColor: 'var(--arcade-crimson)', cursor: 'pointer' }} 
+              <input
+                type="checkbox"
+                id="remember-me"
+
+                checked={rememberMe}
+
+                onChange={(e) => setRememberMe(e.target.checked)}
+
+                style={{ width: 16, height: 16, accentColor: 'var(--gold)', cursor: 'pointer' }}
+
               />
               <label htmlFor="remember-me" className="onboarding-label" style={{ marginBottom: 0, cursor: 'pointer' }}>
                 Remember Me
@@ -268,11 +256,13 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
             </div>
 
             {error && <p className="onboarding-error">{error}</p>}
-            
-            <button 
-              className="btn btn--primary btn--lg onboarding-continue" 
-              onClick={handleAuth} 
-              disabled={loading} 
+
+            <button
+              className="btn btn--primary btn--lg onboarding-continue"
+              onClick={handleAuth}
+
+              disabled={loading}
+
               style={{ marginTop: 20 }}
             >
               {loading ? <Loader2 size={18} className="spin" /> : 'Log In'}
@@ -286,9 +276,9 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
             {/* Switch prompt */}
             <p className="onboarding-switch">
               Don't have an account?{' '}
-              <button 
-                type="button" 
-                className="onboarding-switch-btn" 
+              <button
+                type="button"
+                className="onboarding-switch-btn"
                 onClick={switchToSignup}
               >
                 Sign Up
@@ -308,16 +298,19 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
               <div className="onboarding-step fade-in-up">
                 <h1 className="onboarding-heading">Sign Up</h1>
                 <p className="onboarding-subtext">Create an account to track your gaming journey</p>
-
                 <div className="onboarding-input-group">
                   <label className="onboarding-label">Email</label>
-                  <input 
-                    type="email" 
+                  <input
+                    type="email"
+
                     placeholder="name@example.com"
-                    value={email} 
-                    onChange={(e) => { setEmail(e.target.value); setError(''); }} 
-                    onKeyDown={handleKeyDown} 
-                    className="onboarding-input" 
+                    value={email}
+
+                    onChange={(e) => { setEmail(e.target.value); setError(''); }}
+
+                    onKeyDown={handleKeyDown}
+                    className="onboarding-input"
+
                   />
                 </div>
                 <div className="onboarding-input-group">
@@ -327,9 +320,9 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
                 <div className="onboarding-input-group">
                   <label className="onboarding-label">
                     Public UID
-                    <span style={{ 
-                      fontWeight: 400, 
-                      fontSize: '0.7rem', 
+                    <span style={{
+                      fontWeight: 400,
+                      fontSize: '0.7rem',
                       color: 'var(--slate-gray)',
                       marginLeft: '6px'
                     }}>
@@ -337,25 +330,29 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
                     </span>
                   </label>
                   <div style={{ position: 'relative' }}>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
+
                       placeholder="Choose a unique UID"
-                      value={username} 
-                      onChange={(e) => { setUsername(e.target.value); setError(''); }} 
-                      onKeyDown={handleKeyDown} 
-                      className="onboarding-input" 
+                      value={username}
+
+                      onChange={(e) => { setUsername(e.target.value); setError(''); }}
+
+                      onKeyDown={handleKeyDown}
+                      className="onboarding-input"
+
                       maxLength={20}
                       style={{
                         paddingRight: '36px',
-                        borderColor: usernameStatus === 'available' ? 'var(--status-played)' : 
-                                     usernameStatus === 'taken' || usernameStatus === 'invalid' ? 'var(--arcade-crimson)' : 
+                        borderColor: usernameStatus === 'available' ? 'var(--status-played)' :
+                                     usernameStatus === 'taken' || usernameStatus === 'invalid' ? 'var(--gold)' :
                                      undefined
                       }}
                     />
-                    <span style={{ 
-                      position: 'absolute', 
-                      right: '12px', 
-                      top: '50%', 
+                    <span style={{
+                      position: 'absolute',
+                      right: '12px',
+                      top: '50%',
                       transform: 'translateY(-50%)',
                       display: 'flex',
                       alignItems: 'center'
@@ -364,12 +361,12 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
                     </span>
                   </div>
                   {usernameMessage && (
-                    <span style={{ 
-                      fontSize: '0.7rem', 
+                    <span style={{
+                      fontSize: '0.7rem',
                       color: getUsernameStatusColor(),
                       marginTop: '4px',
                       display: 'block',
-                      fontFamily: 'var(--font-mono, monospace)'
+                      fontFamily: 'var(--font-body)'
                     }}>
                       {usernameMessage}
                     </span>
@@ -377,39 +374,53 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
                 </div>
                 <div className="onboarding-input-group">
                   <label className="onboarding-label">Password</label>
-                  <input 
-                    type="password" 
+                  <input
+                    type="password"
+
                     placeholder="At least 6 characters"
-                    value={password} 
-                    onChange={(e) => { setPassword(e.target.value); setError(''); }} 
-                    onKeyDown={handleKeyDown} 
-                    className="onboarding-input" 
+                    value={password}
+
+                    onChange={(e) => { setPassword(e.target.value); setError(''); }}
+
+                    onKeyDown={handleKeyDown}
+                    className="onboarding-input"
+
                   />
                 </div>
-                
                 <div className="onboarding-input-group">
                   <label className="onboarding-label">Date of Birth</label>
-                  <input 
-                    type="date" 
-                    value={birthDate} 
-                    onChange={(e) => { 
-                      setBirthDate(e.target.value); 
+                  <input
+                    type="date"
+
+                    value={birthDate}
+
+                    onChange={(e) => {
+
+                      setBirthDate(e.target.value);
+
                       if (calculateAge(e.target.value) < 18) setShowMature(false);
-                      setError(''); 
-                    }} 
-                    className="onboarding-input" 
-                    max={new Date().toISOString().split('T')[0]} 
+                      setError('');
+
+                    }}
+                    className="onboarding-input"
+
+                    max={new Date().toISOString().split('T')[0]}
+
                   />
                 </div>
-                
+
                 {age >= 18 && (
                   <div className="onboarding-input-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '10px' }}>
-                    <input 
-                      type="checkbox" 
-                      id="onboarding-mature" 
-                      checked={showMature} 
-                      onChange={(e) => setShowMature(e.target.checked)} 
-                      style={{ width: 16, height: 16, accentColor: 'var(--arcade-crimson)', cursor: 'pointer' }} 
+                    <input
+                      type="checkbox"
+                      id="onboarding-mature"
+
+                      checked={showMature}
+
+                      onChange={(e) => setShowMature(e.target.checked)}
+
+                      style={{ width: 16, height: 16, accentColor: 'var(--gold)', cursor: 'pointer' }}
+
                     />
                     <label htmlFor="onboarding-mature" className="onboarding-label" style={{ marginBottom: 0, cursor: 'pointer' }}>
                       Show Mature Content (18+)
@@ -418,10 +429,11 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
                 )}
 
                 {error && <p className="onboarding-error">{error}</p>}
-                
-                <button 
-                  className="btn btn--primary btn--lg onboarding-continue" 
-                  onClick={handleAuth} 
+
+                <button
+                  className="btn btn--primary btn--lg onboarding-continue"
+                  onClick={handleAuth}
+
                   disabled={usernameStatus === 'checking'}
                   style={{ marginTop: 20 }}
                 >
@@ -436,9 +448,9 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
                 {/* Switch prompt */}
                 <p className="onboarding-switch">
                   Already have an account?{' '}
-                  <button 
-                    type="button" 
-                    className="onboarding-switch-btn" 
+                  <button
+                    type="button"
+                    className="onboarding-switch-btn"
                     onClick={switchToLogin}
                   >
                     Log In
@@ -449,7 +461,6 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
               <div className="onboarding-step fade-in-up">
                 <h1 className="onboarding-heading">Choose your avatar</h1>
                 <p className="onboarding-subtext">Pick a color or upload a custom picture</p>
-
                 <div className="onboarding-avatar-preview">
                   <div className="onboarding-avatar-circle" style={customPfp ? { overflow: 'hidden' } : { background: AVATAR_COLORS[selectedColor] }}>
                     {customPfp ? (
@@ -460,17 +471,15 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
                   </div>
                   <span className="onboarding-avatar-name">{displayName.trim()}</span>
                 </div>
-
                 <div className="onboarding-color-grid">
                   {AVATAR_COLORS.map((color, idx) => (
                     <button key={idx} type="button" className={`onboarding-color-btn ${selectedColor === idx ? 'active' : ''}`} style={{ background: color }} onClick={() => setSelectedColor(idx)} />
                   ))}
                 </div>
-
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '16px' }}>
                   <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
                     <label className="btn btn--secondary btn--sm" style={{ cursor: 'pointer', margin: 0 }}>
-                      📁 Upload Picture (PFP)
+                      Upload picture
                       <input
                         type="file"
                         accept="image/*"
@@ -511,14 +520,17 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
                     style={{ fontSize: '0.8rem', padding: '8px 12px' }}
                   />
                 </div>
-                
                 <div className="onboarding-input-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '10px', marginTop: '20px' }}>
-                  <input 
-                    type="checkbox" 
-                    id="remember-me-signup" 
-                    checked={rememberMe} 
-                    onChange={(e) => setRememberMe(e.target.checked)} 
-                    style={{ width: 16, height: 16, accentColor: 'var(--arcade-crimson)', cursor: 'pointer' }} 
+                  <input
+                    type="checkbox"
+                    id="remember-me-signup"
+
+                    checked={rememberMe}
+
+                    onChange={(e) => setRememberMe(e.target.checked)}
+
+                    style={{ width: 16, height: 16, accentColor: 'var(--gold)', cursor: 'pointer' }}
+
                   />
                   <label htmlFor="remember-me-signup" className="onboarding-label" style={{ marginBottom: 0, cursor: 'pointer' }}>
                     Remember Me
@@ -531,7 +543,7 @@ export default function Onboarding({ onComplete, returnTo='/' }) {
                   {loading ? <Loader2 size={18} className="spin" /> : 'Get Started'}
                 </button>
                 <button className="onboarding-back" onClick={() => { setStep(1); setError(''); }} disabled={loading}>
-                  ← Back
+                   Back
                 </button>
               </div>
             )}

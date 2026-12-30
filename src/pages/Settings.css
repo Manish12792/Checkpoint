@@ -1,6 +1,5 @@
 /* ============================================================
    Stitch Settings Screen Styles
-   Supports Checkpoint Dark Mode & Neo-Arcade Light Paper Edition
    ============================================================ */
 
 .settings-section {
@@ -8,14 +7,8 @@
   margin-bottom: var(--space-lg);
   position: relative;
   background: var(--surface-card);
-  border: 1px solid var(--surface-border);
+  border: 0;
   border-radius: var(--radius-md);
-}
-
-.light-theme .settings-section {
-  background: #ffffff;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
 }
 
 .settings-section h3 {
@@ -24,12 +17,7 @@
   gap: var(--space-sm);
   font-size: 1.15rem;
   margin-bottom: var(--space-lg);
-  font-family: var(--font-pixel);
   color: var(--pure-white);
-}
-
-.light-theme .settings-section h3 {
-  color: #0d0d0d;
 }
 
 .settings-field {
@@ -42,9 +30,8 @@
   font-weight: 700;
   color: var(--text-accent);
   margin-bottom: var(--space-xs);
-  text-transform: uppercase;
+
   letter-spacing: 0.08em;
-  font-family: var(--font-mono);
 }
 
 .settings-input {
@@ -53,29 +40,20 @@
   padding: var(--space-xs) var(--space-sm);
   font-size: 0.9rem;
   background: var(--surface-base);
-  border: 1px solid var(--surface-border);
+  border: 0;
   border-radius: var(--radius-sm);
   color: var(--pure-white);
-  font-family: var(--font-body);
 }
 
 .settings-input:focus {
-  border-color: var(--arcade-crimson);
+  border-color: var(--gold);
   outline: none;
 }
 
-.light-theme .settings-input {
-  background: #f5f5f5;
-  color: #0d0d0d;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-}
-
 .settings-error {
-  color: #ef4444;
+  color: var(--notice);
   font-size: 0.8rem;
   margin-top: var(--space-xs);
-  font-family: var(--font-mono);
 }
 
 .settings-color-grid {
@@ -102,10 +80,6 @@
   transform: scale(1.1);
 }
 
-.light-theme .settings-color-btn.active {
-  border-color: #0d0d0d;
-}
-
 .settings-saved {
   display: inline-flex;
   align-items: center;
@@ -113,8 +87,16 @@
   font-size: 0.85rem;
   color: var(--status-played);
   font-weight: 700;
-  font-family: var(--font-mono);
 }
 .settings-row { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; }
 .settings-editor { display:grid; gap:.75rem; padding:0; border:0; min-width:0; }
 .settings-swatch,.settings-photo { width:40px; height:40px; border-radius:50%; object-fit:cover; }
+
+.container--narrow { max-width: 50rem; padding-block: 2rem; }
+.page-header { margin-bottom: 2rem; }
+.settings-section { padding:clamp(1rem,4vw,2rem); }
+.settings-row { overflow-wrap:anywhere; justify-content:space-between; }
+.settings-row .btn { padding:.5rem; }
+.settings-account { display:flex; gap:1rem; align-items:center; justify-content:space-between; margin-top:1rem; }
+.settings-placeholder-text { color:var(--text-secondary); font-size:.9rem; }
+.settings-danger-btn { background: var(--surface-container); margin-top:1rem; }

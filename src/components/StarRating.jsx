@@ -8,12 +8,11 @@ export default function StarRating({ value = 0, onChange, size = 'md', readOnly 
   const sizeMap = { sm: 16, md: 22, lg: 28 };
   const iconSize = sizeMap[size] || sizeMap.md;
 
-
   const handleHalfClick = (e, starValue) => {
     if (readOnly) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
-    const halfStar = x < rect.width / 2 ? starValue - 0.5 : starValue;
+    const halfStar = e.detail !== 0 && x < rect.width / 2 ? starValue - 0.5 : starValue;
     onChange?.(halfStar === value ? 0 : halfStar);
   };
 

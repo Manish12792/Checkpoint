@@ -1,13 +1,12 @@
+import { GameScore } from './CatalogScores';
 import { formatRating } from '../utils/rating.js';
 import { filterMatureGames } from '../utils/age';
 import GamePoster from './GamePoster';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Edit2, Trash2, X, Search, Check, Loader2, Gamepad2 } from 'lucide-react';
+import { Star, Plus, Edit2, Trash2, X, Search, Check, Loader2, ImageOff } from 'lucide-react';
 import { searchGames } from '../api/games';
 import './TopFiveShowcase.css';
-
-
 
 export default function TopFiveShowcase({
   user,
@@ -109,11 +108,10 @@ export default function TopFiveShowcase({
     <section className="top-five-section" aria-label="Favorite Games Showcase">
       {/* Header */}
       <div className="top-five-header stitch-shelf-header">
-        <h2 className="stitch-shelf-title font-pixel">Top 5 games</h2>
-
+        <h2 className="stitch-shelf-title">Top 5 games</h2>
         <button
           type="button"
-          className="top-five-edit-btn font-pixel"
+          className="top-five-edit-btn"
           onClick={() => handleOpenModal(0)}
           title="Edit Top 5 games"
         >
@@ -176,7 +174,7 @@ export default function TopFiveShowcase({
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-slate-900 text-slate-600">
-                    <Gamepad2 size={28} />
+                    <ImageOff size={28} />
                   </div>
                 )}
 
@@ -193,7 +191,7 @@ export default function TopFiveShowcase({
                       <span>{new Date(game.released).getFullYear() || ''}</span>
                     ) : <span>Top Pick</span>}
                     {game.rating > 0 && (
-                      <span className="text-amber-400 font-bold">★ {game.rating.toFixed(1)}</span>
+                      <span className="text-amber-400 font-bold"><Star size={13} className="text-amber-rating" fill="currentColor" /> {game.rating.toFixed(1)}</span>
                     )}
                   </div>
                 </Link>
@@ -238,7 +236,7 @@ export default function TopFiveShowcase({
             {/* Modal Header */}
             <div className="top-five-modal-header">
               <div>
-                <h3 className="top-five-modal-title font-pixel">Top 5 games</h3>
+                <h3 className="top-five-modal-title">Top 5 games</h3>
                 <p className="top-five-modal-desc">
                   Curate your 5 all-time favorite games to showcase on your profile.
                 </p>
@@ -285,7 +283,7 @@ export default function TopFiveShowcase({
 
             {/* Notification / Toast Banner */}
             {notice && (
-              <div className="px-5 py-2 bg-emerald-950/80 border-b border-emerald-500/30 text-emerald-300 font-mono text-xs flex items-center gap-2">
+              <div className="px-5 py-2 bg-emerald-950/80 border-b border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
                 <Check size={14} />
                 <span>{notice}</span>
               </div>
@@ -313,7 +311,6 @@ export default function TopFiveShowcase({
                   </button>
                 )}
               </div>
-
               <div className="top-five-source-tabs">
                 <button
                   type="button"
@@ -339,7 +336,7 @@ export default function TopFiveShowcase({
                 <>
                   {loadingSearch ? (
                     <div className="top-five-empty-results flex items-center justify-center gap-2 py-8">
-                      <Loader2 size={18} className="animate-spin text-arcade-crimson" />
+                      <Loader2 size={18} className="animate-spin text-accent" />
                       <span>Searching database...</span>
                     </div>
                   ) : searchResults.length > 0 ? (
@@ -355,8 +352,8 @@ export default function TopFiveShowcase({
                             <div className="top-five-game-row-title">{game.name}</div>
                             <div className="top-five-game-row-meta">
                               {game.released && <span>{new Date(game.released).getFullYear()}</span>}
-                              {game.rating > 0 && <span className="text-amber-400">★ {game.rating.toFixed(1)}</span>}
-                              {game.genres?.[0]?.name && <span>• {game.genres[0].name}</span>}
+                              <GameScore game={game} />
+                              {game.genres?.[0]?.name && <span>· {game.genres[0].name}</span>}
                             </div>
                           </div>
                           <button
@@ -394,7 +391,6 @@ export default function TopFiveShowcase({
                 <>
                   {libraryGames.length === 0 ? (
                     <div className="top-five-empty-results py-8">
-                      <Gamepad2 size={32} className="mx-auto mb-2 opacity-50" />
                       <p>You haven't logged any games yet.</p>
                       <p className="text-[11px] mt-1 text-slate-400">
                         Switch to "Game Catalog" above to search and add any game!
@@ -415,14 +411,14 @@ export default function TopFiveShowcase({
                               <img src={image} alt="" />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center text-slate-500">
-                                <Gamepad2 size={20} />
+                                <ImageOff size={20} />
                               </div>
                             )}
                           </div>
                           <div className="top-five-game-row-info">
                             <div className="top-five-game-row-title">{name}</div>
                             <div className="top-five-game-row-meta">
-                              {game.rating > 0 && <span className="text-amber-400">★ {formatRating(game.rating)}</span>}
+                              {game.rating > 0 && <span className="text-amber-400"><Star size={13} className="text-amber-rating" fill="currentColor" /> {formatRating(game.rating)}</span>}
                               <span className="text-slate-400">From Archive</span>
                             </div>
                           </div>
@@ -453,12 +449,12 @@ export default function TopFiveShowcase({
 
             {/* Modal Footer */}
             <div className="top-five-modal-footer">
-              <span className="font-mono text-xs text-slate-gray">
+              <span className="text-xs text-slate-gray">
                 Editing Slot #{activeSlot + 1}
               </span>
               <button
                 type="button"
-                className="top-five-modal-done-btn font-pixel"
+                className="top-five-modal-done-btn"
                 onClick={handleCloseModal}
               >
                 Done

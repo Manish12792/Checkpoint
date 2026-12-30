@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, Loader2, X } from 'lucide-react';
+import { Search, ChevronDown, Loader2, X } from 'lucide-react';
 import { getDiscoverFilteredGames } from '../api/games';
 import { adultCategories, canViewMatureContent, isAdultCategory, availableGenres, filterMatureGames } from '../utils/age';
 import MissingGame from '../components/MissingGame';
+import { YEARS, SORTS } from '../utils/catalogFilters';
+import CatalogFilters from '../components/CatalogFilters';
 import GameCard from '../components/GameCard';
 import './Discover.css';
 
@@ -38,35 +40,13 @@ const FEATURE_OPTIONS = [
   { value: 'tag:atmospheric', label: 'Atmospheric & Immersive' },
 ];
 
-const YEAR_OPTIONS = [
-  { value: '', label: 'All Release Years' },
-  { value: '2026-01-01,2026-12-31', label: '2026 (Upcoming & Latest)' },
-  { value: '2025-01-01,2025-12-31', label: '2025 Releases' },
-  { value: '2024-01-01,2024-12-31', label: '2024 Releases' },
-  { value: '2023-01-01,2023-12-31', label: '2023 Releases' },
-  { value: '2020-01-01,2022-12-31', label: '2020 - 2022' },
-  { value: '2010-01-01,2019-12-31', label: '2010 - 2019' },
-  { value: '1980-01-01,2009-12-31', label: 'Classic (Pre-2010)' },
-];
-
-const SORT_OPTIONS = [
-  { value: '-added', label: 'Trending & Most Popular' },
-  { value: '-rating', label: 'Highest Rating (Descending)' },
-  { value: 'rating', label: 'Lowest Rating (Ascending)' },
-  { value: '-released', label: 'Newest Release First (Descending)' },
-  { value: 'released', label: 'Oldest Release First (Ascending)' },
-  { value: 'name', label: 'Title (A to Z)' },
-  { value: '-name', label: 'Title (Z to A)' },
-  { value: '-metacritic', label: 'Highest Metacritic Score' },
-];
-
 export default function Discover({ user, toggleLike, isLiked, getRating, getGameStatus, isInPlaylist, onPlaylistToggle, onStatusChange }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const genres = availableGenres(EXTENDED_GENRES,user);
   const selectableGenres=canViewMatureContent(user) ? [...genres,...adultCategories] : genres;
   const initialGenre = selectableGenres.find(g=>g.slug===searchParams.get('genre'))?.slug || '';
-  
+
   let initialSortParam = searchParams.get('sort') || '-added';
   if (initialSortParam === 'trending') initialSortParam = '-added';
   if (initialSortParam === 'top-rated') initialSortParam = '-rating';
@@ -74,11 +54,11 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
   if (initialSortParam === 'popular') initialSortParam = '-added';
 
   const [query, setQuery] = useState(initialQuery);
-  const [activeGenre, setActiveGenre] = useState(initialGenre);
-  const [activeFeature, setActiveFeature] = useState(searchParams.get('feature') || '');
-  const [activeYearRange, setActiveYearRange] = useState(searchParams.get('years') || '');
-  const [activeSort, setActiveSort] = useState(initialSortParam);
-  
+  const activeGenre = initialGenre;
+  const activeFeature = searchParams.get('feature') || '';
+  const activeYearRange = searchParams.get('years') || '';
+  const activeSort = initialSortParam;
+
   const activeRequest = useRef(null);
   const [error,setError] = useState(false);
   const [hiddenExact,setHiddenExact] = useState(false);
@@ -144,10 +124,6 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
   };
 
   const updateFilters = (newGenre, newFeature, newYears, newSort) => {
-    setActiveGenre(newGenre !== undefined ? newGenre : activeGenre);
-    setActiveFeature(newFeature !== undefined ? newFeature : activeFeature);
-    setActiveYearRange(newYears !== undefined ? newYears : activeYearRange);
-    setActiveSort(newSort !== undefined ? newSort : activeSort);
 
     const nextGenre = newGenre !== undefined ? newGenre : activeGenre;
     const nextFeature = newFeature !== undefined ? newFeature : activeFeature;
@@ -165,10 +141,6 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
   };
 
   const resetAllFilters = () => {
-    setActiveGenre('');
-    setActiveFeature('');
-    setActiveYearRange('');
-    setActiveSort('-added');
     setQuery('');
     setSearchParams({});
   };
@@ -177,24 +149,15 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
 
   const getGenreName = (slug) => selectableGenres.find(g => g.slug === slug)?.name || slug;
   const getFeatureName = (val) => FEATURE_OPTIONS.find(f => f.value === val)?.label || val;
-  const getYearName = (val) => YEAR_OPTIONS.find(y => y.value === val)?.label || val;
-  const getSortName = (val) => SORT_OPTIONS.find(s => s.value === val)?.label || val;
+  const getYearName = (val) => YEARS.find(([key]) => key === val)?.[1] || val;
+  const getSortName = (val) => SORTS.find(([key]) => key === val)?.[1] || val;
 
   return (
     <div className="stitch-discover-page">
       <div className="container">
         {/* Page Header */}
         <div className="stitch-discover-header">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-2.5 h-2.5 bg-arcade-crimson inline-block"></span>
-            <span className="font-retro-badge text-[9px] text-slate-gray uppercase tracking-widest">
-              CHECKPOINT CATALOG
-            </span>
-          </div>
-          <h1 className="stitch-discover-title font-pixel">Discover Games</h1>
-          <p className="stitch-discover-sub font-mono">
-            Explore, search, and filter the game catalog
-          </p>
+          <h1 className="stitch-discover-title">Discover Games</h1>
         </div>
 
         {/* Search bar */}
@@ -204,113 +167,31 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search for any game title in the catalog..."
-            className="stitch-discover-search-input font-body"
+            aria-label="Search game catalog" placeholder="Game title or Steam URL"
+            className="stitch-discover-search-input"
             id="discover-search"
           />
           {query && (
             <button
               type="button"
-              className="stitch-discover-clear-btn"
+              aria-label="Clear search" className="stitch-discover-clear-btn"
               onClick={() => { setQuery(''); setSearchParams(prev => { const p = new URLSearchParams(prev); p.delete('q'); return p; }); }}
             >
               <X size={16} />
             </button>
           )}
-          <button type="submit" className="stitch-discover-submit-btn font-pixel" id="discover-search-btn">
+          <button type="submit" className="stitch-discover-submit-btn" id="discover-search-btn">
             Search
           </button>
         </form>
-
-        {/* Multi-Filter Bar Strip */}
-        <div className="stitch-filter-panel">
-          <div className="stitch-filter-panel-top">
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal size={16} className="text-arcade-crimson" />
-              <span className="font-pixel text-pure-white text-sm font-bold">Catalog Filter & Sort Controls</span>
-              {activeFiltersCount > 0 && (
-                <span className="font-retro-badge text-[8px] bg-arcade-crimson text-white px-1.5 py-0.5 rounded">
-                  {activeFiltersCount} Active
-                </span>
-              )}
-            </div>
-            {activeFiltersCount > 0 && (
-              <button
-                type="button"
-                className="stitch-reset-filters-btn font-mono text-xs"
-                onClick={resetAllFilters}
-              >
-                <X size={14} /> Reset Filters
-              </button>
-            )}
-          </div>
-
-          <div className="stitch-filters-grid">
-            {/* Genre Select */}
-            <div className="stitch-filter-group">
-              <label className="stitch-filter-label font-mono">Genre</label>
-              <select
-                className="stitch-filter-select font-pixel"
-                value={isAdultCategory(activeGenre) ? '' : activeGenre}
-                onChange={(e) => updateFilters(e.target.value, undefined, undefined, undefined)}
-              >
-                <option value="">All Genres</option>
-                {genres.map((g) => (
-                  <option key={g.id || g.slug} value={g.slug}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Controller & Platform Features */}
-            <div className="stitch-filter-group">
-              <label className="stitch-filter-label font-mono">Platform & Features</label>
-              <select
-                className="stitch-filter-select font-pixel"
-                value={activeFeature}
-                onChange={(e) => updateFilters(undefined, e.target.value, undefined, undefined)}
-              >
-                {FEATURE_OPTIONS.map((f) => (
-                  <option key={f.value} value={f.value}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Release Year Select */}
-            <div className="stitch-filter-group">
-              <label className="stitch-filter-label font-mono">Release Year</label>
-              <select
-                className="stitch-filter-select font-pixel"
-                value={activeYearRange}
-                onChange={(e) => updateFilters(undefined, undefined, e.target.value, undefined)}
-              >
-                {YEAR_OPTIONS.map((y) => (
-                  <option key={y.value} value={y.value}>
-                    {y.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Sort & Order Select */}
-            <div className="stitch-filter-group">
-              <label className="stitch-filter-label font-mono">Sort & Ordering</label>
-              <select
-                className="stitch-filter-select font-pixel"
-                value={activeSort}
-                onChange={(e) => updateFilters(undefined, undefined, undefined, e.target.value)}
-              >
-                {SORT_OPTIONS.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+        <CatalogFilters genres={genres} genre={activeGenre} years={activeYearRange} sort={activeSort}
+          onChange={({genre, years, sort}) => updateFilters(genre, undefined, years, sort)} />
+        <div className="discover-tools">
+          <select aria-label="Platform and features" value={activeFeature}
+            onChange={e => updateFilters(undefined, e.target.value)}>
+            {FEATURE_OPTIONS.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
+          </select>
+          {activeFiltersCount > 0 && <button type="button" onClick={resetAllFilters}>Reset filters</button>}
           {canViewMatureContent(user) && <details className="discover-adult-filters">
             <summary>Additional filters (18+)</summary>
             <label>Adult content category
@@ -326,9 +207,9 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
         {/* Active Filter Tags */}
         {activeFiltersCount > 0 && (
           <div className="stitch-active-tags-row">
-            <span className="font-mono text-xs text-slate-gray">Active Filters:</span>
+            <span className="text-xs text-slate-gray">Active Filters:</span>
             {query.trim() && (
-              <span className="stitch-active-tag font-mono">
+              <span className="stitch-active-tag">
                 Keyword: "{query.trim()}"
                 <button type="button" onClick={() => { setQuery(''); setSearchParams(prev => { const p = new URLSearchParams(prev); p.delete('q'); return p; }); }}>
                   <X size={12} />
@@ -336,7 +217,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
               </span>
             )}
             {activeGenre && (
-              <span className="stitch-active-tag font-mono">
+              <span className="stitch-active-tag">
                 Genre: {getGenreName(activeGenre)}
                 <button type="button" onClick={() => updateFilters('', undefined, undefined, undefined)}>
                   <X size={12} />
@@ -344,7 +225,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
               </span>
             )}
             {activeFeature && (
-              <span className="stitch-active-tag font-mono">
+              <span className="stitch-active-tag">
                 {getFeatureName(activeFeature)}
                 <button type="button" onClick={() => updateFilters(undefined, '', undefined, undefined)}>
                   <X size={12} />
@@ -352,7 +233,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
               </span>
             )}
             {activeYearRange && (
-              <span className="stitch-active-tag font-mono">
+              <span className="stitch-active-tag">
                 {getYearName(activeYearRange)}
                 <button type="button" onClick={() => updateFilters(undefined, undefined, '', undefined)}>
                   <X size={12} />
@@ -360,7 +241,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
               </span>
             )}
             {activeSort !== '-added' && (
-              <span className="stitch-active-tag font-mono">
+              <span className="stitch-active-tag">
                 Sort: {getSortName(activeSort)}
                 <button type="button" onClick={() => updateFilters(undefined, undefined, undefined, '-added')}>
                   <X size={12} />
@@ -372,7 +253,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
 
         {/* Results Count Bar */}
         <div className="stitch-results-bar">
-          <span className="font-mono text-xs text-slate-gray">
+          <span className="text-xs text-slate-gray">
             {loading ? 'Searching...' : `Showing ${games.length} catalog entries`}
           </span>
         </div>
@@ -399,13 +280,11 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
           </div>
         ) : games.length === 0 && !hiddenExact ? (
           <div className="stitch-empty-discover-state">
-            <span className="material-symbols-outlined text-4xl text-slate-gray mb-2">search_off</span>
-            <h3 className="font-pixel text-xl font-bold text-pure-white">{error ? 'Catalog temporarily unavailable' : 'No games match your criteria'}</h3>
-            <p className="font-mono text-xs text-slate-gray mt-1">Try broadening your search keywords or resetting filters.</p>
-
+            <h3 className="text-xl font-bold text-pure-white">{error ? 'Catalog temporarily unavailable' : 'No games match your criteria'}</h3>
+            <p className="text-xs text-slate-gray mt-1">Try broadening your search keywords or resetting filters.</p>
             <button
               type="button"
-              className="btn btn--secondary mt-4 font-pixel"
+              className="btn btn--secondary mt-4"
               onClick={resetAllFilters}
             >
               Reset All Filters
@@ -415,7 +294,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
           <>
             <div className="stitch-discover-grid">
               {games.map((game) => (
-                <GameCard compact
+                <GameCard
                   key={game.id}
                   game={game}
                   rating={getRating ? getRating(game.id) : 0}
@@ -434,7 +313,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
               <div className="stitch-load-more-container">
                 <button
                   type="button"
-                  className="stitch-load-more-btn font-pixel"
+                  className="stitch-load-more-btn"
                   onClick={loadMore}
                   disabled={loadingMore}
                 >
@@ -446,7 +325,7 @@ export default function Discover({ user, toggleLike, isLiked, getRating, getGame
                   ) : (
                     <>
                       <span>Load More Games</span>
-                      <span className="material-symbols-outlined text-[16px]">expand_more</span>
+                      <ChevronDown size={16} />
                     </>
                   )}
                 </button>

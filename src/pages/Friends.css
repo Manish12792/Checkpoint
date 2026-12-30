@@ -4,7 +4,7 @@
 
 .stitch-friends-page {
   min-height: 100vh;
-  background: var(--bg-primary, #09090b);
+  background: var(--bg-primary);
   padding-bottom: 80px;
 }
 
@@ -15,7 +15,7 @@
 .stitch-friends-hero {
   padding: 48px 0 36px;
   background: var(--surface-base);
-  border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  border-bottom: 1px solid var(--surface-border);
 }
 
 .stitch-friends-hero-inner {
@@ -29,21 +29,21 @@
 
 .stitch-friends-hero-left {
   flex: 1;
-  min-width: 300px;
+  min-width:min(100%,300px);
 }
 
 .stitch-friends-eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-accent);
   letter-spacing: 0.1em;
-  text-transform: uppercase;
+
   margin-bottom: 8px;
 }
 
 .stitch-friends-title {
   font-size: 32px;
-  font-weight: 900;
-  color: var(--text-primary, #ffffff);
+  font-weight: 700;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
   line-height: 1.2;
   margin: 0;
@@ -58,10 +58,10 @@
 
 /* My UID Card */
 .stitch-my-uid-card {
-  width: 320px;
+  width: min(100%, 23rem);
   max-width: 100%;
-  background: var(--surface-card, rgba(255, 255, 255, 0.03));
-  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.12));
+  background: var(--surface-card);
+  border: 0;
   border-radius: var(--radius-md, 8px);
   padding: 16px 20px;
 }
@@ -70,17 +70,17 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--status-playing, #22c55e);
+  background: var(--status-playing);
 }
 
 .stitch-my-uid-value {
   font-size: 15px;
   font-weight: 700;
   color: var(--text-accent);
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--surface-container);
   padding: 6px 10px;
-  border-radius: 4px;
-  border: 1px solid rgba(225, 29, 72, 0.25);
+  border-radius: 6px;
+  border: 0;
   word-break: break-all;
 }
 
@@ -92,19 +92,20 @@
   justify-content: center;
   gap: 8px;
   padding: 8px 14px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  background: rgba(225, 29, 72, 0.15);
-  color: #ffffff;
-  border: 1px solid rgba(225, 29, 72, 0.35);
+  background: color-mix(in srgb, var(--gold) 15%, transparent);
+  color: var(--text-primary);
+  border: 0;
   border-radius: var(--radius-sm, 6px);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .stitch-copy-uid-btn:hover {
-  background: var(--arcade-crimson, #e11d48);
-  border-color: var(--arcade-crimson, #e11d48);
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-accent);
 }
 
 /* Search Box */
@@ -116,44 +117,44 @@
   position: relative;
   display: flex;
   align-items: center;
-  background: var(--surface-card, rgba(255, 255, 255, 0.04));
-  border: 1.5px solid var(--surface-border, rgba(255, 255, 255, 0.12));
+  background: var(--surface-card);
+  border: 0;
   border-radius: var(--radius-md, 8px);
   padding: 4px 16px;
   transition: all 0.2s ease;
 }
 
 .stitch-search-input-box:focus-within {
-  border-color: var(--arcade-crimson, #e11d48);
-  background: var(--surface-container, rgba(255, 255, 255, 0.06));
+  border-color: var(--gold);
+  background: var(--surface-container);
 }
 
 .friend-search-icon {
   flex: none;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary);
   margin-right: 12px;
 }
 
 .stitch-friend-search-input {
   min-width: 0;
   flex: 1;
-  background: #ffffff;
+  background: var(--surface-card);
   border: none;
   outline: none;
-  color: var(--text-primary, #ffffff);
+  color: var(--text-primary);
   font-size: 14px;
   padding: 12px 0;
 }
 
 .stitch-friend-search-input::placeholder {
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .stitch-search-clear-btn {
-  background: #ffffff;
+  background: var(--surface-card);
   border: none;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 4px;
   display: flex;
@@ -170,20 +171,20 @@
 }
 
 .stitch-quick-uid-tag {
-  background: var(--surface-card, rgba(255, 255, 255, 0.04));
-  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
-  border-radius: 4px;
-  color: var(--text-secondary, #94a3b8);
-  font-size: 11px;
+  background: var(--surface-card);
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
   padding: 3px 8px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .stitch-quick-uid-tag:hover {
-  background: rgba(225, 29, 72, 0.12);
-  border-color: rgba(225, 29, 72, 0.3);
-  color: var(--text-primary, #ffffff);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 30%, transparent);
+  color: var(--text-primary);
 }
 
 /* ==========================================================================
@@ -192,15 +193,15 @@
 
 .stitch-search-results-section {
   padding: 24px 0;
-  background: rgba(225, 29, 72, 0.02);
-  border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  background: color-mix(in srgb, var(--gold) 2%, transparent);
+  border-bottom: 1px solid var(--surface-border);
 }
 
 .stitch-close-search-btn {
-  background: #ffffff;
+  background: var(--surface-card);
   border: none;
   color: var(--text-accent);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -217,20 +218,18 @@
 }
 
 .stitch-user-card {
-  background: var(--bg-surface, #121217);
-  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  background: var(--bg-surface);
+  border: 0;
   border-radius: var(--radius-md, 8px);
   padding: 16px;
   transition: all 0.2s ease;
 }
 
 .stitch-user-card:hover {
-  border-color: rgba(225, 29, 72, 0.35);
+  border-color: color-mix(in srgb, var(--gold) 35%, transparent);
 }
 
-.stitch-user-card--featured {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(225, 29, 72, 0.03) 100%);
-}
+.stitch-user-card--featured { background:var(--surface-card); }
 
 .stitch-user-card-header {
   display: flex;
@@ -243,12 +242,12 @@
   height: 44px;
   border-radius: 50%;
   overflow: hidden;
-  background: #1e1e24;
+  background: var(--surface-base);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border: 0;
 }
 
 .stitch-user-card-avatar img {
@@ -258,17 +257,17 @@
 }
 
 .stitch-uid-badge {
-  background: rgba(225, 29, 72, 0.1);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
   color: var(--text-accent);
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   font-weight: 700;
 }
 
 .stitch-copy-mini-btn {
-  background: #ffffff;
+  background: var(--surface-card);
   border: none;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 2px;
   display: flex;
@@ -278,17 +277,17 @@
 }
 
 .stitch-copy-mini-btn:hover {
-  color: var(--text-primary, #ffffff);
+  color: var(--text-primary);
 }
 
 .stitch-top-game-pill {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--surface-container);
   padding: 5px 10px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  border: 0;
 }
 
 .stitch-user-card-footer {
@@ -299,8 +298,8 @@
 }
 
 .stitch-card-dossier-btn {
-  color: var(--text-secondary, #94a3b8);
-  font-size: 11px;
+  color: var(--text-secondary);
+  font-size: 12px;
   font-weight: 700;
   text-decoration: none;
   transition: color 0.15s;
@@ -315,30 +314,31 @@
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  background: var(--arcade-crimson, #e11d48);
-  color: #ffffff;
+  background: var(--gold);
+  color: var(--on-accent);
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .stitch-card-follow-btn:hover {
-  background: #f43f5e;
+  background: var(--gold-hover);
+  color: var(--on-accent);
 }
 
 .stitch-card-follow-btn--active {
-  background: rgba(34, 197, 94, 0.15);
-  color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.35);
+  background: color-mix(in srgb, var(--status-played) 15%, transparent);
+  color: var(--status-played);
+  border: 0;
 }
 
 .stitch-card-follow-btn--active:hover {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border-color: rgba(239, 68, 68, 0.35);
+  background: color-mix(in srgb, var(--notice) 15%, transparent);
+  color: var(--notice);
+  border-color: color-mix(in srgb, var(--notice) 35%, transparent);
 }
 
 /* ==========================================================================
@@ -347,10 +347,10 @@
 
 .stitch-friends-tabs-bar {
   position: sticky;
-  top: 60px;
+  top: var(--navbar-height);
   z-index: 30;
-  background: var(--bg-surface, #101015);
-  border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--surface-border);
   backdrop-filter: blur(12px);
 }
 
@@ -367,10 +367,10 @@
   align-items: center;
   gap: 8px;
   padding: 8px 18px;
-  background: #ffffff;
+  background: var(--surface-card);
   border: 1px solid transparent;
   border-radius: var(--radius-sm, 6px);
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -379,19 +379,20 @@
 }
 
 .stitch-main-tab-btn:hover {
-  color: var(--text-primary, #ffffff);
-  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
 }
 
 .stitch-main-tab-btn--active {
-  color: var(--text-primary, #ffffff);
-  background: var(--arcade-crimson, #e11d48);
-  border-color: var(--arcade-crimson, #e11d48);
+  color: var(--on-accent);
+  background: var(--gold);
+  border-color: var(--gold);
 }
 
+.stitch-main-tab-btn--active .stitch-tab-count { background:rgb(15 17 21 / 12%); }
 .stitch-tab-count {
-  font-size: 11px;
-  background: rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+  background: var(--surface-container);
   padding: 1px 6px;
   border-radius: 9999px;
 }
@@ -406,14 +407,14 @@
 
 .stitch-feed-layout {
   display: grid;
-  grid-template-columns: 1fr 300px;
+  grid-template-columns: minmax(0,1fr) 300px;
   gap: 28px;
   align-items: flex-start;
 }
 
 @media (max-width: 900px) {
   .stitch-feed-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
   }
 }
 
@@ -424,44 +425,20 @@
   gap: 16px;
   flex-wrap: wrap;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.06));
-  margin-bottom: 20px;
-}
-
-.stitch-pill-btn {
-  padding: 5px 12px;
-  font-size: 11px;
-  font-weight: 700;
-  background: var(--surface-card, rgba(255, 255, 255, 0.04));
-  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
-  color: var(--text-secondary, #94a3b8);
-  border-radius: 9999px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.stitch-pill-btn:hover {
-  color: var(--text-primary, #ffffff);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.stitch-pill-btn--active {
-  background: rgba(225, 29, 72, 0.15);
-  border-color: rgba(225, 29, 72, 0.4);
-  color: var(--text-accent);
+  margin-bottom: 12px;
 }
 
 /* Feed Stream Card */
 .stitch-feed-card {
-  background: var(--surface-card, rgba(255, 255, 255, 0.02));
-  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  background: var(--surface-card);
+  border: 0;
   border-radius: var(--radius-md, 8px);
   padding: 18px;
   transition: border-color 0.2s ease;
 }
 
 .stitch-feed-card:hover {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: color-mix(in srgb, var(--text-primary) 15%, transparent);
 }
 
 .stitch-feed-header {
@@ -484,11 +461,11 @@
   height: 34px;
   border-radius: 50%;
   overflow: hidden;
-  background: #1e1e24;
+  background: var(--surface-base);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 0;
   flex-shrink: 0;
 }
 
@@ -499,27 +476,27 @@
 }
 
 .stitch-feed-badge {
-  font-size: 9px;
+  font-size: 12px;
   padding: 3px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .stitch-feed-badge--review {
-  background: rgba(245, 158, 11, 0.15);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: color-mix(in srgb, var(--amber-rating) 15%, transparent);
+  color: var(--amber-rating);
+  border: 0;
 }
 
 .stitch-feed-badge--status {
-  background: rgba(34, 197, 94, 0.15);
-  color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  background: color-mix(in srgb, var(--status-played) 15%, transparent);
+  color: var(--status-played);
+  border: 0;
 }
 
 .stitch-feed-badge--playlist {
-  background: rgba(14, 165, 233, 0.15);
-  color: #38bdf8;
-  border: 1px solid rgba(14, 165, 233, 0.3);
+  background: color-mix(in srgb, var(--status-playing) 15%, transparent);
+  color: var(--status-playing);
+  border: 0;
 }
 
 .stitch-feed-body {
@@ -531,9 +508,9 @@
 .stitch-feed-game-poster {
   width: 72px;
   height: 96px;
-  border-radius: 4px;
+  border-radius: 6px;
   overflow: hidden;
-  background: #181820;
+  background: var(--surface-base);
   flex-shrink: 0;
   display: block;
 }
@@ -553,16 +530,16 @@
 }
 
 .stitch-side-widget {
-  background: var(--surface-card, rgba(255, 255, 255, 0.02));
-  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
+  background: var(--surface-card);
+  border: 0;
   border-radius: var(--radius-md, 8px);
   padding: 16px;
 }
 
 .stitch-side-link {
-  background: #ffffff;
+  background: var(--surface-card);
   border: none;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-accent);
   cursor: pointer;
 }
@@ -594,17 +571,17 @@
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   text-decoration: none;
   transition: background 0.15s ease;
 }
 
 .stitch-side-friend-row:hover {
-  background: var(--surface-container, rgba(255, 255, 255, 0.05));
+  background: var(--surface-container);
 }
 
 .stitch-tip-widget {
-  border-left: 3px solid var(--arcade-crimson, #e11d48);
+  border-left: 3px solid var(--gold);
 }
 
 .stitch-copy-uid-mini {
@@ -612,16 +589,17 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  font-size: 10px;
-  background: rgba(225, 29, 72, 0.15);
-  border: 1px solid rgba(225, 29, 72, 0.35);
-  color: #ffffff;
-  border-radius: 4px;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--gold) 15%, transparent);
+  border: 0;
+  color: var(--text-primary);
+  border-radius: 6px;
   cursor: pointer;
 }
 
 .stitch-copy-uid-mini:hover {
-  background: var(--arcade-crimson, #e11d48);
+  background: var(--gold);
+  color: var(--on-accent);
 }
 
 .stitch-empty-feed-box,
@@ -632,45 +610,7 @@
   justify-content: center;
   padding: 48px 20px;
   text-align: center;
-  background: var(--surface-card, rgba(255, 255, 255, 0.02));
-  border: 1px dashed var(--surface-border, rgba(255, 255, 255, 0.1));
+  background: var(--surface-card);
+  border: 0;
   border-radius: var(--radius-md, 8px);
-}
-
-/* Light Theme Overrides */
-.light-theme .stitch-friends-page {
-  background: #f8fafc;
-}
-
-.light-theme .stitch-friends-hero {
-  background: var(--surface-base);
-  border-color: #e2e8f0;
-}
-
-.light-theme .stitch-friends-title {
-  color: #0f172a;
-}
-
-.light-theme .stitch-my-uid-card,
-.light-theme .stitch-user-card,
-.light-theme .stitch-feed-card,
-.light-theme .stitch-side-widget,
-.light-theme .stitch-empty-feed-box,
-.light-theme .stitch-empty-notice {
-  background: #ffffff;
-  border-color: #cbd5e1;
-}
-
-.light-theme .stitch-friends-tabs-bar {
-  background: #ffffff;
-  border-color: #e2e8f0;
-}
-
-.light-theme .stitch-search-input-box {
-  background: #ffffff;
-  border-color: #cbd5e1;
-}
-
-.light-theme .stitch-friend-search-input {
-  color: #0f172a;
 }

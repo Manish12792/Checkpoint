@@ -1,3 +1,4 @@
+import { AVATAR_COLORS } from '../utils/avatarColors.js';
 import { formatRating } from '../utils/rating.js';
 import { db } from '../config/firebase';
 import { 
@@ -283,7 +284,7 @@ export async function getArchivistProfileAndArchive(uid) {
         gameName: r.gameName,
         gameImage: r.gameImage,
         timestamp: new Date(r.createdAt || Date.now()),
-        title: `Wrote Critique (★ ${formatRating(r.rating)})`
+        title: `Reviewed (${formatRating(r.rating)}/5)`
       });
     }
   });
@@ -580,7 +581,7 @@ export async function getFriendsCombinedFeed(followingMap) {
               userUid: data.uid,
               username: data.username,
               userAvatar: data.avatar || data.pfp || '',
-              userAvatarColor: data.avatarColor || 'linear-gradient(135deg, #8b5cf6, #ec4899)'
+              userAvatarColor: data.avatarColor || AVATAR_COLORS[0]
             });
           });
         }

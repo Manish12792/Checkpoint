@@ -73,14 +73,14 @@ function ListGames({path,owner,name,user,archive,picking,setPicking,destination,
       onAdd={game=>{const entry=listEntry(game);return setDoc(doc(db,path,entry.gameId),entry);}}/>}
     {loading ? 'Loading games...' : error || (!rows.length && 'No games yet.')}
     {!!rows.length && <div className="list-cover-grid">{rows.map(row=><div className="list-cover-card" key={row.id}>
-      <Link to={'/game/'+row.id}><GamePoster game={row} sizes="104px" className="list-cover-image"/><span>{row.gameName}</span></Link>
+      <Link to={'/game/'+row.id}><GamePoster game={row} sizes="104px" className="list-cover-image"/><span title={row.gameName}>{row.gameName}</span></Link>
       {owner && <button className="btn" aria-label={'Remove '+row.gameName} onClick={()=>deleteDoc(doc(db,path,row.id)).catch(()=>setFailure('Could not remove game.'))}>Remove</button>}
     </div>)}</div>}
     {moreButton}{failure && <p role="alert">{failure}</p>}
   </div>;
 }
 
-export function GameLists({uid,manage=false,game,onAdded,user,archive=[]}) {
+export function GameLists({uid,manage=false,filter="",game,onAdded,user,archive=[]}) {
   const path='users/'+uid+'/gameLists';
   const {rows,loading,error,retry,moreButton}=useRows(path);
   const [name,setName]=useState('');
@@ -108,9 +108,10 @@ export function GameLists({uid,manage=false,game,onAdded,user,archive=[]}) {
     } catch (err) {setFailure(listError(err,'save this list'));}
     finally {pending.current=false;setBusy(false);}
   }
+  const matches = rows.filter(row => row.name?.toLowerCase().includes(filter.trim().toLowerCase()));
   const profileView=!manage && !game;
   return <section className={'custom-lists glass-card'+(profileView ? ' profile-game-lists' : '')}>
-    <h2 className="font-pixel">{game ? 'Add to list' : manage ? (!loading && !error && !rows.length ? 'Create your first list' : 'Create a list') : 'Game lists'}</h2>
+    <h2>{game ? 'Add to list' : manage ? (!loading && !error && !rows.length ? 'Create your first list' : 'Create a list') : 'Game lists'}</h2>
     {game && <p>{game.name || game.gameName}</p>}
     {manage && !game && !loading && !error && !rows.length &&
       <p>No lists yet. Give your first list a name to get started.</p>}
@@ -121,11 +122,12 @@ export function GameLists({uid,manage=false,game,onAdded,user,archive=[]}) {
     {loading ? 'Loading lists...' : error ? <div className="list-load-error" role="status">
       <span>{error}</span><button type="button" className="btn" onClick={retry}>Retry</button>
     </div> : !rows.length && (!manage || game) && 'No lists yet.'}
-    {rows.map(list=><div key={list.id}>
+    {!loading && !error && filter && !matches.length && <p>No matches in the loaded lists.</p>}
+    {matches.map(list=><div key={list.id}>
       <button className="custom-list-choice" aria-expanded={game ? undefined : open===list.id} disabled={busy} onClick={()=>game ? save(list) : setOpen(open===list.id?'':list.id)}>
         {profileView && <span className="list-library-mark"><LibraryBig size={21} aria-hidden="true"/></span>}
         <span>{list.name}</span>
-        {profileView && <ChevronDown size={17} className="list-expand-icon" aria-hidden="true"/>}
+        {!game && <ChevronDown size={17} className="list-expand-icon" aria-hidden="true"/>}
         {game && <Plus size={16} aria-hidden="true"/>}</button>
       {!game && open===list.id && <ListGames key={list.id} path={path+'/'+list.id+'/games'} owner={manage} name={list.name} user={user} archive={archive}
         share={<ShareList uid={uid} listId={list.id}/>} picking={picking} setPicking={setPicking} destination={<div className="list-destination">
@@ -145,7 +147,7 @@ export function AddToList({game,compact=false}) {
   return <>
     <button type="button" className={compact?'stitch-card-dock-btn':'list-action-button'} aria-haspopup="dialog" aria-label="Add to list" title={notice || 'Add to list'}
       onClick={()=>{setOpen(true);dialog.current.showModal();}}>
-      {compact ? <span className="material-symbols-outlined">playlist_add</span> : <><ListPlus size={18}/> Add to list <ChevronDown size={14}/></>}
+      {compact ? <ListPlus size={16} aria-hidden="true" /> : <><ListPlus size={18}/> Add to list <ChevronDown size={14}/></>}
     </button>
     <dialog ref={dialog} className="custom-list-dialog" aria-label="Add game to list" onClose={()=>setOpen(false)}>
       <button className="list-dialog-close" aria-label="Close" onClick={()=>dialog.current.close()}><X size={18}/></button>

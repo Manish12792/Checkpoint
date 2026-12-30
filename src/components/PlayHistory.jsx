@@ -35,7 +35,7 @@ export function LogPlay({uid,game,playedBefore,onRequireAuth}) {
     finally {saving.current=false;setBusy(false);}
   }
   return <>
-    <button className="stitch-detail-write-btn font-pixel" onClick={()=>{
+    <button className="stitch-detail-write-btn" onClick={()=>{
       if (!onRequireAuth()) return;
       setPrevious(null);setError('');setMessage('');setOpen(true);dialog.current.showModal();
     }}>Log a play</button>
@@ -43,7 +43,7 @@ export function LogPlay({uid,game,playedBefore,onRequireAuth}) {
     <dialog ref={dialog} className="custom-list-dialog" aria-label="Log a play" onClose={()=>setOpen(false)}
       onCancel={e=>{if (busy) e.preventDefault();}}>
       <form className="custom-lists" onSubmit={save}>
-        <h2 className="font-pixel">Log a play</h2><p>{game.name}</p>
+        <h2>Log a play</h2><p>{game.name}</p>
         <label><input type="checkbox" checked={replay} onChange={e=>setPrevious(e.target.checked)} /> Previously played (replay)</label>
         {error && <p role="alert">{error}</p>}
         <button className="btn btn--primary" disabled={busy}>{busy ? 'Saving...' : 'Save play'}</button>
@@ -61,7 +61,7 @@ export function PlayHistory({uid}) {
     snapshot=>{setError(false);setRows(snapshot.docs.map(d=>({...d.data({serverTimestamps:'estimate'}),id:d.id})));},
     ()=>setError(true)),[uid,count]);
   return <section className="custom-lists glass-card">
-    <h2 className="font-pixel">Play history</h2>
+    <h2>Play history</h2>
     {error ? <p role="alert">Could not load play history.</p> : !rows ? 'Loading plays...' : !rows.length ? 'No plays logged yet.' :
       rows.slice(0,count).map(row=><div className="custom-list-row" key={row.id}>
         <strong>{row.replay ? 'Replayed' : 'Played'}</strong>

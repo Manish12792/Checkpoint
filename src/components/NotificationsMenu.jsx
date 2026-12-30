@@ -1,4 +1,5 @@
 import ProfileAvatar from '../components/ProfileAvatar';
+import { UserPlus, PenLine, Check, ArrowRight, Bell } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './NotificationsMenu.css';
@@ -56,12 +57,12 @@ export function NotificationsMenu({
         className={`stitch-notif-btn ${isOpen ? 'stitch-notif-btn--active' : ''}`}
         onClick={() => setIsOpen(!isOpen)}
         title="Friends & Activity Notifications"
-        aria-label="Notifications"
+        aria-label="Notifications" aria-expanded={isOpen}
         id="nav-notifications-btn"
       >
-        <span className="material-symbols-outlined stitch-notif-icon">notifications</span>
+        <Bell size={18} className="stitch-notif-icon" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="stitch-notif-badge font-retro-badge" id="notif-unread-count">
+          <span className="stitch-notif-badge" id="notif-unread-count">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -73,19 +74,18 @@ export function NotificationsMenu({
           {/* Header */}
           <div className="stitch-notif-header">
             <div className="flex items-center gap-2">
-              <span className="font-pixel text-sm text-pure-white font-bold">Notifications</span>
+              <span className="text-sm text-pure-white font-bold">Notifications</span>
               {unreadCount > 0 && (
-                <span className="font-retro-badge bg-arcade-crimson/20 text-arcade-crimson text-[9px] px-1.5 py-0.5 rounded">
+                <span className="bg-accent/20 text-accent text-[9px] px-1.5 py-0.5 rounded">
                   {unreadCount} NEW
                 </span>
               )}
             </div>
-
             <div className="stitch-notif-header-actions">
               {unreadCount > 0 && (
                 <button
                   type="button"
-                  className="stitch-notif-text-btn font-mono"
+                  className="stitch-notif-text-btn"
                   onClick={onMarkAllRead}
                   title="Mark all as read"
                 >
@@ -95,7 +95,7 @@ export function NotificationsMenu({
               {notifications.length > 0 && (
                 <button
                   type="button"
-                  className="stitch-notif-text-btn font-mono text-slate-gray hover:text-arcade-crimson"
+                  className="stitch-notif-text-btn text-slate-gray hover:text-accent"
                   onClick={onClearAll}
                   title="Clear all notifications"
                 >
@@ -109,17 +109,16 @@ export function NotificationsMenu({
           <div className="stitch-notif-list custom-scrollbar">
             {notifications.length === 0 ? (
               <div className="stitch-notif-empty">
-                <span className="material-symbols-outlined text-3xl text-slate-gray mb-1">notifications_off</span>
-                <p className="font-pixel text-xs text-pure-white">All caught up!</p>
-                <p className="font-mono text-[11px] text-slate-gray mt-1">
+                <p className="text-xs text-pure-white">All caught up!</p>
+                <p className="text-[11px] text-slate-gray mt-1">
                   When friends follow you or log activity, notifications appear here.
                 </p>
                 <Link
                   to="/friends"
-                  className="stitch-notif-find-btn font-pixel"
+                  className="stitch-notif-find-btn"
                   onClick={() => setIsOpen(false)}
                 >
-                  Find Friends by UID →
+                  Find Friends
                 </Link>
               </div>
             ) : (
@@ -135,26 +134,24 @@ export function NotificationsMenu({
                     {/* User Avatar */}
                     <div className="stitch-notif-avatar-col">
                       <div className="stitch-notif-avatar">
-                        <ProfileAvatar uid={notif.fromUid} name={notif.fromUsername} saved={notif.fromAvatar} initialClassName="font-pixel text-xs" />
+                        <ProfileAvatar uid={notif.fromUid} name={notif.fromUsername} saved={notif.fromAvatar} initialClassName="text-xs" />
                       </div>
-                      <span className={`stitch-notif-type-icon ${notif.type === 'follow' ? 'bg-status-playing' : 'bg-arcade-crimson'}`}>
-                        <span className="material-symbols-outlined text-[10px] text-pure-white">
-                          {notif.type === 'follow' ? 'person_add' : 'rate_review'}
-                        </span>
+                      <span className={`stitch-notif-type-icon ${notif.type === 'follow' ? 'bg-status-playing' : 'bg-accent'}`}>
+                        {notif.type === 'follow' ? <UserPlus size={12} /> : <PenLine size={12} />}
                       </span>
                     </div>
 
                     {/* Content */}
                     <div className="stitch-notif-content">
                       <div className="stitch-notif-title-row">
-                        <span className="font-pixel text-xs font-bold text-pure-white">
+                        <span className="text-xs font-bold text-pure-white">
                           {notif.fromUsername}
                         </span>
-                        <span className="font-mono text-[10px] text-slate-gray">
+                        <span className="text-[10px] text-slate-gray">
                           {formatTime(notif.createdAt)}
                         </span>
                       </div>
-                      <p className="stitch-notif-msg font-mono text-[11px]">
+                      <p className="stitch-notif-msg text-[11px]">
                         {notif.message}
                       </p>
 
@@ -163,12 +160,10 @@ export function NotificationsMenu({
                         <div className="stitch-notif-action-row" onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
-                            className={`stitch-notif-follow-btn font-pixel ${followingThisUser ? 'stitch-notif-follow-btn--active' : ''}`}
+                            className={`stitch-notif-follow-btn ${followingThisUser ? 'stitch-notif-follow-btn--active' : ''}`}
                             onClick={() => onFollowBack({ uid: notif.fromUid, username: notif.fromUsername, avatar: notif.fromAvatar })}
                           >
-                            <span className="material-symbols-outlined text-[12px]">
-                              {followingThisUser ? 'check' : 'person_add'}
-                            </span>
+                            {followingThisUser ? <Check size={14} /> : <UserPlus size={14} />}
                             <span>{followingThisUser ? 'Following' : 'Follow Back'}</span>
                           </button>
                         </div>
@@ -187,11 +182,11 @@ export function NotificationsMenu({
           <div className="stitch-notif-footer">
             <Link
               to="/friends"
-              className="stitch-notif-view-all font-pixel"
+              className="stitch-notif-view-all"
               onClick={() => setIsOpen(false)}
             >
-              <span>Archivist Hub & Friends Feed</span>
-              <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+              <span>Friends & Activity</span>
+              <ArrowRight size={15} />
             </Link>
           </div>
         </div>

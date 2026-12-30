@@ -1,6 +1,5 @@
 /* ============================================================
    Stitch Onboarding & Auth Screen Styles
-   Supports Checkpoint Dark Mode & Neo-Arcade Light Paper Edition
    ============================================================ */
 
 .onboarding-page {
@@ -14,36 +13,25 @@
   background: var(--surface-base);
 }
 
-.light-theme .onboarding-page {
-  background: #f8fafc;
+.onboarding-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 30%, var(--surface-base)),
+    url('/checkpoint-valley.jpg') center / cover;
+  opacity: .65;
 }
 
 .onboarding-card {
   position: relative;
   z-index: 1;
-  background: var(--surface-card, #121316);
-  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.1));
+  background: var(--surface-card);
+  border: 0;
   border-radius: var(--radius-md, 8px);
-  padding: 36px 32px;
+  padding: clamp(1.1rem, 5vw, 2.15rem);
   width: 100%;
   max-width: 440px;
   text-align: center;
-}
-
-.light-theme .onboarding-card {
-  background: #ffffff;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-}
-
-.onboarding-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--arcade-crimson), var(--wine-crimson, #ff0055), var(--arcade-crimson));
 }
 
 .onboarding-logo {
@@ -53,13 +41,7 @@
   margin-bottom: 24px;
 }
 
-.onboarding-logo-img {
-  height: 52px;
-  width: auto;
-  max-width: 220px;
-  object-fit: contain;
-  display: block;
-}
+.onboarding-logo .checkpoint-logo { font-size:1.6rem; }
 
 /* Steps progress for multi-step signup */
 .onboarding-steps {
@@ -74,19 +56,19 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--surface-border, rgba(255, 255, 255, 0.2));
+  background: var(--surface-border);
   transition: all 0.3s ease;
 }
 
 .onboarding-step-dot.active {
-  background: var(--arcade-crimson);
+  background: var(--gold);
   transform: scale(1.2);
 }
 
 .onboarding-step-line {
   width: 36px;
   height: 2px;
-  background: var(--surface-border, rgba(255, 255, 255, 0.2));
+  background: var(--surface-border);
 }
 
 /* Title & Subtitle */
@@ -94,23 +76,16 @@
 .onboarding-title {
   font-size: 1.6rem;
   font-weight: 700;
-  color: var(--pure-white, #ffffff);
+  color: var(--pure-white);
   margin-bottom: 6px;
-  font-family: var(--font-pixel);
   letter-spacing: 0.02em;
-}
-
-.light-theme .onboarding-heading,
-.light-theme .onboarding-title {
-  color: #0d0d0d;
 }
 
 .onboarding-subtext,
 .onboarding-subtitle {
   font-size: 0.88rem;
-  color: var(--slate-gray, #94a3b8);
+  color: var(--slate-gray);
   margin-bottom: 24px;
-  font-family: var(--font-body);
 }
 
 /* Input Fields */
@@ -128,44 +103,34 @@
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-family: var(--font-mono);
+
+  letter-spacing: .01em;
 }
 
 .onboarding-input {
   width: 100%;
   padding: 12px 14px;
-  background: var(--surface-base, #0a0a0c);
-  border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.15));
+  background: var(--surface-base);
+  border: 0;
   border-radius: var(--radius-sm, 6px);
-  color: var(--pure-white, #ffffff);
+  color: var(--pure-white);
   font-size: 0.95rem;
-  font-family: var(--font-body);
   transition: border-color 0.2s ease;
   box-sizing: border-box;
 }
 
 .onboarding-input:focus {
-  border-color: var(--arcade-crimson);
+  border-color: var(--gold);
   outline: none;
 }
 
-.light-theme .onboarding-input {
-  background: #f8fafc;
-  color: #0d0d0d;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-}
-
 .onboarding-error {
-  color: #ef4444;
+  color: var(--notice);
   font-size: 0.82rem;
-  font-family: var(--font-mono);
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: color-mix(in srgb, var(--notice) 10%, transparent);
+  border: 0;
   padding: 8px 12px;
-  border-radius: 4px;
+  border-radius: 6px;
   margin: 12px 0;
   text-align: left;
   line-height: 1.4;
@@ -181,7 +146,6 @@
   gap: 8px;
   padding: 12px 16px;
   font-size: 1rem;
-  font-family: var(--font-pixel);
   cursor: pointer;
   border: none;
   border-radius: var(--radius-sm, 4px);
@@ -198,36 +162,29 @@
   align-items: center;
   text-align: center;
   margin: 22px 0 16px;
-  color: var(--slate-gray, #64748b);
+  color: var(--slate-gray);
 }
 
 .onboarding-divider::before,
 .onboarding-divider::after {
   content: '';
   flex: 1;
-  border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.12));
+  border-bottom: 1px solid var(--surface-border);
 }
 
 .onboarding-divider span {
   padding: 0 14px;
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--slate-gray, #94a3b8);
-  font-family: var(--font-mono);
-}
 
-.light-theme .onboarding-divider::before,
-.light-theme .onboarding-divider::after {
-  border-bottom: 2px solid #e2e8f0;
+  letter-spacing: 0.12em;
+  color: var(--slate-gray);
 }
 
 /* Bottom switch prompt */
 .onboarding-switch {
   margin: 0;
   font-size: 0.9rem;
-  color: var(--slate-gray, #94a3b8);
-  font-family: var(--font-body);
+  color: var(--slate-gray);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -240,7 +197,6 @@
   color: var(--text-accent);
   font-weight: 700;
   cursor: pointer;
-  font-family: var(--font-pixel);
   font-size: 0.9rem;
   padding: 0;
   transition: all 0.2s ease;
@@ -249,10 +205,6 @@
 .onboarding-switch-btn:hover {
   text-decoration: underline;
   opacity: 0.85;
-}
-
-.light-theme .onboarding-switch {
-  color: #64748b;
 }
 
 /* Avatar Preview and Grid */
@@ -273,18 +225,13 @@
   justify-content: center;
   font-size: 2rem;
   font-weight: 700;
-  color: white;
-  border: 3px solid rgba(255, 255, 255, 0.2);
+  color: var(--paper);
+  border: 0;
 }
 
 .onboarding-avatar-name {
-  font-family: var(--font-pixel);
   font-size: 1rem;
-  color: var(--pure-white, #ffffff);
-}
-
-.light-theme .onboarding-avatar-name {
-  color: #0d0d0d;
+  color: var(--pure-white);
 }
 
 .onboarding-color-grid {
@@ -314,7 +261,7 @@
 .onboarding-back {
   background: none;
   border: none;
-  color: var(--slate-gray, #94a3b8);
+  color: var(--slate-gray);
   font-size: 0.85rem;
   cursor: pointer;
   margin-top: 14px;
@@ -322,9 +269,5 @@
 }
 
 .onboarding-back:hover {
-  color: var(--pure-white, #ffffff);
-}
-
-.light-theme .onboarding-back:hover {
-  color: #0d0d0d;
+  color: var(--pure-white);
 }

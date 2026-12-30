@@ -1,5 +1,7 @@
+import { GameScore, MetacriticScore } from './CatalogScores';
 import { AddToList } from './GameLists';
 import { memo } from 'react';
+import { Play, Bookmark, Heart } from 'lucide-react';
 import GamePoster from './GamePoster';
 import { Link } from 'react-router-dom';
 import './GameCard.css';
@@ -13,7 +15,6 @@ function GameCard({
   onStatusChange,
   onPlaylistToggle,
   isInPlaylist,
-  compact = false,
   showRating = true
 }) {
   const imageUrl = game.background_image || game.gameImage || null;
@@ -21,19 +22,18 @@ function GameCard({
   const name = game.name || game.gameName;
   const id = game.id || game.gameId;
   const year = game.released?.split('-')[0];
-  const developer = game.developers?.[0]?.name;
-  const genres = game.genres?.map((g) => g.name || g).slice(0, 2);
-  const displayRating = rating > 0 ? rating.toFixed(1) : (game.rating ? Number(game.rating).toFixed(1) : null);
+  const genre = game.genres?.[0];
+  const category = genre?.name || genre || game.developers?.[0]?.name;
 
   const getStatusBadge = () => {
     if (status === 'playing') {
-      return <span className="font-retro-badge text-status-playing text-[8px] font-bold">Playing</span>;
+      return <span className="text-status-playing font-bold">Playing</span>;
     }
     if (status === 'played') {
-      return <span className="font-retro-badge text-status-played text-[8px] font-bold">Played</span>;
+      return <span className="text-status-played font-bold">Played</span>;
     }
     if (status === 'want-to-play' || isInPlaylist) {
-      return <span className="font-retro-badge text-arcade-crimson text-[8px] font-bold">Want</span>;
+      return <span className="text-accent font-bold">Saved</span>;
     }
     return null;
   };
@@ -53,10 +53,7 @@ function GameCard({
         aria-pressed={bookmarked}
         title={bookmarked ? "In Playlist" : "Add to Playlist"}
       >
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path d="M5 3h14v18l-7-4-7 4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-          <path className="stitch-bookmark-fill" d="M5 3h14v18l-7-4-7 4z" fill="currentColor" />
-        </svg>
+        <Bookmark size={16} fill={bookmarked ? "currentColor" : "none"} aria-hidden="true" />
       </button>
 
       {/* Playing Status */}
@@ -71,9 +68,8 @@ function GameCard({
         aria-pressed={status === 'playing'}
         title={status === 'playing' ? "Remove from Currently Playing" : "Mark as Playing"}
       >
-        <span className="material-symbols-outlined text-[15px]">sports_esports</span>
+        <Play size={16} aria-hidden="true" />
       </button>
-
       <AddToList compact game={game} />
       {/* Like Heart */}
       <button
@@ -87,80 +83,36 @@ function GameCard({
         aria-pressed={!!isLiked}
         title={isLiked ? "Unlike" : "Like"}
       >
-        <span className="material-symbols-outlined text-[15px]" style={isLiked ? { fontVariationSettings: "'FILL' 1" } : {}}>
-          {isLiked ? 'favorite' : 'favorite_border'}
-        </span>
+        <Heart size={16} fill={isLiked ? 'currentColor' : 'none'} aria-hidden="true" />
       </button>
     </div>
   );
 
   return (
-    <div className={`stitch-game-card group${compact ? ' catalog-row' : ''}`}>
+    <div className="stitch-game-card">
       {/* 3:4 Image Wrapper */}
       <div className="stitch-card-image-wrapper aspect-[3/4]">
         <Link to={`/game/${id}`} className="stitch-card-image-link">
           <GamePoster game={game} alt={name} className="stitch-card-image" loading="lazy" />
-          <div className="stitch-card-scrim"></div>
         </Link>
 
-        {/* Metacritic Pill Top-Right */}
-        {game.metacritic ? (
-          <div
-            className={`stitch-card-metacritic font-retro-badge ${
-              game.metacritic >= 75
-                ? 'stitch-metacritic--high'
-                : game.metacritic >= 50
-                ? 'stitch-metacritic--med'
-                : 'stitch-metacritic--low'
-            }`}
-            title={`Metacritic: ${game.metacritic}`}
-          >
-            {game.metacritic}
-          </div>
-        ) : null}
-
-        {/* Year Pill Top-Left (if no Metacritic or alongside) */}
-        {year && !game.metacritic && (
-          <div className="stitch-card-year font-mono text-[9px]">
-            {year}
-          </div>
-        )}
-
-        {!compact && actions}
+        <MetacriticScore score={game.metacritic} />
+        {actions}
       </div>
 
-      {/* Card Info Details */}
-      <div className="stitch-card-details">
-        <div>
-          <Link to={`/game/${id}`} className="stitch-card-title-link">
-            <h3 className="stitch-card-title font-pixel" title={name}>
-              {name}
-            </h3>
-          </Link>
-          <div className="stitch-card-sub font-mono">
-            {developer ? `${developer} • ` : ''}{genres && genres.length > 0 ? genres[0] : 'Game'}{year ? ` • ${year}` : ''}
-          </div>
+      <div className="stitch-card-body">
+        <Link to={`/game/${id}`} className="stitch-card-title-link">
+          <h3 className="stitch-card-title" title={name}>{name}</h3>
+        </Link>
+        <div className="stitch-card-sub">
+          {category && <span className="truncate" title={category}>{category}</span>}
+          {year && <span>{category && ' · '}{year}</span>}
         </div>
-
-        {/* Footer with Rating and Status */}
         <div className="stitch-card-footer">
-          {displayRating && showRating ? (
-            <div className="stitch-card-rating">
-              <span className="material-symbols-outlined text-[13px] text-amber-rating" style={{ fontVariationSettings: "'FILL' 1" }}>
-                star
-              </span>
-              <span className="font-retro-badge text-[9px]">{displayRating} {rating > 0 ? '· You' : '· ' + game.ratingSource}</span>
-            </div>
-          ) : (
-            <div className="stitch-card-rating">
-              <span className="font-mono text-[10px] text-slate-gray">Unrated</span>
-            </div>
-          )}
-
+          {showRating && <GameScore game={game} personalRating={rating} />}
           {getStatusBadge()}
         </div>
       </div>
-      {compact && actions}
     </div>
   );
 }

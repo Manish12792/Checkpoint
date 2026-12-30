@@ -1,3 +1,4 @@
+import { AVATAR_COLORS } from '../utils/avatarColors.js';
 import { 
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword, 
@@ -254,7 +255,7 @@ export async function loginUser(email, password, rememberMe) {
         username: user.displayName || user.email?.split('@')[0] || 'Gamer',
         birthDate: '',
         showMatureContent: false,
-        avatarColor: 'linear-gradient(135deg, #8b5cf6, #ec4899)',
+        avatarColor: AVATAR_COLORS[0],
         avatar: user.photoURL || '',
         pfp: user.photoURL || '',
         createdAt: new Date().toISOString()
@@ -322,7 +323,7 @@ export async function getUserProfile(uid) {
       email: auth.currentUser.email,
       username: uname,
       usernameLower: uname.trim().toLowerCase(),
-      avatarColor: 'linear-gradient(135deg, #8b5cf6, #ec4899)',
+      avatarColor: AVATAR_COLORS[0],
       avatar: auth.currentUser.photoURL || '',
       pfp: '',
       showMatureContent: false,

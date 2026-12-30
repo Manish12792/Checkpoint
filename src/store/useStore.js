@@ -1,3 +1,4 @@
+import { AVATAR_COLORS } from '../utils/avatarColors.js';
 import { archiveView, gameId, idVersion, resolveIds, subscribeIds } from '../api/gameIds';
 import { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { auth } from '../config/firebase';
@@ -32,7 +33,7 @@ export function useUser() {
               uid: firebaseUser.uid,
               email: firebaseUser.email,
               username: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Gamer',
-              avatarColor: 'linear-gradient(135deg, #8b5cf6, #ec4899)',
+              avatarColor: AVATAR_COLORS[0],
               createdAt: new Date().toISOString()
             };
           }
@@ -44,7 +45,7 @@ export function useUser() {
             uid: firebaseUser.uid,
             email: firebaseUser.email,
             username: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Gamer',
-            avatarColor: 'linear-gradient(135deg, #8b5cf6, #ec4899)',
+            avatarColor: AVATAR_COLORS[0],
             createdAt: new Date().toISOString()
           };
           setUser(fallback);

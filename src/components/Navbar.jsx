@@ -1,9 +1,12 @@
+import { MetacriticScore } from './CatalogScores';
 import { filterMatureGames } from '../utils/age';
+import CheckpointLogo from './CheckpointLogo';
 import GamePoster from './GamePoster';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { searchGames } from '../api/games';
 import NotificationsMenu from './NotificationsMenu';
+import { ArrowRight, User, Users, Bookmark, Settings, Menu, Moon, Plus, Search, Sun, X } from 'lucide-react';
 import './Navbar.css';
 
 export default function Navbar({
@@ -37,6 +40,26 @@ export default function Navbar({
   const isReviewsActive = location.pathname === '/profile' && profileTab === 'reviews';
   const isProfileActive = location.pathname.startsWith('/profile') && !isPlaylistsActive && !isReviewsActive;
 
+  const links = [
+    ['Home', '/', isHomeActive],
+    ['Discover', '/discover', isDiscoverActive],
+    ['Lists', '/lists', location.pathname.startsWith('/lists')],
+    ['Friends', '/friends', isFriendsActive],
+    ['Playlists', '/profile?tab=playlist', isPlaylistsActive],
+    ['Reviews', '/profile?tab=reviews', isReviewsActive],
+  ];
+
+  function navigationLinks(mobile = false) {
+    const base = mobile ? 'stitch-mobile-link' : 'stitch-nav-link';
+    return links.map(([label, to, active]) => (
+      <Link key={to} to={to} id={mobile ? undefined : 'nav-' + label.toLowerCase()}
+        aria-current={active ? 'page' : undefined} className={base}
+        onClick={() => setShowMobileMenu(false)}>
+        {label}
+      </Link>
+    ));
+  }
+
   const [isLightMode, setIsLightMode] = useState(false);
 
   useEffect(() => {
@@ -55,7 +78,7 @@ export default function Navbar({
     }
   };
 
-  // Debounced search using real RAWG API
+  // Debounced catalog suggestions
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -76,7 +99,6 @@ export default function Navbar({
         const data = await searchGames(query, 1, 6, controller.signal);
         if (controller.signal.aborted) return;
         setResults(filterMatureGames(data.results,user));
-        setShowResults(true);
       } catch {
         if (!controller.signal.aborted) setSearchError(true);
       } finally {
@@ -86,6 +108,12 @@ export default function Navbar({
 
     return () => { controller.abort(); clearTimeout(debounceRef.current); };
   }, [query,user]);
+
+  useEffect(() => {
+    setShowMobileMenu(false);
+    setShowUserMenu(false);
+    setShowResults(false);
+  }, [location]);
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -126,38 +154,36 @@ export default function Navbar({
 
   return (
     <header className="stitch-header">
-      <div className="stitch-navbar-inner max-w-container mx-auto flex items-center justify-between">
+      <div className="container stitch-navbar-inner">
         {/* Brand & Search Cluster */}
         <div className="stitch-nav-left">
           {/* Brand Logo */}
           <Link to="/" className="stitch-brand-logo" id="nav-logo" title="Checkpoint">
-            <img
-              src={isLightMode ? "/logo_light.svg" : "/logo_dark.svg"}
-              alt="Checkpoint"
-              className="stitch-brand-logo-img"
-            />
+            <CheckpointLogo />
           </Link>
 
           {/* Global Search Bar with Autocomplete */}
           <div className="stitch-search-container" ref={searchRef}>
             <form onSubmit={handleSearchSubmit} className="stitch-search-form">
-              <span className="material-symbols-outlined stitch-search-icon">search</span>
+              <Search size={16} className="stitch-search-icon" aria-hidden="true" />
               <input
                 id="game-search-input"
                 type="text"
                 className="stitch-search-input"
-                placeholder="search"
+                placeholder="Search games, lists, users..."
+                aria-label="Search games, lists, users..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => results.length > 0 && setShowResults(true)}
+                onKeyDown={event => { if (event.key === "Escape") setShowResults(false); }}
+                onFocus={() => query.trim().length >= 2 && setShowResults(true)}
               />
               {query && (
                 <button
                   type="button"
-                  className="stitch-search-clear"
+                  aria-label="Clear search" className="stitch-search-clear"
                   onClick={() => { setQuery(''); setResults([]); setShowResults(false); }}
                 >
-                  <span className="material-symbols-outlined text-[16px]">close</span>
+                  <X size={16} />
                 </button>
               )}
             </form>
@@ -166,10 +192,8 @@ export default function Navbar({
             {showResults && (
               <div className="stitch-search-dropdown" id="search-dropdown">
                 <div className="stitch-search-dropdown-header">
-                  <span className="font-retro-badge text-[9px] text-slate-gray tracking-wider">CATALOG MATCHES</span>
-                  <span className="font-mono text-slate-gray text-[10px]">ESC TO CLOSE</span>
+                  <span className="text-[9px] text-slate-gray tracking-wider">Games</span>
                 </div>
-
                 <div className="stitch-search-results-list">
                   {searching ? (
                     <div className="stitch-search-empty">Searching the catalog...</div>
@@ -187,36 +211,25 @@ export default function Navbar({
                           <GamePoster sizes="48px" game={game} alt={game.name} />
                         </div>
                         <div className="stitch-search-result-info">
-                          <div className="stitch-search-result-name font-pixel">{game.name}</div>
-                          <div className="stitch-search-result-meta font-mono">
+                          <div className="stitch-search-result-name">{game.name}</div>
+                          <div className="stitch-search-result-meta">
                             {game.released?.split('-')[0] || 'TBA'}
-                            {game.genres?.length > 0 && ` • ${game.genres[0].name}`}
-                            {game.developers?.length > 0 && ` • ${game.developers[0].name}`}
+                            {game.genres?.length > 0 && ` · ${game.genres[0].name}`}
+                            {game.developers?.length > 0 && ` · ${game.developers[0].name}`}
                           </div>
                         </div>
-                        {game.metacritic ? (
-                          <span className={`metacritic-badge ${game.metacritic >= 75 ? 'metacritic-badge--high' : game.metacritic >= 50 ? 'metacritic-badge--med' : 'metacritic-badge--low'}`}>
-                            {game.metacritic}
-                          </span>
-                        ) : null}
+                        <MetacriticScore score={game.metacritic} />
                       </button>
                     ))
                   )}
                 </div>
-
                 <div className="stitch-search-dropdown-footer">
-                  <button
-                    type="button"
-                    className="stitch-search-view-all font-pixel"
-                    onClick={() => {
-                      setShowResults(false);
-                      navigate(`/discover?q=${encodeURIComponent(query)}`);
-                      setQuery('');
-                    }}
-                  >
-                    View all search results in full Discovery catalog
-                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                  </button>
+                  {[['Games', '/discover'], ['My Lists', '/lists'], ['Users', '/friends']].map(([label, path]) => (
+                    <Link key={path} to={path + '?q=' + encodeURIComponent(query.trim())}
+                      onClick={() => { setShowResults(false); setQuery(''); }}>
+                      {label} <ArrowRight size={14} />
+                    </Link>
+                  ))}
                 </div>
               </div>
             )}
@@ -224,24 +237,7 @@ export default function Navbar({
         </div>
 
         {/* Navigation Links */}
-        <nav className="stitch-nav-links">
-          <Link to="/" className={`stitch-nav-link ${isHomeActive ? 'stitch-nav-link--active' : ''}`} id="nav-home">
-            Home
-          </Link>
-          <Link to="/discover" className={`stitch-nav-link ${isDiscoverActive ? 'stitch-nav-link--active' : ''}`} id="nav-discover">
-            Discover
-          </Link>
-          <Link to="/lists" className={`stitch-nav-link ${location.pathname === '/lists' ? 'stitch-nav-link--active' : ''}`} >Lists</Link>
-          <Link to="/friends" className={`stitch-nav-link ${isFriendsActive ? 'stitch-nav-link--active' : ''}`} id="nav-friends">
-            Friends
-          </Link>
-          <Link to="/profile?tab=playlist" className={`stitch-nav-link ${isPlaylistsActive ? 'stitch-nav-link--active' : ''}`} id="nav-playlists">
-            Playlists
-          </Link>
-          <Link to="/profile?tab=reviews" className={`stitch-nav-link ${isReviewsActive ? 'stitch-nav-link--active' : ''}`} id="nav-reviews">
-            Reviews
-          </Link>
-        </nav>
+        <nav className="stitch-nav-links" aria-label="Main">{navigationLinks()}</nav>
 
         {/* Trailing Cluster: Theme, Notifications, Log Game, User Avatar */}
         <div className="stitch-nav-trailing">
@@ -263,7 +259,7 @@ export default function Navbar({
             onClick={toggleTheme}
             title={isLightMode ? "Switch to Dark Mode" : "Switch to Light Mode"}
           >
-            <span className="stitch-theme-text">{isLightMode ? 'Dark Mode' : 'Light Mode'}</span>
+            {isLightMode ? <Moon size={19} aria-hidden="true" /> : <Sun size={19} aria-hidden="true" />}
           </button>
 
           {/* LOG GAME Action Button */}
@@ -271,10 +267,10 @@ export default function Navbar({
             type="button"
             className="stitch-log-btn"
             onClick={handleLogGameClick}
-            id="nav-log-game"
+            id="nav-log-game" aria-label="Log Game"
           >
-            <span className="material-symbols-outlined text-[16px]">add_box</span>
-            <span>LOG GAME</span>
+            <Plus size={16} aria-hidden="true" />
+            <span>Log Game</span>
           </button>
 
           {/* User Profile Avatar */}
@@ -284,17 +280,16 @@ export default function Navbar({
                 type="button"
                 className="stitch-user-avatar-btn"
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                id="nav-user-menu"
+                id="nav-user-menu" aria-expanded={showUserMenu}
                 title={user.username}
               >
                 <div className="stitch-avatar-circle">
                   {user.avatar || user.pfp || user.avatarUrl ? (
                     <img src={user.avatar || user.pfp || user.avatarUrl} alt={user.username} />
                   ) : (
-                    <span className="font-pixel">{user.username?.[0]?.toUpperCase() || 'U'}</span>
+                    <span>{user.username?.[0]?.toUpperCase() || 'U'}</span>
                   )}
                 </div>
-                <span className="stitch-avatar-status-dot"></span>
               </button>
 
               {showUserMenu && (
@@ -304,36 +299,36 @@ export default function Navbar({
                       {user.avatar || user.pfp || user.avatarUrl ? (
                         <img src={user.avatar || user.pfp || user.avatarUrl} alt={user.username} />
                       ) : (
-                        <span className="font-pixel">{user.username?.[0]?.toUpperCase() || 'U'}</span>
+                        <span>{user.username?.[0]?.toUpperCase() || 'U'}</span>
                       )}
                     </div>
                     <div>
-                      <div className="stitch-user-dropdown-name font-pixel">{user.username}</div>
-                      <div className="stitch-user-dropdown-sub font-mono">Archivist</div>
+                      <div className="stitch-user-dropdown-name">{user.username}</div>
+                      <div className="stitch-user-dropdown-sub">Archivist</div>
                     </div>
                   </div>
                   <div className="stitch-dropdown-divider" />
                   <Link to="/profile" className="stitch-dropdown-item" onClick={() => setShowUserMenu(false)}>
-                    <span className="material-symbols-outlined text-[18px]">person</span>
+                    <User size={18} />
                     <span>My Profile</span>
                   </Link>
                   <Link to="/friends" className="stitch-dropdown-item" onClick={() => setShowUserMenu(false)}>
-                    <span className="material-symbols-outlined text-[18px]">group</span>
+                    <Users size={18} />
                     <span>Friends & Community</span>
                   </Link>
                   <Link to="/profile?tab=playlist" className="stitch-dropdown-item" onClick={() => setShowUserMenu(false)}>
-                    <span className="material-symbols-outlined text-[18px]">bookmark</span>
+                    <Bookmark size={18} />
                     <span>My Playlist</span>
                   </Link>
                   <Link to="/settings" className="stitch-dropdown-item" onClick={() => setShowUserMenu(false)}>
-                    <span className="material-symbols-outlined text-[18px]">settings</span>
+                    <Settings size={18} />
                     <span>Settings</span>
                   </Link>
                 </div>
               )}
             </div>
           ) : (
-            <Link to="/onboarding" className="stitch-login-btn font-pixel" id="nav-signup">
+            <Link to="/onboarding" className="stitch-login-btn" id="nav-signup">
               Sign In
             </Link>
           )}
@@ -343,32 +338,17 @@ export default function Navbar({
             type="button"
             className="stitch-mobile-toggle"
             onClick={() => setShowMobileMenu(!showMobileMenu)}
-            aria-label="Toggle navigation menu"
+            aria-expanded={showMobileMenu} aria-label="Toggle navigation menu"
           >
-            <span className="material-symbols-outlined">{showMobileMenu ? 'close' : 'menu'}</span>
+            {showMobileMenu ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {showMobileMenu && (
-        <div className="stitch-mobile-drawer">
-          <Link to="/" className={`stitch-mobile-link ${isHomeActive ? 'stitch-mobile-link--active' : ''}`} onClick={() => setShowMobileMenu(false)}>
-            Home
-          </Link>
-          <Link to="/discover" className={`stitch-mobile-link ${isDiscoverActive ? 'stitch-mobile-link--active' : ''}`} onClick={() => setShowMobileMenu(false)}>
-            Discover
-          </Link>
-          <Link to="/lists" className={`stitch-mobile-link ${location.pathname === '/lists' ? 'stitch-mobile-link--active' : ''}`} onClick={()=>setShowMobileMenu(false)}>Lists</Link>
-          <Link to="/friends" className={`stitch-mobile-link ${isFriendsActive ? 'stitch-mobile-link--active' : ''}`} onClick={() => setShowMobileMenu(false)}>
-            Friends & Community
-          </Link>
-          <Link to="/profile?tab=playlist" className={`stitch-mobile-link ${isPlaylistsActive ? 'stitch-mobile-link--active' : ''}`} onClick={() => setShowMobileMenu(false)}>
-            Playlists
-          </Link>
-          <Link to="/profile?tab=reviews" className={`stitch-mobile-link ${isReviewsActive ? 'stitch-mobile-link--active' : ''}`} onClick={() => setShowMobileMenu(false)}>
-            Reviews
-          </Link>
+        <nav className="stitch-mobile-drawer" aria-label="Mobile">
+          {navigationLinks(true)}
           {user ? (
             <>
               <Link to="/profile" className={`stitch-mobile-link ${isProfileActive ? 'stitch-mobile-link--active' : ''}`} onClick={() => setShowMobileMenu(false)}>
@@ -383,7 +363,7 @@ export default function Navbar({
               Sign In / Register
             </Link>
           )}
-        </div>
+        </nav>
       )}
     </header>
   );

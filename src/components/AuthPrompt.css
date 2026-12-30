@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-lg);
-  background: rgba(7, 10, 8, 0.68);
+  background: color-mix(in srgb, var(--ink) 68%, transparent);
   backdrop-filter: blur(8px);
 }
 
@@ -13,7 +13,7 @@
   position: relative;
   width: min(100%, 420px);
   padding: 32px;
-  border: 1px solid var(--border-light);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--bg-glass);
   text-align: center;
@@ -34,8 +34,8 @@
   height: 48px;
   margin: 0 auto 16px;
   border-radius: 50%;
-  color: var(--accent-primary);
-  background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+  color: var(--text-accent);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
 }
 
 .auth-prompt h2 {

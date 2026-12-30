@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import {
+import { ImageOff, Clock, X, Heart, BookmarkCheck, BookmarkPlus, PenLine, EyeOff, User,
   ChevronLeft, ChevronRight, Loader2, AlertTriangle, ExternalLink
 } from 'lucide-react';
 import { getGameDetails, getArtwork, getRelated, getCommunity } from '../api/games';
@@ -81,8 +81,8 @@ export default function GameDetail({
     return (
       <div className="stitch-detail-page">
         <div className="stitch-detail-loading">
-          <Loader2 size={36} className="spin text-arcade-crimson" />
-          <p className="font-pixel text-pure-white text-lg mt-3">Loading Archival Data...</p>
+          <Loader2 size={36} className="spin text-accent" />
+          <p className="text-pure-white text-lg mt-3">Loading game...</p>
         </div>
       </div>
     );
@@ -92,7 +92,7 @@ export default function GameDetail({
     return (
       <div className="stitch-detail-page">
         <div className="container stitch-detail-empty">
-          <h3 className="font-pixel text-2xl text-pure-white">{error || 'Game not found in catalog'}</h3>
+          <h3 className="text-2xl text-pure-white">{error || 'Game not found in catalog'}</h3>
           <Link to="/discover" className="btn btn--primary mt-4">Browse Discover Catalog</Link>
         </div>
       </div>
@@ -103,9 +103,9 @@ export default function GameDetail({
     return (
       <div className="stitch-detail-page">
         <div className="container stitch-detail-empty">
-          <AlertTriangle size={48} className="text-arcade-crimson mb-3" />
-          <h3 className="font-pixel text-2xl text-pure-white">Mature Content Restriction</h3>
-          <p className="font-mono text-xs text-slate-gray max-w-md mt-2">
+          <AlertTriangle size={48} className="text-accent mb-3" />
+          <h3 className="text-2xl text-pure-white">Mature Content Restriction</h3>
+          <p className="text-xs text-slate-gray max-w-md mt-2">
             This title contains mature 18+ content. You must be logged in with an account registered as 18 or older to view this archival page.
           </p>
           {!user ? (
@@ -127,7 +127,7 @@ export default function GameDetail({
     ['Genres',game.genres.map(g=>g.name).join(', ')], ['Franchise',game.franchises?.join(', ')],
     ['Game modes',game.gameModes?.join(', ')]
   ].filter(([,value])=>value);
-  const shortDesc = description.length > 400 ? description.slice(0, 400) + '...' : description;
+  const shortDesc = description.length > 400 ? description.slice(0, 400).replace(/\s+\S*$/, '') + '...' : description;
 
   const handleStatusChange = (statusValue) => {
     if (onRequireAuth && !onRequireAuth()) return;
@@ -196,16 +196,13 @@ export default function GameDetail({
         {/* Content Container */}
         <div className="container stitch-detail-hero-inner">
           {/* Breadcrumbs */}
-          <div className="stitch-detail-breadcrumbs font-mono">
-            <Link to="/discover" className="stitch-crumb-link">Checkpoint Catalog</Link>
-            <span>/</span>
+          <div className="stitch-detail-breadcrumbs">
             <Link to="/discover" className="stitch-crumb-link">Games</Link>
             <span>/</span>
             <span className="text-pure-white font-bold">{game.name}</span>
           </div>
 
           {/* Split Layout: 3:4 Cover Art + Meta Track */}
-          <AddToList game={game} />
           <div className="stitch-detail-split">
             {/* Cover Art Box (3:4) */}
             <div className="stitch-detail-cover-col">
@@ -217,51 +214,48 @@ export default function GameDetail({
                     className="stitch-detail-cover-img"
                   />
                 ) : (
-                  <div className="stitch-detail-cover-placeholder">🎮</div>
+                  <div className="stitch-detail-cover-placeholder"><ImageOff size={18} aria-hidden="true" /></div>
                 )}
-                {/* Official Cover Badge */}
-                <span className="stitch-detail-cover-badge font-mono">
-                  {game.esrb_rating?.name || 'CATALOG ARCHIVE'}
-                </span>
+                {game.esrb_rating?.name && <span className="stitch-detail-cover-badge">{game.esrb_rating.name}</span>}
               </div>
             </div>
 
             {/* Meta Track (Title, Developer, Metacritic, Platforms) */}
             <div className="stitch-detail-meta-col">
               {/* Tags Row */}
-              <div className="stitch-detail-tags-row font-mono">
+              <div className="stitch-detail-tags-row">
                 {game.genres?.slice(0, 4).map((g) => (
                   <Link
                     key={g.id}
                     to={`/discover?genre=${g.slug}`}
-                    className="stitch-detail-tag font-mono"
+                    className="stitch-detail-tag"
                   >
                     {g.name}
                   </Link>
                 ))}
               </div>
 
-              {/* Game Title in Pixelated Gaming Style */}
-              <h1 className="stitch-detail-title font-pixel">
+              {/* Game title */}
+              <h1 className="stitch-detail-title">
                 {game.name}
               </h1>
 
               {/* Developer, Year, Publisher Line */}
-              <div className="stitch-detail-credits font-body">
+              <div className="stitch-detail-credits">
                 {game.developers?.length > 0 && (
                   <span>
-                    By <strong className="font-pixel text-pure-white text-base">{game.developers[0].name}</strong>
+                    By <strong className="text-pure-white text-base">{game.developers[0].name}</strong>
                   </span>
                 )}
                 {game.released && (
                   <>
-                    <span>•</span>
+                    <span>·</span>
                     <span>Released <strong className="text-pure-white">{game.released}</strong></span>
                   </>
                 )}
                 {game.publishers?.length > 0 && (
                   <>
-                    <span>•</span>
+                    <span>·</span>
                     <span className="text-slate-gray">{game.publishers[0].name}</span>
                   </>
                 )}
@@ -271,15 +265,15 @@ export default function GameDetail({
               <div className="stitch-detail-metrics-row">
                 {game.metacritic ? (
                   <div className="stitch-detail-metric-item">
-                    <div className={`stitch-detail-metascore-box font-pixel font-bold ${
+                    <div className={`stitch-detail-metascore-box font-bold ${
                       game.metacritic >= 75 ? 'stitch-metacritic--high' : game.metacritic >= 50 ? 'stitch-metacritic--med' : 'stitch-metacritic--low'
                     }`}>
                       {game.metacritic}
                     </div>
                     <div className="flex flex-col">
-                      <span className="font-mono text-[10px] font-bold text-slate-gray uppercase tracking-wider">Metascore</span>
-                      <span className="text-pure-white font-pixel font-bold text-sm">
-                        {game.metacritic >= 75 ? 'Universal Acclaim' : 'Mixed / Average'}
+                      <span className="text-[10px] font-bold text-slate-gray uppercase tracking-wider">METACRITIC</span>
+                      <span className="text-pure-white font-bold text-sm">
+                        {game.metacritic >= 75 ? 'Highly rated' : 'Critic score'}
                       </span>
                     </div>
                   </div>
@@ -288,11 +282,11 @@ export default function GameDetail({
                 {game.playtime > 0 && (
                   <div className="stitch-detail-metric-item">
                     <div className="stitch-detail-icon-box">
-                      <span className="material-symbols-outlined text-arcade-crimson text-[20px]">schedule</span>
+                      <Clock size={20} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="font-mono text-[10px] font-bold text-slate-gray uppercase tracking-wider">Avg Playtime</span>
-                      <span className="text-pure-white font-mono font-bold text-sm">{game.playtime} hrs</span>
+                      <span className="text-[10px] font-bold text-slate-gray uppercase tracking-wider">Avg Playtime</span>
+                      <span className="text-pure-white font-bold text-sm">{game.playtime} hrs</span>
                     </div>
                   </div>
                 )}
@@ -300,14 +294,8 @@ export default function GameDetail({
                 {game.platforms?.length > 0 && (
                   <div className="stitch-detail-metric-item">
                     <div className="flex flex-col">
-                      <span className="font-mono text-[10px] font-bold text-slate-gray uppercase tracking-wider mb-1">Available On</span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {game.platforms.map((p) => (
-                          <span key={p.platform.id} className="stitch-detail-platform-pill font-mono">
-                            {p.platform.name}
-                          </span>
-                        ))}
-                      </div>
+                      <span className="text-[10px] font-bold text-slate-gray uppercase tracking-wider mb-1">Available On</span>
+                      <span className="text-sm">{game.platforms.map(p => p.platform.name).join(', ')}</span>
                     </div>
                   </div>
                 )}
@@ -323,34 +311,33 @@ export default function GameDetail({
       <main className="container stitch-detail-main-workspace">
         {/* INTERACTIVE JOURNAL & TRACKING ACTION BOX */}
         <section className="stitch-tracking-box">
-          <div className="stitch-tracking-top-accent" />
           <div className="stitch-tracking-content">
             {/* Status Selectors */}
             <div className="stitch-tracking-status-col">
               <div className="flex items-center gap-2">
-                <span className="font-pixel font-bold text-xs uppercase tracking-wider text-slate-gray">Game Status</span>
+                <span className="font-bold text-xs uppercase tracking-wider text-slate-gray">Game Status</span>
               </div>
               <div className="stitch-status-buttons-row">
                 {/* Playing */}
                 <button
                   type="button"
-                  className={`stitch-detail-status-btn font-pixel ${
+                  className={`stitch-detail-status-btn ${
                     status === 'playing' ? 'stitch-detail-status-btn--playing' : ''
                   }`}
                   onClick={() => handleStatusChange('playing')}
                 >
-                  <span>PLAYING</span>
+                  <span>Playing</span>
                 </button>
 
                 {/* Played */}
                 <button
                   type="button"
-                  className={`stitch-detail-status-btn font-pixel ${
+                  className={`stitch-detail-status-btn ${
                     status === 'played' ? 'stitch-detail-status-btn--played' : ''
                   }`}
                   onClick={() => handleStatusChange('played')}
                 >
-                  <span>PLAYED</span>
+                  <span>Played</span>
                 </button>
 
                 {/* Clear status */}
@@ -361,7 +348,7 @@ export default function GameDetail({
                     onClick={() => handleStatusChange(status)}
                     title="Clear status"
                   >
-                    <span className="material-symbols-outlined text-[16px]">close</span>
+                    <X size={16} />
                   </button>
                 )}
               </div>
@@ -370,7 +357,7 @@ export default function GameDetail({
             {/* Star Rating Scrubber */}
             <div className="stitch-tracking-rating-col">
               <div className="flex items-center justify-between gap-4">
-                <span className="font-pixel font-bold text-xs uppercase tracking-wider text-slate-gray">
+                <span className="font-bold text-xs uppercase tracking-wider text-slate-gray">
                   Your Rating: {userRating > 0 ? `${userRating.toFixed(1)} / 5.0` : 'Not Rated'}
                 </span>
               </div>
@@ -391,46 +378,39 @@ export default function GameDetail({
               {/* Like Heart Button */}
               <button
                 type="button"
-                className={`stitch-detail-like-btn font-pixel ${liked ? 'stitch-detail-like-btn--active' : ''}`}
+                className={`stitch-detail-like-btn ${liked ? 'stitch-detail-like-btn--active' : ''}`}
                 onClick={() => {
                   if (onRequireAuth && !onRequireAuth()) return;
                   if (toggleLike) toggleLike((game?.id || id), game.name, game.background_image);
                 }}
               >
-                <span
-                  className="material-symbols-outlined text-[18px]"
-                  style={liked ? { fontVariationSettings: "'FILL' 1" } : {}}
-                >
-                  {liked ? 'favorite' : 'favorite_border'}
-                </span>
-                <span>{liked ? 'LIKED' : 'LIKE'}</span>
+                <Heart size={18} fill={liked ? "currentColor" : "none"} />
+                <span>{liked ? 'Liked' : 'Like'}</span>
               </button>
 
               {/* Add to Playlist */}
               <button
                 type="button"
-                className={`stitch-detail-playlist-btn font-pixel ${inPlaylist ? 'stitch-detail-playlist-btn--active' : ''}`}
+                className={`stitch-detail-playlist-btn ${inPlaylist ? 'stitch-detail-playlist-btn--active' : ''}`}
                 onClick={handlePlaylistToggle}
               >
-                <span className="material-symbols-outlined text-[18px]">
-                  {inPlaylist ? 'bookmark_added' : 'bookmark_add'}
-                </span>
-                <span>{inPlaylist ? 'IN PLAYLIST' : '+ PLAYLIST'}</span>
+                {inPlaylist ? <BookmarkCheck size={18} /> : <BookmarkPlus size={18} />}
+                <span>{inPlaylist ? 'In Playlist' : 'Add to Playlist'}</span>
               </button>
-
+              <AddToList game={game} />
               <LogPlay key={(user?.uid || 'guest')+game.id} uid={user?.uid} game={game}
                 playedBefore={status==='played' || !!userReview || userRating>0} onRequireAuth={onRequireAuth} />
               {/* Write / Edit Review Button */}
               <button
                 type="button"
-                className="stitch-detail-write-btn font-pixel"
+                className="stitch-detail-write-btn"
                 onClick={() => {
                   if (onRequireAuth && !onRequireAuth()) return;
                   setShowReviewModal(true);
                 }}
               >
-                <span className="material-symbols-outlined text-[18px]">rate_review</span>
-                <span>{userReview ? 'EDIT REVIEW' : 'WRITE REVIEW'}</span>
+                <PenLine size={16} />
+                <span>{userReview ? 'Edit Review' : 'Write Review'}</span>
               </button>
             </div>
           </div>
@@ -439,14 +419,14 @@ export default function GameDetail({
         {/* User's Review Card (If reviewed) */}
         {userReview && (
           <section className="stitch-user-review-card">
-            <div className="flex items-center justify-between border-b border-surface-border pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border pb-3">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-arcade-crimson text-[20px]">rate_review</span>
-                <span className="font-pixel text-pure-white text-base font-bold">Your Journal Review</span>
+                <PenLine size={16} />
+                <span className="text-pure-white text-base font-bold">Your Journal Review</span>
               </div>
               <div className="flex items-center gap-3">
                 <StarRating value={userReview.rating} readOnly size="sm" />
-                <span className="font-mono text-slate-gray text-xs">
+                <span className="text-slate-gray text-xs">
                   {new Date(userReview.createdAt).toLocaleDateString()}
                 </span>
               </div>
@@ -457,15 +437,15 @@ export default function GameDetail({
                 className="stitch-spoiler-guard cursor-pointer my-3"
                 onClick={() => setRevealedSpoiler(true)}
               >
-                <span className="flex items-center gap-1 font-pixel font-bold text-xs">
-                  <span className="material-symbols-outlined text-[14px]">visibility_off</span>
+                <span className="flex items-center gap-1 font-bold text-xs">
+                  <EyeOff size={16} />
                   <span>Contains Spoilers (Click to reveal)</span>
                 </span>
-                <span className="font-retro-badge text-[8px]">REVEAL</span>
+                <span className="text-[8px]">REVEAL</span>
               </div>
             ) : (
               userReview.text && (
-                <p className="font-body text-sm text-on-surface leading-relaxed my-3">
+                <p className="text-sm text-on-surface leading-relaxed my-3">
                   "{userReview.text}"
                 </p>
               )
@@ -474,20 +454,20 @@ export default function GameDetail({
             <div className="flex justify-end pt-2">
               <button
                 type="button"
-                className="font-pixel text-arcade-crimson text-xs font-bold hover:underline"
+                className="text-accent text-xs font-bold hover:underline"
                 onClick={() => {
                   if (onRequireAuth && !onRequireAuth()) return;
                   setShowReviewModal(true);
                 }}
               >
-                Edit Review →
+                Edit Review
               </button>
             </div>
           </section>
         )}
 
         {community && <section className="stitch-synopsis-section">
-          <h2 className="font-pixel">Checkpoint community</h2>
+          <h2>Checkpoint community</h2>
           {community.unavailable ? <p>Community journals are temporarily unavailable.</p> : <>
             <p>{community.count ? community.average.toFixed(1)+' / 5 from '+community.count+' ratings' : 'No community ratings yet'}</p>
             {community.reviews.filter(r=>r.uid!==user?.uid).map(r=><article key={r.uid}>
@@ -500,18 +480,17 @@ export default function GameDetail({
         {/* Synopsis / Description */}
           <section className="stitch-synopsis-section">
             <div className="stitch-section-heading">
-              <span className="w-2.5 h-2.5 bg-arcade-crimson inline-block"></span>
-              <h2 className="font-pixel text-xl font-bold text-pure-white">About {game.name}</h2>
+              <h2 className="text-xl font-bold text-pure-white">About {game.name}</h2>
             </div>
-            <div className="stitch-synopsis-body font-body">
+            <div className="stitch-synopsis-body">
               <p>{description ? (showFullDesc ? description : shortDesc) : 'A synopsis is currently unavailable.'}</p>
               {description.length > 400 && (
                 <button
                   type="button"
-                  className="stitch-desc-toggle font-pixel"
+                  className="stitch-desc-toggle"
                   onClick={() => setShowFullDesc(!showFullDesc)}
                 >
-                  {showFullDesc ? 'Show Less ↑' : 'Read Full Synopsis ↓'}
+                  {showFullDesc ? 'Show less' : 'Read more'}
                 </button>
               )}
             </div>
@@ -521,7 +500,7 @@ export default function GameDetail({
           </section>
 
         {trailerIds.length > 0 && <section className="stitch-synopsis-section">
-          <div className="stitch-section-heading"><h2 className="font-pixel text-xl">Trailers</h2></div>
+          <div className="stitch-section-heading"><h2 className="text-xl">Trailers</h2></div>
           <div className="game-detail-trailers">{trailerIds.map((id,index)=>
             <div key={id}>
               <iframe title={game.name+' trailer '+(index+1)} loading="lazy" allowFullScreen
@@ -537,9 +516,8 @@ export default function GameDetail({
         {devTeam.length > 0 && (
           <section className="stitch-cast-section">
             <div className="stitch-section-heading">
-              <span className="w-2.5 h-2.5 bg-status-played inline-block"></span>
-              <h2 className="font-pixel text-xl font-bold text-pure-white">Creators & Development Team</h2>
-              <span className="font-retro-badge text-slate-gray text-[9px] ml-2">{devTeam.length} KEY CREATORS</span>
+              <h2 className="text-xl font-bold text-pure-white">Creators & Development Team</h2>
+              <span className="text-slate-gray text-[9px] ml-2">{devTeam.length} KEY CREATORS</span>
             </div>
             <div className="stitch-cast-grid">
               {devTeam.slice(0, 8).map((member, idx) => (
@@ -548,14 +526,14 @@ export default function GameDetail({
                     {member.image ? (
                       <img src={member.image} alt={member.name} loading="lazy" />
                     ) : (
-                      <span className="font-pixel">{member.name?.[0]?.toUpperCase() || '👤'}</span>
+                      <span>{member.name?.[0]?.toUpperCase()  || <User size={18} />}</span>
                     )}
                   </div>
                   <div className="stitch-cast-info">
-                    <h4 className="stitch-cast-name font-pixel" title={member.name}>{member.name}</h4>
-                    <span className="stitch-cast-role font-mono">{member.role || 'Game Developer'}</span>
+                    <h4 className="stitch-cast-name" title={member.name}>{member.name}</h4>
+                    <span className="stitch-cast-role">{member.role || 'Game Developer'}</span>
                     {member.games_count > 0 && (
-                      <span className="stitch-cast-count font-mono">{member.games_count} titles credited</span>
+                      <span className="stitch-cast-count">{member.games_count} titles credited</span>
                     )}
                   </div>
                 </div>
@@ -568,9 +546,8 @@ export default function GameDetail({
         {screenshots.length > 0 && (
           <section className="stitch-screenshots-section">
             <div className="stitch-section-heading">
-              <span className="w-2.5 h-2.5 bg-tertiary inline-block"></span>
-              <h2 className="font-pixel text-xl font-bold text-pure-white">Screenshots Gallery</h2>
-              <span className="font-retro-badge text-slate-gray text-[9px] ml-2">16:9 IN-GAME CAPTURES</span>
+              <h2 className="text-xl font-bold text-pure-white">Screenshots Gallery</h2>
+              <span className="text-slate-gray text-[9px] ml-2">16:9 IN-GAME CAPTURES</span>
             </div>
             <div className="stitch-screenshot-viewer">
               <GameImage
@@ -618,8 +595,7 @@ export default function GameDetail({
         {stores.length > 0 && (
           <section className="stitch-stores-section">
             <div className="stitch-section-heading">
-              <span className="w-2.5 h-2.5 bg-arcade-crimson inline-block"></span>
-              <h2 className="font-pixel text-xl font-bold text-pure-white">Where to Buy</h2>
+              <h2 className="text-xl font-bold text-pure-white">Where to Buy</h2>
             </div>
             <div className="stitch-stores-grid">
               {stores.map((s) => (
@@ -628,7 +604,7 @@ export default function GameDetail({
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="stitch-store-card font-pixel"
+                  className="stitch-store-card"
                 >
                   <span>{s.name || 'Digital Store'}</span>
                   <ExternalLink size={14} />
@@ -642,8 +618,7 @@ export default function GameDetail({
         {similarGames.length > 0 && (
           <section className="stitch-series-section">
             <div className="stitch-section-heading">
-              <span className="w-2.5 h-2.5 bg-arcade-crimson inline-block"></span>
-              <h2 className="font-pixel text-xl font-bold text-pure-white">Related games</h2>
+              <h2 className="text-xl font-bold text-pure-white">Related games</h2>
             </div>
             <div className="stitch-cards-grid">
               {similarGames.slice(0, 4).map((g) => (

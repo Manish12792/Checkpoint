@@ -1,3 +1,4 @@
+import { normalizePlatforms } from '../utils/platforms.js';
 import { registerIds } from './gameIds.js';
 import {hasExplicitTag,isAdultCategory,canViewMatureContent} from '../utils/age.js';
 async function accountRead(path,signal) {
@@ -53,7 +54,7 @@ export function present(g) {
   }
   registerIds([...g.externalIds.rawg,...(g.aliases || [])].map(a=>[a,g.id]));
   const score=g.providerRatings.igdb || g.providerRatings.rawg;
-  const platforms=objects(g.platforms).map(platform=>({platform}));
+  const platforms=objects(normalizePlatforms(g.platforms)).map(platform=>({platform}));
   const esrb=g.ageRatings.find(r=>/esrb|entertainment software rating/i.test(r.board));
   const restricted=esrb && /^(m|ao|mature|adults only)\b/i.test(esrb.rating);
   return {...g,name:g.title,released:g.releaseDate,description_raw:g.description,

@@ -2,6 +2,7 @@
 
 .star-rating {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 2px;
 }
@@ -45,7 +46,6 @@
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--amber-rating);
-  font-family: var(--font-retro-badge);
 }
 
 /* Sizes */
