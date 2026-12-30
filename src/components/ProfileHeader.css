@@ -1,0 +1,163 @@
+.profile-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 1.7vw, 1.5rem);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) 1.5rem;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: clamp(5rem, 7.5vw, 6.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--surface-container);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-identity {
+  display: grid;
+  justify-items: start;
+  gap: .4rem;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-name-row, .profile-actions, .profile-details, .profile-details span,
+.profile-action, .profile-handle {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.profile-name-row, .profile-details {
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
+.profile-name-row h1 {
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.profile-actions { position: relative; }
+
+.profile-actions [role="status"]:not(:empty) {
+  position: absolute;
+  bottom: calc(100% + .25rem);
+  right: 0;
+  border-radius: .35rem;
+  background: var(--surface-elevated);
+  padding: .2rem .5rem;
+  white-space: nowrap;
+  font-size: .75rem;
+}
+
+.profile-action {
+  justify-content: center;
+  min-height: 2rem;
+  padding: .35rem .75rem;
+  border-radius: .45rem;
+  background: var(--surface-container);
+  font-size: .78rem;
+  font-weight: 600;
+}
+
+.profile-share {
+  width: 2rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.profile-action:hover { background: var(--surface-elevated); }
+.profile-follow { background: var(--gold); color: var(--on-accent); }
+.profile-follow:hover { background: var(--gold); filter: brightness(1.1); }
+
+.profile-handle, .profile-details, .profile-stats {
+  color: var(--text-secondary);
+}
+
+.profile-handle { font-size: inherit; }
+.profile-details { font-size: .8rem; }
+.profile-details:empty { display: none; }
+
+.profile-stats {
+  display: flex;
+  align-items: center;
+  text-align: center;
+}
+
+.profile-stats > * {
+  display: grid;
+  gap: .3rem;
+  padding-inline: clamp(.65rem, 1.4vw, 1.4rem);
+  font-size: .675rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .075em;
+}
+
+.profile-stats > * + * { border-left: 1px solid var(--surface-border); }
+.profile-stats > :last-child { padding-right: 0; }
+
+.profile-stats strong {
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  color: var(--text-primary);
+}
+
+.profile-handle:hover, .profile-stats a:hover, .profile-stats a:hover strong {
+  color: var(--text-accent);
+}
+
+.stitch-profile-tabs-bar {
+  display: flex;
+  justify-content: safe center;
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-inline: 1rem;
+  background: var(--surface-card);
+  border-radius: var(--radius-sm);
+}
+
+.stitch-profile-tabs-bar button {
+  flex: none;
+  min-height: 3rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: .91rem;
+  transition: color var(--transition-fast);
+}
+
+.stitch-profile-tabs-bar button:hover,
+.stitch-profile-tabs-bar [aria-current] { color: var(--text-primary); }
+
+.stitch-profile-tabs-bar [aria-current] { box-shadow: inset 0 -2px var(--gold); }
+.stitch-profile-tabs-bar button:focus-visible { outline-offset: -3px; }
+
+@media (max-width: 64rem) {
+  .profile-header { grid-template-columns: auto minmax(0, 1fr); }
+  .profile-stats { grid-column: 1 / -1; }
+  .profile-stats > *, .profile-stats > :last-child { flex: 1; padding: 0; }
+}
+
+@media (max-width: 38rem) {
+  .profile-header { row-gap: 1.4rem; padding-block: 1.25rem; }
+  .profile-avatar { width: 4.25rem; align-self: start; }
+  .profile-stats { flex-wrap: wrap; justify-content: center; row-gap: 1rem; }
+  .profile-stats > *, .profile-stats > :last-child { flex: 0 0 33.333%; }
+  .profile-stats > :nth-child(4) { border: 0; }
+  .profile-stats strong { font-size: 1.2rem; }
+}
