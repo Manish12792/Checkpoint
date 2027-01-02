@@ -48,8 +48,6 @@
   font-size: 1.15rem;
   letter-spacing: -.025em;
   font-weight: 700;
-  padding-left: .65rem;
-  border-left: 3px solid var(--gold);
   line-height: 1.1;
 }
 
@@ -360,14 +358,6 @@
   text-overflow: ellipsis;
 }
 
-.stitch-activity-msg-detail {
-  font-size: 0.68rem;
-  color: var(--slate-gray);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-style: italic;
-}
 
 .stitch-activity-msg-time {
   font-size: 12px;
@@ -431,3 +421,7 @@
 .journal-header h1 { font-size:2rem; }
 .journal-header a { font-size:.88rem; font-weight:600; color:var(--text-accent); }
 .journal-review-content > .flex:first-child { flex-wrap: wrap; gap: .4rem; }
+
+.activity-review { margin: 0 .75rem .5rem; font-size: .85rem; }
+.stitch-activity-feed-list > div + div { border-top: 1px solid var(--surface-border); }
+.stitch-journal-review-header { flex-wrap: wrap; }

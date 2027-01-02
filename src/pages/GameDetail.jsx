@@ -1,15 +1,18 @@
+import ReviewText from '../components/ReviewText';
+import ReviewActions from '../components/ReviewActions';
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ImageOff, Clock, X, Heart, BookmarkCheck, BookmarkPlus, PenLine, EyeOff, User,
+import { Clock, X, Heart, BookmarkCheck, BookmarkPlus, PenLine, User,
   ChevronLeft, ChevronRight, Loader2, AlertTriangle, ExternalLink
 } from 'lucide-react';
 import { getGameDetails, getArtwork, getRelated, getCommunity } from '../api/games';
 import { AddToList } from '../components/GameLists';
+import GamePoster from '../components/GamePoster';
+import { protectArtworkSurface } from '../components/artworkProtection';
 import GameImage from '../components/GameImage';
 import { auth } from '../config/firebase';
 import { hasExplicitTag, filterMatureGames } from '../utils/age';
 import StarRating from '../components/StarRating';
-import {LogPlay} from '../components/PlayHistory';
 import ReviewModal from '../components/ReviewModal';
 import GameCard from '../components/GameCard';
 import './GameDetail.css';
@@ -18,7 +21,7 @@ export default function GameDetail({
   user,
   getRating, setRating,
   isLiked, toggleLike,
-  getReview, addReview,
+  getReview, savePlay,
   isInPlaylist, addToPlaylist, removeFromPlaylist,
   getGameStatus, setGameStatus,
   onRequireAuth,
@@ -34,16 +37,16 @@ export default function GameDetail({
   const devTeam = [...(game?.developers || []).map(g=>({...g,role:'Developer'})), ...(game?.publishers || []).map(g=>({...g,role:'Publisher'}))];
   const stores = game?.stores || [];
   const [loading, setLoading] = useState(true);
-  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [editor,setEditor]=useState(null);
+  const [savedMessage,setSavedMessage]=useState('');
   const [screenshotIndex, setScreenshotIndex] = useState(0);
   const [showFullDesc, setShowFullDesc] = useState(false);
-  const [revealedSpoiler, setRevealedSpoiler] = useState(false);
 
   const userRating = getRating ? getRating((game?.id || id)) : 0;
   const userReview = getReview ? getReview((game?.id || id)) : null;
   const liked = isLiked ? isLiked((game?.id || id)) : false;
-  const inPlaylist = isInPlaylist ? isInPlaylist((game?.id || id)) : false;
-  const status = getGameStatus ? getGameStatus((game?.id || id)) : null;
+  const status = getGameStatus?.(game?.id || id);
+  const inPlaylist = isInPlaylist?.(game?.id || id) || status === 'want-to-play';
 
   useEffect(() => {
     const controller = new AbortController();
@@ -54,21 +57,18 @@ export default function GameDetail({
     setSimilarGames([]);
     setLoading(true);
     setError('');
-    setShowReviewModal(false);
+    setEditor(null);
+    setSavedMessage('');
     setShowFullDesc(false);
-    setRevealedSpoiler(false);
     setScreenshotIndex(0);
     window.scrollTo(0,0);
     getGameDetails(id,signal,user).then(g=>{
       if (signal.aborted) return;
       if (id !== g.id) { navigate('/game/'+g.id,{replace:true}); return; }
       if (!filterMatureGames([g],user).length) { setGame({restricted:true}); return; }
-      const mapped = g.externalIds.steam.length || g.externalIds.steamGridDb.length;
       setGame(g);
-      if (mapped) {
-        getArtwork(g.id,signal,'detail',hasExplicitTag(g)).then(asset=>{if (!signal.aborted) setArt(asset);})
-          .catch(()=>{if (!signal.aborted) setArt(null);});
-      } else setArt(null);
+      getArtwork(g.id,signal,'detail',hasExplicitTag(g)).then(asset=>{if (!signal.aborted) setArt(asset);})
+        .catch(()=>{if (!signal.aborted) setArt({partial:true});});
       getRelated(g.id,signal,hasExplicitTag(g)).then(rows=>{if (!signal.aborted) setSimilarGames(filterMatureGames(rows,user));}).catch(()=>{});
       if (auth.currentUser) auth.currentUser.getIdToken().then(token=>getCommunity(g.id,token,signal))
         .then(c=>{if (!signal.aborted) setCommunity(c);}).catch(()=>{if (!signal.aborted) setCommunity({unavailable:true});});
@@ -132,49 +132,21 @@ export default function GameDetail({
   const handleStatusChange = (statusValue) => {
     if (onRequireAuth && !onRequireAuth()) return;
     if (!setGameStatus) return;
-    if (status === statusValue) {
-      setGameStatus((game?.id || id), '', game.name, game.background_image);
-      if (statusValue === 'want-to-play' && removeFromPlaylist) {
-        removeFromPlaylist((game?.id || id));
-      }
-      return;
-    }
-    setGameStatus((game?.id || id), statusValue, game.name, game.background_image);
-    if (statusValue === 'want-to-play' && addToPlaylist) {
-      addToPlaylist((game?.id || id), {
-        gameName: game.name,
-        gameImage: game.background_image,
-        genres: game.genres?.map((g) => g.name) || [],
-        platforms: game.platforms?.map((p) => p.platform.name) || [],
-      });
-    }
+    setGameStatus(game.id, status === statusValue ? '' : statusValue, game.name, game.background_image);
   };
 
   const handlePlaylistToggle = () => {
     if (onRequireAuth && !onRequireAuth()) return;
-    if (inPlaylist || status === 'want-to-play') {
-      if (removeFromPlaylist) removeFromPlaylist((game?.id || id));
-      if (status === 'want-to-play' && setGameStatus) {
-        setGameStatus((game?.id || id), '', game.name, game.background_image);
-      }
+    if (inPlaylist) {
+      removeFromPlaylist?.(game.id);
     } else {
-      if (addToPlaylist) {
-        addToPlaylist((game?.id || id), {
-          gameName: game.name,
-          gameImage: game.background_image,
-          genres: game.genres?.map((g) => g.name) || [],
-          platforms: game.platforms?.map((p) => p.platform.name) || [],
-        });
-      }
-      if (setGameStatus) {
-        setGameStatus((game?.id || id), 'want-to-play', game.name, game.background_image);
-      }
+      addToPlaylist?.(game.id, {
+        gameName: game.name,
+        gameImage: game.background_image,
+        genres: game.genres?.map(g => g.name) || [],
+        platforms: game.platforms?.map(p => p.platform.name) || [],
+      });
     }
-  };
-
-  const handleReviewSubmit = (review) => {
-    if (onRequireAuth && !onRequireAuth()) return;
-    if (addReview) addReview((game?.id || id), review);
   };
 
   return (
@@ -182,19 +154,19 @@ export default function GameDetail({
       {/* ============================================================
           CINEMATIC BACKDROP & HERO
           ============================================================ */}
-      <section className="stitch-detail-hero-section">
+      <section className="stitch-detail-hero-section" onContextMenu={protectArtworkSurface}>
         {/* Key art panoramic backdrop */}
         <div className="stitch-detail-hero-bg">
-          {(art?.assets?.hero?.[0] || game.hero) && (
-            <GameImage className="stitch-detail-backdrop-image" style={{width:'100%',height:'100%',objectFit:'cover'}}
-              src={art?.assets?.hero?.[0]?.url || game.hero} fallback={game.hero} alt="" />
+          {art !== undefined && (
+            <GamePoster game={game} kind="hero" detailArt={art} className="stitch-detail-backdrop-image"
+              style={{objectFit:'cover'}} alt="" />
           )}
           <div className="stitch-detail-scrim-top" />
           <div className="stitch-detail-scrim-bottom" />
         </div>
 
         {/* Content Container */}
-        <div className="container stitch-detail-hero-inner">
+        <div className="container stitch-detail-hero-inner" onContextMenu={protectArtworkSurface}>
           {/* Breadcrumbs */}
           <div className="stitch-detail-breadcrumbs">
             <Link to="/discover" className="stitch-crumb-link">Games</Link>
@@ -203,18 +175,14 @@ export default function GameDetail({
           </div>
 
           {/* Split Layout: 3:4 Cover Art + Meta Track */}
-          <div className="stitch-detail-split">
+          <div className="stitch-detail-split" onContextMenu={protectArtworkSurface}>
             {/* Cover Art Box (3:4) */}
             <div className="stitch-detail-cover-col">
               <div className="stitch-detail-cover-wrapper aspect-[3/4]">
-                {art === undefined && !game.background_image ? <div className="stitch-detail-cover-placeholder skeleton" aria-label="Loading cover"/> : (art?.assets?.cover?.[0] || game.background_image) ? (
-                  <GameImage
-                    src={art?.assets?.cover?.[0]?.url || game.background_image} fallback={[game.background_image,game.coverSources?.rawg]}
-                    alt={game.name}
-                    className="stitch-detail-cover-img"
-                  />
+                {art === undefined ? (
+                  <div className="stitch-detail-cover-placeholder skeleton" aria-label="Loading cover" />
                 ) : (
-                  <div className="stitch-detail-cover-placeholder"><ImageOff size={18} aria-hidden="true" /></div>
+                  <GamePoster game={game} detailArt={art} loading="eager" alt={game.name} className="stitch-detail-cover-img" />
                 )}
                 {game.esrb_rating?.name && <span className="stitch-detail-cover-badge">{game.esrb_rating.name}</span>}
               </div>
@@ -265,9 +233,7 @@ export default function GameDetail({
               <div className="stitch-detail-metrics-row">
                 {game.metacritic ? (
                   <div className="stitch-detail-metric-item">
-                    <div className={`stitch-detail-metascore-box font-bold ${
-                      game.metacritic >= 75 ? 'stitch-metacritic--high' : game.metacritic >= 50 ? 'stitch-metacritic--med' : 'stitch-metacritic--low'
-                    }`}>
+                    <div className="stitch-detail-metascore-box font-bold">
                       {game.metacritic}
                     </div>
                     <div className="flex flex-col">
@@ -341,7 +307,7 @@ export default function GameDetail({
                 </button>
 
                 {/* Clear status */}
-                {status && (
+                {status && status !== 'want-to-play' && (
                   <button
                     type="button"
                     className="stitch-clear-status-btn"
@@ -373,7 +339,7 @@ export default function GameDetail({
               </div>
             </div>
 
-            {/* Actions: Like, Playlist, Write Review */}
+            {/* Actions: Like, Playlist, Log a play */}
             <div className="stitch-tracking-actions-col">
               {/* Like Heart Button */}
               <button
@@ -392,26 +358,20 @@ export default function GameDetail({
               <button
                 type="button"
                 className={`stitch-detail-playlist-btn ${inPlaylist ? 'stitch-detail-playlist-btn--active' : ''}`}
+                aria-label={inPlaylist ? 'Remove from playlist' : 'Add to playlist'}
                 onClick={handlePlaylistToggle}
               >
                 {inPlaylist ? <BookmarkCheck size={18} /> : <BookmarkPlus size={18} />}
-                <span>{inPlaylist ? 'In Playlist' : 'Add to Playlist'}</span>
+                {!inPlaylist && <span>Add to Playlist</span>}
               </button>
               <AddToList game={game} />
-              <LogPlay key={(user?.uid || 'guest')+game.id} uid={user?.uid} game={game}
-                playedBefore={status==='played' || !!userReview || userRating>0} onRequireAuth={onRequireAuth} />
-              {/* Write / Edit Review Button */}
-              <button
-                type="button"
-                className="stitch-detail-write-btn"
-                onClick={() => {
+              <button type="button" className="stitch-detail-write-btn" aria-haspopup="dialog"
+                onClick={()=>{
                   if (onRequireAuth && !onRequireAuth()) return;
-                  setShowReviewModal(true);
-                }}
-              >
-                <PenLine size={16} />
-                <span>{userReview ? 'Edit Review' : 'Write Review'}</span>
-              </button>
+                  setSavedMessage('');
+                  setEditor('play');
+                }}>Log a play</button>
+              {savedMessage && <span role="status">{savedMessage}</span>}
             </div>
           </div>
         </section>
@@ -425,39 +385,23 @@ export default function GameDetail({
                 <span className="text-pure-white text-base font-bold">Your Journal Review</span>
               </div>
               <div className="flex items-center gap-3">
-                <StarRating value={userReview.rating} readOnly size="sm" />
+                {userReview.rating > 0 && <StarRating value={Number(userReview.rating)} size="sm" readOnly />}
                 <span className="text-slate-gray text-xs">
                   {new Date(userReview.createdAt).toLocaleDateString()}
                 </span>
               </div>
             </div>
 
-            {userReview.spoiler && !revealedSpoiler ? (
-              <div
-                className="stitch-spoiler-guard cursor-pointer my-3"
-                onClick={() => setRevealedSpoiler(true)}
-              >
-                <span className="flex items-center gap-1 font-bold text-xs">
-                  <EyeOff size={16} />
-                  <span>Contains Spoilers (Click to reveal)</span>
-                </span>
-                <span className="text-[8px]">REVEAL</span>
-              </div>
-            ) : (
-              userReview.text && (
-                <p className="text-sm text-on-surface leading-relaxed my-3">
-                  "{userReview.text}"
-                </p>
-              )
-            )}
-
+            <ReviewText review={userReview}/>
+            <ReviewActions review={userReview} owner={user?.uid} viewer={user} onRequireAuth={onRequireAuth}/>
             <div className="flex justify-end pt-2">
               <button
                 type="button"
                 className="text-accent text-xs font-bold hover:underline"
                 onClick={() => {
                   if (onRequireAuth && !onRequireAuth()) return;
-                  setShowReviewModal(true);
+                  setSavedMessage('');
+                  setEditor('edit');
                 }}
               >
                 Edit Review
@@ -472,7 +416,8 @@ export default function GameDetail({
             <p>{community.count ? community.average.toFixed(1)+' / 5 from '+community.count+' ratings' : 'No community ratings yet'}</p>
             {community.reviews.filter(r=>r.uid!==user?.uid).map(r=><article key={r.uid}>
               <Link to={'/user/'+r.uid}>View reviewer</Link>
-              {r.spoiler ? <details><summary>Show spoiler review</summary>{r.text}</details> : <p>{r.text}</p>}
+              <ReviewText review={r}/>
+              <ReviewActions review={r} owner={r.uid} viewer={user} onRequireAuth={onRequireAuth}/>
             </article>)}
           </>}
         </section>}
@@ -641,14 +586,20 @@ export default function GameDetail({
         )}
       </main>
 
-      {/* Review Modal */}
-      {showReviewModal && (
+      {editor && user?.uid && (editor==='play' || userReview) && (
         <ReviewModal
+          key={user.uid+game.id}
+          uid={user.uid}
           game={game}
+          editing={editor==='edit'}
           existingReview={userReview}
+          playedBefore={status==='played' || !!userReview || userRating>0}
           userRating={userRating}
-          onSubmit={handleReviewSubmit}
-          onClose={() => setShowReviewModal(false)}
+          onSubmit={savePlay}
+          onClose={saved=>{
+            if (saved) setSavedMessage(editor==='play' ? 'Play logged' : 'Review updated');
+            setEditor(null);
+          }}
         />
       )}
     </div>

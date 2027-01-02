@@ -17,7 +17,7 @@ import { communityFor } from './community.js';
 
 function artSelection(kind) {
   if (kind==='cover') return true;
-  return kind==='hero' || kind==='detail' ? kind : false;
+  return ['hero','detail','fallback'].includes(kind) ? kind : false;
 }
 
 function cardSummary(game) {
@@ -57,7 +57,7 @@ export function handler({service,catalog,store,status,limit=100,clock=Date.now})
       if (count>limit || ++globalCount>1200) {res.setHeader('Retry-After',String(Math.ceil((reset-clock())/1000)));throw new ApiError(429,'Too many catalogue requests');}
       clients.set(ip,count);
       const {pathname,searchParams}=new URL(req.url,'http://localhost');
-      let result, publicCatalogue=false;
+      let result, publicCatalogue=false, artwork=false;
       if (pathname==='/api/catalog/status') result=status;
       else {
         if (!service) throw new ApiError(503,'Configure CATALOG_PROJECT_ID for catalogue storage');
@@ -90,7 +90,10 @@ export function handler({service,catalog,store,status,limit=100,clock=Date.now})
             if (!game) throw new ApiError(404,'Game not found');
             if (hasExplicitTag(game)) await requireAdultAccount(req,store,account);
             result=await communityFor(store,game);
-          } else if (part==='artwork') result=await service.artwork(id,artSelection(searchParams.get('kind')),checkGame);
+          } else if (part==='artwork') {
+            result=await service.artwork(id,artSelection(searchParams.get('kind')),checkGame);
+            artwork=!!result?.assets;
+          }
           else if (part==='related') result=(await service.related(id,checkGame)).filter(game=>!hasExplicitTag(game));
           else {
             result=await service.detail(id);
@@ -99,9 +102,9 @@ export function handler({service,catalog,store,status,limit=100,clock=Date.now})
         }
       }
       const body=JSON.stringify(result);
-      if (publicCatalogue && !result?.partial && !result?.stale && !('authorization' in req.headers) && !('cookie' in req.headers)) {
-        res.setHeader('Vary','Sec-Fetch-Site, Authorization');
-        res.setHeader('Cache-Control','public, max-age=0, s-maxage=30, stale-while-revalidate=60');
+      if ((publicCatalogue || artwork) && !result?.partial && !result?.stale && !('authorization' in req.headers) && !('cookie' in req.headers)) {
+        res.setHeader('Vary','Sec-Fetch-Site, Authorization, Cookie');
+        res.setHeader('Cache-Control',artwork ? 'private, max-age=1800' : 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');
       }
       res.setHeader('Server-Timing',timingHeader());
       res.end(body);

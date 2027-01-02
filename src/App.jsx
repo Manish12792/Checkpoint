@@ -28,8 +28,7 @@ import './pages/Friends.css';
 import './pages/UserProfile.css';
 import './components/AuthPrompt.css';
 import { canViewMatureContent } from './utils/age';
-import {SharedListPage} from './components/GameLists';
-import {saveArchiveBatch} from './api/db';
+import {saveArchiveBatch, savePlayJournal} from './api/db';
 import ListsPage from './pages/Lists';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
@@ -55,21 +54,42 @@ export default function App() {
   const { reviews, addReview:writeReview, removeReview, getReview, getAllReviews } = useReviews(user);
   const { ratings, setRating:writeRating, removeRating, getRating, getAverageRating } = useRatings(user);
   const { likes, toggleLike, isLiked } = useLikes(user);
-  const { playlist, addToPlaylist, removeFromPlaylist, isInPlaylist, getPlaylistItems } = usePlaylist(user);
+  const { playlist, addToPlaylist, removeFromPlaylist:removeBookmark, isInPlaylist, getPlaylistItems } = usePlaylist(user);
   const { statuses, setGameStatus, removeGameStatus, getGameStatus, getGamesByStatus, getStats } = useGameStatus(user);
   const { topGames, setTopGame, removeTopGame } = useTopGames(user);
   const { following, followers, followingCount, followersCount, toggleFollow, isFollowing } = useFriends(user);
   const { notifications, unreadCount, markRead, markAllRead, clearAll } = useNotifications(user);
 
-  function saveRatedGame(id,rating,name,image,review) {
+  function removeFromPlaylist(id) {
+    removeBookmark(id);
+    if (getGameStatus(id) === 'want-to-play') removeGameStatus(id);
+  }
+
+  function saveRatedGame(id,rating,name,image) {
     return saveArchiveBatch(batch => {
-      if (review) writeReview(id,review,batch);
       writeRating(id,rating,name,image,batch);
       setGameStatus(id,'played',name,image,batch);
     });
   }
 
-  const addReview = (id,review) => saveRatedGame(id,review.rating,review.gameName,review.gameImage,review);
+  function savePlay(game, entry) {
+    const current = getReview(game.id);
+    if (!user || (entry.editing && !current)) throw new Error('Journal unavailable');
+    const image = game.background_image || null;
+    return savePlayJournal(user.uid,game,{...entry,playLogId:current?.playLogId},(pending,playLogId) => {
+      if (entry.text || entry.editing) {
+        writeReview(game.id,{
+          gameName:game.name, gameImage:image, text:entry.text, spoiler:entry.spoiler,
+          rating:entry.rating || null, ...(playLogId && {playLogId})
+        },pending);
+      }
+      if (entry.rating && entry.rating !== getRating(game.id)) {
+        writeRating(game.id,entry.rating,game.name,image,pending);
+        setGameStatus(game.id,'played',game.name,image,pending);
+      }
+    });
+  }
+
   const setRating = (id,rating,name,image) => rating
     ? saveRatedGame(id,rating,name,image)
     : removeRating(id);
@@ -77,7 +97,7 @@ export default function App() {
   if (loadingAuth) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
-        <p>Loading...</p>
+        <img src="/checkpoint-mark.svg" width="64" height="64" alt="Loading Checkpoint" />
       </div>
     );
   }
@@ -100,7 +120,7 @@ export default function App() {
               saveUser={saveUser}
               isLoggedIn={isLoggedIn}
               reviews={reviews}
-              addReview={addReview}
+              savePlay={savePlay}
               removeReview={removeReview}
               getReview={getReview}
               getAllReviews={getAllReviews}
@@ -201,7 +221,7 @@ function AppLayout(props) {
           path="/lists"
           element={<ListsPage statuses={props.statuses} likes={props.likes} playlist={props.playlist} reviews={props.reviews} user={props.user} onRequireAuth={onRequireAuth} />}
         />
-        <Route path="/lists/:uid/:listId" element={<SharedListPage user={props.user}/>}/>
+        <Route path="/lists/:uid/:listId" element={<ListsPage statuses={props.statuses} likes={props.likes} playlist={props.playlist} reviews={props.reviews} user={props.user}/>}/>
         <Route path="/list" element={<Navigate to="/lists" replace />} />
         <Route
           path="/discover"
@@ -272,7 +292,7 @@ function AppLayout(props) {
               isLiked={props.isLiked}
               toggleLike={guarded(props.toggleLike)}
               getReview={props.getReview}
-              addReview={guarded(props.addReview)}
+              savePlay={props.savePlay}
               isInPlaylist={props.isInPlaylist}
               addToPlaylist={guarded(props.addToPlaylist)}
               removeFromPlaylist={guarded(props.removeFromPlaylist)}

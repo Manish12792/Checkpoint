@@ -1,9 +1,12 @@
+import ReviewText from '../components/ReviewText';
+import ReviewActions from '../components/ReviewActions';
 import { GameScore, MetacriticScore } from '../components/CatalogScores';
 import CatalogFilters from '../components/CatalogFilters';
 import ProfileAvatar from '../components/ProfileAvatar';
 import GamePoster from '../components/GamePoster';
+import { protectArtworkSurface } from '../components/artworkProtection';
 import {
-  ArrowRight, BookmarkCheck, BookmarkPlus, EyeOff, Heart, LoaderCircle
+  ArrowRight, BookmarkCheck, BookmarkPlus, Heart
 } from 'lucide-react';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -34,7 +37,7 @@ export default function Home({
   statuses = {},
   setGameStatus,
   getGameStatus,
-  _playlist = {},
+  playlist = {},
   addToPlaylist,
   removeFromPlaylist,
   isInPlaylist,
@@ -50,7 +53,6 @@ export default function Home({
   const genres = availableGenres(FALLBACK_GENRES,user);
   const [catalogError,setCatalogError] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
   const [communityReviews, setCommunityReviews] = useState(null);
   const reviewWidget=useRef(null);
@@ -104,21 +106,20 @@ export default function Home({
   // Prefer the top trending game when multiple shelves are available.
   const featuredGame = useMemo(() => {
     if (trending.length > 0) return trending[0];
+    if (loading) return null;
     return topRated[0] || newReleases[0] || null;
-  }, [trending, topRated, newReleases]);
+  }, [trending, topRated, newReleases, loading]);
 
   // User stats from store
   const userStats = useMemo(() => {
     if (getStats) return getStats();
     let played = 0;
     let playing = 0;
-    let want = 0;
     Object.values(statuses).forEach(s => {
       if (s.status === 'played') played++;
       else if (s.status === 'playing') playing++;
-      else if (s.status === 'want-to-play') want++;
     });
-    return { played, playing, wantToPlay: want };
+    return { played, playing };
   }, [statuses, getStats]);
 
   // Currently playing items for the side rail widget
@@ -141,32 +142,15 @@ export default function Home({
   const handleSpotlightStatus = (statusType) => {
     if (onRequireAuth && !onRequireAuth()) return;
     if (!featuredGame || !setGameStatus) return;
-    const currentStatus = getGameStatus ? getGameStatus(featuredGame.id) : null;
-    if (currentStatus === statusType) {
-      setGameStatus(featuredGame.id, '', featuredGame.name, featuredGame.background_image);
-      if (statusType === 'want-to-play' && removeFromPlaylist) {
-        removeFromPlaylist(featuredGame.id);
-      }
-    } else {
-      setGameStatus(featuredGame.id, statusType, featuredGame.name, featuredGame.background_image);
-      if (statusType === 'want-to-play' && addToPlaylist) {
-        addToPlaylist(featuredGame.id, {
-          gameName: featuredGame.name,
-          gameImage: featuredGame.background_image,
-          genres: featuredGame.genres?.map(g => g.name) || [],
-          platforms: featuredGame.parent_platforms?.map(p => p.platform.name) || [],
-        });
-      }
-    }
+    const nextStatus = getGameStatus?.(featuredGame.id) === statusType ? '' : statusType;
+    setGameStatus(featuredGame.id, nextStatus, featuredGame.name, featuredGame.background_image);
   };
 
   const handleSpotlightPlaylist = () => {
     if (onRequireAuth && !onRequireAuth()) return;
     if (!featuredGame) return;
-    const inPl = isInPlaylist ? isInPlaylist(featuredGame.id) : false;
-    if (inPl) {
+    if (featuredInPlaylist) {
       if (removeFromPlaylist) removeFromPlaylist(featuredGame.id);
-      if (setGameStatus) setGameStatus(featuredGame.id, '', featuredGame.name, featuredGame.background_image);
     } else {
       if (addToPlaylist) {
         addToPlaylist(featuredGame.id, {
@@ -176,7 +160,6 @@ export default function Home({
           platforms: featuredGame.parent_platforms?.map(p => p.platform.name) || [],
         });
       }
-      if (setGameStatus) setGameStatus(featuredGame.id, 'want-to-play', featuredGame.name, featuredGame.background_image);
     }
   };
 
@@ -192,10 +175,6 @@ export default function Home({
     toggleLike(featuredGame.id, featuredGame.name, featuredGame.background_image);
   };
 
-  const toggleSpoiler = (id) => {
-    setRevealedSpoilers(prev => ({ ...prev, [id]: !prev[id] }));
-  };
-
   const synopsis = featuredGame?.description_raw?.trim() || '';
   const excerpt = synopsis.length > 155 ? synopsis.slice(0, 156).replace(/\s+\S*$/, '') : synopsis;
   const platforms = featuredGame?.platforms?.slice(0, 4).map(p => p.platform.name).join(', ');
@@ -204,28 +183,36 @@ export default function Home({
 
   const featuredRating = featuredGame && getRating ? getRating(featuredGame.id) : 0;
   const featuredLiked = featuredGame && isLiked ? isLiked(featuredGame.id) : false;
-  const featuredInPlaylist = featuredGame && isInPlaylist ? isInPlaylist(featuredGame.id) : false;
   const featuredStatus = featuredGame && getGameStatus ? getGameStatus(featuredGame.id) : null;
+  const featuredInPlaylist = featuredGame && (isInPlaylist?.(featuredGame.id) || featuredStatus === 'want-to-play');
 
   return (
     <div className="stitch-home-page">
       <main>
-        {!featuredGame && (
-          <section className="journal-welcome stitch-hero-banner" aria-labelledby="journal-welcome-title">
-            <div className="container">
+        {loading && !featuredGame && (
+          <section className="stitch-hero-banner" role="status" aria-label="Loading featured game">
+            <div className="container featured-loading" aria-hidden="true">
+              <span className="skeleton" />
+              <span className="skeleton" />
+              <span className="skeleton" />
+            </div>
+          </section>
+        )}
+        {!loading && !featuredGame && (
+          <section className="journal-welcome stitch-hero-banner" aria-labelledby="journal-welcome-title" onContextMenu={protectArtworkSurface}>
+            <div className="container" onContextMenu={protectArtworkSurface}>
               <h1 id="journal-welcome-title">Your game journal</h1>
-              <p>Keep a backlog, record what you play, and revisit your reviews.</p>
+              <p>Build a playlist, record what you play, and revisit your reviews.</p>
               <Link className="journal-welcome-action" to={user ? '/profile' : '/onboarding'}>
                 {user ? 'Open my journal' : 'Start a journal'} <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              {loading && <small role="status"><LoaderCircle size={14} aria-hidden="true" /> Loading game catalog…</small>}
             </div>
           </section>
         )}
         {featuredGame && (
-          <section className="stitch-hero-banner" id="hero-banner">
+          <section className="stitch-hero-banner" id="hero-banner" onContextMenu={protectArtworkSurface}>
             <GamePoster game={featuredGame} kind="hero" className="stitch-hero-backdrop" fetchPriority="high" alt="" />
-            <div className="container stitch-hero-content">
+            <div className="container stitch-hero-content" onContextMenu={protectArtworkSurface}>
               <div className="stitch-hero-info">
                 <div className="stitch-hero-badge-row">
                   <span className="stitch-badge-spotlight">Spotlight</span>
@@ -259,14 +246,15 @@ export default function Home({
                   {/* Playlist action */}
                   <button
                     type="button"
-                    className={`stitch-action-playlist-btn ${featuredInPlaylist || featuredStatus === 'want-to-play' ? 'stitch-action-playlist-btn--active' : ''}`}
-                    aria-pressed={featuredInPlaylist || featuredStatus === 'want-to-play'}
+                    className={`stitch-action-playlist-btn ${featuredInPlaylist ? 'stitch-action-playlist-btn--active' : ''}`}
+                    aria-pressed={featuredInPlaylist}
+                    aria-label={featuredInPlaylist ? 'Remove from playlist' : 'Add to playlist'}
                     onClick={handleSpotlightPlaylist}
                   >
-                    {featuredInPlaylist || featuredStatus === 'want-to-play'
+                    {featuredInPlaylist
                       ? <BookmarkCheck size={18} aria-hidden="true" />
                       : <BookmarkPlus size={18} aria-hidden="true" />}
-                    <span>{featuredInPlaylist || featuredStatus === 'want-to-play' ? 'In Playlist' : 'Add to Playlist'}</span>
+                    {!featuredInPlaylist && <span>Add to Playlist</span>}
                   </button>
 
                   {/* Quick Star Rating Scrub */}
@@ -349,7 +337,7 @@ export default function Home({
             )}
 
             {/* SHELF 2: TOP-RATED CLASSICS & MODERN HITS (Tabular Row) */}
-            {topRated.length > 0 && (
+            {featuredGame && topRated.length > 0 && (
               <section className="stitch-shelf-section">
                 <div className="stitch-shelf-header">
                   <div className="stitch-shelf-title-wrap">
@@ -389,8 +377,8 @@ export default function Home({
               </section>
             )}
 
-            {/* SHELF 3: NEW RELEASES & BACKLOG TARGETS */}
-            {newReleases.length > 0 && (
+            {/* SHELF 3: NEW RELEASES & PLAYLIST TARGETS */}
+            {featuredGame && newReleases.length > 0 && (
               <section className="stitch-shelf-section">
                 <div className="stitch-shelf-header">
                   <div className="stitch-shelf-title-wrap">
@@ -404,7 +392,7 @@ export default function Home({
                 {/* 4-Card Responsive Grid */}
                 <div className="stitch-cards-grid">
                   {newReleases.slice(0, 4).map(game => (
-                    <div key={game.id} className="stitch-backlog-target-card">
+                    <div key={game.id} className="stitch-playlist-target-card">
                       <div className="stitch-target-image-wrapper aspect-[3/4]">
                         <Link to={`/game/${game.id}`}>
                           <GamePoster game={game} alt={game.name} loading="lazy" />
@@ -427,6 +415,7 @@ export default function Home({
                           className={`stitch-target-action-btn ${
                             isInPlaylist && isInPlaylist(game.id) ? 'stitch-target-action-btn--active' : ''
                           }`}
+                          aria-label={isInPlaylist?.(game.id) ? 'Remove from playlist' : 'Add to playlist'}
                           onClick={() => {
                             if (isInPlaylist && isInPlaylist(game.id)) {
                               if (removeFromPlaylist) removeFromPlaylist(game.id);
@@ -436,7 +425,7 @@ export default function Home({
                           }}
                         >
                           {isInPlaylist?.(game.id) ? <BookmarkCheck size={16} /> : <BookmarkPlus size={16} />}
-                          <span>{isInPlaylist && isInPlaylist(game.id) ? 'In Backlog' : 'Want to Play'}</span>
+                          {!isInPlaylist?.(game.id) && <span>Want to Play</span>}
                         </button>
                       </div>
                     </div>
@@ -448,7 +437,7 @@ export default function Home({
 
           {/* RIGHT 4-COLUMN SIDE RAIL: PERSONAL TRACKER & COMMUNITY REVIEWS */}
           <aside className="stitch-sidebar-col">
-            {/* WIDGET 1: YOUR ACTIVE JOURNAL & BACKLOG */}
+            {/* WIDGET 1: YOUR ACTIVE JOURNAL & PLAYLIST */}
             <div className="stitch-sidebar-widget">
               <h3>Currently Playing</h3>
               {currentlyPlayingList.length > 0 ? (
@@ -473,15 +462,15 @@ export default function Home({
                 </div>
               )}
 
-              {/* Personal Backlog Summary Snapshot */}
-              <div className="stitch-backlog-summary-grid">
-                <div className="stitch-backlog-stat-box">
+              {/* Personal Playlist Summary Snapshot */}
+              <div className="stitch-playlist-summary-grid">
+                <div className="stitch-playlist-stat-box">
                   <div className="font-bold text-pure-white text-xs">
-                    {userStats.wantToPlay || 0}
+                    {Object.keys(playlist).length}
                   </div>
                   <div className="text-slate-gray text-[10px]">Want to Play</div>
                 </div>
-                <div className="stitch-backlog-stat-box">
+                <div className="stitch-playlist-stat-box">
                   <div className="font-bold text-status-played text-xs">
                     {userStats.played || 0}
                   </div>
@@ -520,7 +509,7 @@ export default function Home({
                         >
                           @{entry.user}
                         </Link>
-                        <StarRating value={Number(entry.rating) || 0} size="sm" readOnly />
+                        {entry.rating > 0 && <StarRating value={Number(entry.rating)} size="sm" readOnly />}
                       </div>
 
                       {/* Reviewing Game Title */}
@@ -528,32 +517,9 @@ export default function Home({
                         Reviewing: <Link to={`/game/${entry.gameId}`} className="text-pure-white font-bold hover:text-accent">{entry.gameName}</Link>
                       </div>
 
-                      {/* Review Text / Spoiler */}
-                      {entry.spoiler && !revealedSpoilers[entry.id] ? (
-                        <button type="button"
-                          className="stitch-spoiler-guard"
-                          onClick={() => toggleSpoiler(entry.id)}
-                        >
-                          <span className="flex items-center gap-1 font-bold text-[10px]">
-                            <EyeOff size={14} />
-                            <span>Story Spoiler</span>
-                          </span>
-                          <span className="text-[7px]">REVEAL</span>
-                        </button>
-                      ) : (
-                        <p className="text-[11px] text-slate-gray leading-relaxed line-clamp-3">
-                          "{entry.text}"
-                        </p>
-                      )}
-
-                      {/* Footer: Time & Likes */}
-                      <div className="flex items-center justify-between text-slate-gray text-[9px] pt-1">
-                        <span>{entry.time}</span>
-                        <span className="flex items-center gap-1 text-accent font-bold">
-                          <Heart size={13} fill="currentColor" />
-                          <span>{entry.likes}</span>
-                        </span>
-                      </div>
+                      <ReviewText review={entry} className="text-xs text-slate-gray line-clamp-3"/>
+                      <span className="text-slate-gray text-[9px]">{entry.time}</span>
+                      <ReviewActions review={entry} owner={entry.uid} viewer={user} onRequireAuth={onRequireAuth}/>
                     </div>
                   </div>
                 ))}

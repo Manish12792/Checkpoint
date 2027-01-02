@@ -7,6 +7,26 @@ import { steamGridProvider } from '../server/providers/steamgrid.js';
 import { transport,ApiError } from '../server/transport.js';
 import { pair } from './fixtures.js';
 
+test('slow image responses overlap while starts stay spaced and bounded',async()=>{
+  const gate=Promise.withResolvers(), started=Promise.withResolvers();
+  let time=0;
+  const starts=[];
+  const run=transport({concurrency:2,interval:300,now:()=>time,wait:async ms=>{time+=ms;},
+    fetcher:async()=>{
+      starts.push(time);
+      if (starts.length===2) started.resolve();
+      await gate.promise;
+      return Response.json({});
+    }});
+  const work=Promise.all(['a','b','c'].map(key=>run(key)));
+  await started.promise;
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(starts,[0,300]);
+  gate.resolve();
+  await work;
+  assert.deepEqual(starts,[0,300,600]);
+});
+
 test('missing credentials independently disable each provider',()=>{
   assert.equal(igdbProvider({IGDB_CLIENT_ID:randomUUID()}),null);
   assert.equal(rawgProvider({}),null);assert.equal(steamGridProvider({}),null);

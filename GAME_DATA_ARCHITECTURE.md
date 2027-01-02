@@ -31,6 +31,12 @@ GET /api/catalog/games accepts q, genre, feature, years, ordering, page and size
 
 Detail, artwork, related and authenticated community requests use /api/catalog/games/{id} and its named subroutes. /api/catalog/resolve accepts batches of legacy references and only reads stored identity. Search windows have short in-process and Firestore ID-list caches. Details refresh daily per provider. Confirmed identities persist. The art lookup is separate and cached for an hour. It uses a verified Steam mapping or a curated SteamGridDB ID and filters flagged assets. Provider queues serialize upstream starts, bound queued work, apply timeouts, retry transient failures and honor rate cooldowns. OAuth caches a single in-flight token and renews on expiry or a 401.
 
+### Artwork priority
+
+Home, game details, saved games and activity entries wait for SteamGridDB before loading any catalog image. For a catalog game without Steam IDs or a curated SteamGridDB ID, the server accepts a single verified SteamGridDB title and release year match. Disputed Steam IDs cannot take this path. A title match is used only for artwork and never merges catalog records.
+
+The first request selects the appropriate hero or cover. When it is missing or fails to load, the client requests additional safe, static SteamGridDB choices with `kind=fallback`. Other catalog sources are used only after a miss or when the available images cannot load. An incomplete lookup with no usable result leaves the placeholder in place. Screenshots in the gameplay gallery remain separate.
+
 ## Workspace and change inventory
 
 The existing design reference directories, public assets, Firebase account configuration and unrelated screens remain in their existing locations. The source tree for this change is below.

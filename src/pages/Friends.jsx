@@ -1,13 +1,15 @@
+import ReviewText from '../components/ReviewText';
+import ReviewActions from '../components/ReviewActions';
+import GamePoster from '../components/GamePoster';
 import ProfileAvatar from '../components/ProfileAvatar';
-import { formatRating } from '../utils/rating.js';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { X, ImageOff, ChevronRight,
-  Search, Copy, Check, Star,
+import { X, ChevronRight,
+  Search, Copy, Check,
   UserPlus, UserCheck,
   AlertCircle
 } from 'lucide-react';
-import { getFriendsCombinedFeed, searchArchivists, getCommunityDiscoverUsers, getLastFriendNetworkError } from '../api/friends';
+import { watchFriendsFeed, searchArchivists, getCommunityDiscoverUsers, getLastFriendNetworkError } from '../api/friends';
 import StarRating from '../components/StarRating';
 import './Friends.css';
 
@@ -38,10 +40,8 @@ export default function Friends({
 
   const [friendsFeed,setFriendsFeed]=useState([]);
   useEffect(()=>{
-    let active=true;
     setFriendsFeed([]);
-    getFriendsCombinedFeed(following).then(feed=>{if (active) setFriendsFeed(feed);});
-    return ()=>{active=false;};
+    return watchFriendsFeed(following,setFriendsFeed);
   },[following]);
 
   const debounceRef = useRef(null);
@@ -431,7 +431,7 @@ export default function Friends({
               ) : (
                 <div className="stitch-feed-stream space-y-4">
                   {filteredFeed.map((activity) => (
-                    <article key={activity.id} className="stitch-feed-card">
+                    <article key={activity.userUid+'/'+activity.id} className="stitch-feed-card">
                       {/* Card Header: Friend identity & action */}
                       <div className="stitch-feed-header">
                         <Link to={`/user/${activity.userUid}`} className="stitch-feed-user-cluster">
@@ -464,46 +464,26 @@ export default function Friends({
                       {/* Card Body: Game Poster + Title + Critique/Details */}
                       <div className="stitch-feed-body">
                         <Link to={`/game/${activity.gameId}`} className="stitch-feed-game-poster">
-                          {activity.gameImage ? (
-                            <img src={activity.gameImage} alt={activity.gameName} />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center"><ImageOff size={18} aria-hidden="true" /></div>
-                          )}
+                          <GamePoster game={activity} alt={activity.gameName} />
                         </Link>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
                             <Link to={`/game/${activity.gameId}`} className="text-base font-bold text-pure-white hover:text-accent block truncate">
                               {activity.gameName}
                             </Link>
-                            {activity.rating && (
-                              <div className="flex items-center gap-1.5">
-                                <StarRating value={activity.rating} size="sm" readOnly />
-                                <span className="text-amber-rating font-bold text-xs">{formatRating(activity.rating)}<Star size={13} className="text-amber-rating" fill="currentColor" /></span>
-                              </div>
-                            )}
+                            {activity.rating > 0 && <StarRating value={Number(activity.rating)} size="sm" readOnly />}
                           </div>
 
-                          {activity.text && (
-                            <p className="text-xs text-pure-white/90 leading-relaxed mt-2 bg-surface-container/60 p-3 rounded border border-surface-border">
-                              &ldquo;{activity.text}&rdquo;
-                            </p>
-                          )}
-
-                          <div className="flex items-center justify-between mt-3 text-[11px] text-slate-gray">
-                            <span>
-                              {activity.type === 'status' && activity.status === 'playing' ? 'Currently playing' :
-                               activity.type === 'status' && activity.status === 'played' ? 'Finished story campaign' :
-                               activity.type === 'playlist' ? 'Added to personal playlist' : 'Personal critique published'}
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <Link to={`/user/${activity.userUid}`} className="text-slate-gray hover:text-pure-white">
-                                View Profile
-                              </Link>
-                              <span>·</span>
-                              <Link to={`/game/${activity.gameId}`} className="text-accent hover:underline">
-                                View Game
-                              </Link>
-                            </div>
+                          <ReviewText review={activity} className="text-xs leading-relaxed"/>
+                          {activity.type==='review' && <ReviewActions review={activity} owner={activity.userUid} viewer={user} onRequireAuth={onRequireAuth}/>}
+                          <div className="flex items-center justify-end gap-2 mt-3 text-[11px] text-slate-gray">
+                            <Link to={`/user/${activity.userUid}`} className="text-slate-gray hover:text-pure-white">
+                              View Profile
+                            </Link>
+                            <span>·</span>
+                            <Link to={`/game/${activity.gameId}`} className="text-accent hover:underline">
+                              View Game
+                            </Link>
                           </div>
                         </div>
                       </div>

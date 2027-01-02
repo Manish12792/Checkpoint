@@ -36,13 +36,17 @@ export async function resolveIds(ids) {
     if ((await Promise.all(pending)).includes(false)) return;
   }
 }
-export function archiveView(rows,slots=false) {
+export function archiveView(rows,slots=false,collectionName) {
   const result={};
   for (const [key,row] of Object.entries(rows)) {
     if (!row) continue;
     const id=gameId(row.gameId ?? key), dest=slots?key:id;
     const at=r=>String(r?.updatedAt || r?.createdAt || r?.ratedAt || r?.likedAt || r?.addedAt || '');
-    if (!result[dest] || at(row)>=at(result[dest])) result[dest]={...row,gameId:id};
+    if (!result[dest] || at(row)>=at(result[dest])) {
+      result[dest]={...row,gameId:id};
+      // Older reviews may still live under a pre-migration game ID.
+      if (collectionName==='reviews') result[dest].reviewDocId=key;
+    }
   }
   return result;
 }

@@ -1,7 +1,7 @@
 import { Star } from 'lucide-react';
 import './CatalogScores.css';
 
-export function GameScore({ game, personalRating, size = 13 }) {
+export function GameScore({ game, personalRating, size = 13, showSource = true }) {
   const personal = personalRating > 0;
   const value = personal ? personalRating : game.rating;
   if (value == null || !Number.isFinite(Number(value))) return null;
@@ -10,7 +10,7 @@ export function GameScore({ game, personalRating, size = 13 }) {
     <span className="catalog-score">
       <Star size={size} fill="currentColor" aria-hidden="true" />
       <strong>{Number(value).toFixed(1)}</strong>
-      {source && <span>{source}</span>}
+      {showSource && source && <span>{source}</span>}
     </span>
   );
 }
@@ -20,7 +20,7 @@ export function MetacriticScore({ score, spotlight = false }) {
   return (
     <span className={spotlight ? 'spotlight-metascore' : 'catalog-metascore'}>
       METACRITIC
-      <strong className={'metacritic-badge' + (score >= 75 ? ' metacritic-badge--high' : '')}>
+      <strong className="metacritic-badge">
         {score}
       </strong>
     </span>

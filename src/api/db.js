@@ -1,11 +1,33 @@
 import { archiveView, resolveIds } from './gameIds';
 import { db } from '../config/firebase';
-import { doc, setDoc, collection, getDocs, deleteDoc, writeBatch } from 'firebase/firestore';
+import { doc, setDoc, collection, getDocs, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
 
 export function saveArchiveBatch(stage) {
   const batch = writeBatch(db);
   stage(batch);
   return batch.commit().catch(error => console.warn('Firestore journal save failed:', error));
+}
+
+// Publish the local journal changes only once the play and review commit together.
+export async function savePlayJournal(uid, game, entry, stage) {
+  const batch = writeBatch(db);
+  const afterCommit = [];
+  const logs = collection(db, 'users', uid, 'playLogs');
+  const {text, spoiler, previous, editing, playLogId} = entry;
+  let logId = playLogId;
+  if (!editing) {
+    const log = doc(logs);
+    logId = log.id;
+    batch.set(log, {
+      gameId: game.id, gameName: game.name, gameImage: null,
+      replay: previous, loggedAt: serverTimestamp(), text, spoiler
+    });
+  } else if (logId) {
+    batch.update(doc(logs, logId), {text, spoiler});
+  }
+  stage({batch, afterCommit}, logId);
+  await batch.commit();
+  afterCommit.forEach(apply => apply());
 }
 
 export function saveUserData(uid, collectionName, docId, data, batch) {
@@ -43,19 +65,19 @@ export async function fetchUserCollection(uid, collectionName) {
   }
 }
 
-export async function fetchAllUserData(uid) {
+export async function fetchAllUserData(uid, {includePlaylist=true}={}) {
   try {
     const [reviews, ratings, likes, playlist, statuses, topGames] = await Promise.all([
       fetchUserCollection(uid, 'reviews'),
       fetchUserCollection(uid, 'ratings'),
       fetchUserCollection(uid, 'likes'),
-      fetchUserCollection(uid, 'playlist'),
+      includePlaylist ? fetchUserCollection(uid, 'playlist') : {},
       fetchUserCollection(uid, 'statuses'),
       fetchUserCollection(uid, 'topGames')
     ]);
     const raw = { reviews, ratings, likes, playlist, statuses, topGames };
     await resolveIds(Object.values(raw).flatMap(rows=>Object.entries(rows).map(([k,r])=>r.gameId ?? k))).catch(()=>{});
-    return Object.fromEntries(Object.entries(raw).map(([name,rows])=>[name,archiveView(rows,name==='topGames')]));
+    return Object.fromEntries(Object.entries(raw).map(([name,rows])=>[name,archiveView(rows,name==='topGames',name)]));
 
   } catch (error) {
     console.warn("Firestore fetchAllUserData error:", error);

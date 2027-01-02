@@ -1,11 +1,13 @@
 import { AVATAR_COLORS } from '../utils/avatarColors.js';
 import { formatRating } from '../utils/rating.js';
+import { archiveView, resolveIds } from './gameIds';
 import { db } from '../config/firebase';
 import { 
   collection, 
   doc, 
   getDoc, 
-  getDocs, 
+  getDocs,
+  onSnapshot,
   setDoc,
   runTransaction,
   serverTimestamp,
@@ -181,7 +183,7 @@ export async function getCommunityDiscoverUsers(currentUid = null, maxCount = 50
 // ============================================================================
 // GET ARCHIVIST PROFILE & FULL ARCHIVE (User ID lookup)
 // ============================================================================
-export async function getArchivistProfileAndArchive(uid) {
+async function getArchivistProfileAndArchive(uid) {
   if (!uid) return null;
   const targetUid = uid.trim();
 
@@ -237,16 +239,14 @@ export async function getArchivistProfileAndArchive(uid) {
   let reviews = profile.reviews || {};
   let ratings = profile.ratings || {};
   let statuses = profile.statuses || {};
-  let playlist = profile.playlist || {};
   let topGames = profile.topGames || {};
 
   try {
-    const userData = await fetchAllUserData(profile.uid || targetUid);
+    const userData = await fetchAllUserData(profile.uid || targetUid, {includePlaylist:false});
     if (userData) {
       if (userData.reviews && Object.keys(userData.reviews).length > 0) reviews = { ...reviews, ...userData.reviews };
       if (userData.ratings && Object.keys(userData.ratings).length > 0) ratings = { ...ratings, ...userData.ratings };
       if (userData.statuses && Object.keys(userData.statuses).length > 0) statuses = { ...statuses, ...userData.statuses };
-      if (userData.playlist && Object.keys(userData.playlist).length > 0) playlist = { ...playlist, ...userData.playlist };
       if (userData.topGames && Object.keys(userData.topGames).length > 0) topGames = { ...topGames, ...userData.topGames };
     }
   } catch (err) {
@@ -258,7 +258,8 @@ export async function getArchivistProfileAndArchive(uid) {
 
   // Logged games / status
   Object.values(statuses).forEach((s) => {
-    if (s && s.gameName) {
+    // Legacy bookmarks also wrote a status. Only play sessions belong here.
+    if (s?.gameName && (s.status === 'playing' || s.status === 'played')) {
       activities.push({
         id: `act-status-${s.gameId}-${s.updatedAt || ''}`,
         type: 'status',
@@ -267,7 +268,7 @@ export async function getArchivistProfileAndArchive(uid) {
         gameName: s.gameName,
         gameImage: s.gameImage,
         timestamp: new Date(s.updatedAt || Date.now()),
-        title: s.status === 'playing' ? 'Started Playing' : s.status === 'played' ? 'Completed Game' : 'Added to Backlog'
+        title: s.status === 'playing' ? 'Started Playing' : 'Completed Game'
       });
     }
   });
@@ -278,33 +279,19 @@ export async function getArchivistProfileAndArchive(uid) {
       activities.push({
         id: `act-rev-${r.id || r.gameId}-${r.createdAt || ''}`,
         type: 'review',
+        reviewId: r.id || 'legacy',
+        reviewDocId: r.reviewDocId,
+        spoiler: !!(r.spoiler || r.containsSpoilers),
         rating: r.rating,
         text: r.text || '',
         gameId: r.gameId,
         gameName: r.gameName,
         gameImage: r.gameImage,
         timestamp: new Date(r.createdAt || Date.now()),
-        title: `Reviewed (${formatRating(r.rating)}/5)`
+        title: r.rating > 0 ? `Reviewed (${formatRating(r.rating)}/5)` : 'Reviewed'
       });
     }
   });
-
-  // Playlist
-  Object.values(playlist).forEach((p) => {
-    if (p && p.gameName) {
-      activities.push({
-        id: `act-pl-${p.gameId}-${p.addedAt || ''}`,
-        type: 'playlist',
-        gameId: p.gameId,
-        gameName: p.gameName,
-        gameImage: p.gameImage,
-        timestamp: new Date(p.addedAt || Date.now()),
-        title: 'Queued to Playlist'
-      });
-    }
-  });
-
-  activities.sort((a, b) => b.timestamp - a.timestamp);
 
   // Fetch follower & following counts
   let followersCount = profile.followersCount || 0;
@@ -326,7 +313,6 @@ export async function getArchivistProfileAndArchive(uid) {
     reviews,
     ratings,
     statuses,
-    playlist,
     topGames,
     activities
   };
@@ -516,7 +502,7 @@ export async function getRecentCommunityReviews(currentUid = null, maxCount = 6)
     try {
       const archive = await fetchUserCollection(targetUid,'reviews');
       if (archive) {
-        Object.values(archive).forEach(r => {
+        Object.entries(archive).forEach(([reviewDocId,r]) => {
           if (r && r.gameName) {
             reviewsList.push({
               id: r.id || `rev-${targetUid}-${r.gameId}`,
@@ -529,7 +515,8 @@ export async function getRecentCommunityReviews(currentUid = null, maxCount = 6)
               text: r.text || '',
               time: r.createdAt ? new Date(r.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Recently',
               rawTime: r.createdAt ? new Date(r.createdAt).getTime() : 0,
-              likes: r.likes || 0,
+              reviewDocId,
+              reviewId: r.id || 'legacy',
               spoiler: !!r.spoiler || !!r.containsSpoilers,
             });
           }
@@ -566,28 +553,61 @@ export async function getRecentCommunityReviews(currentUid = null, maxCount = 6)
 // ============================================================================
 // AGGREGATE FRIENDS ACTIVITY STREAM
 // ============================================================================
-export async function getFriendsCombinedFeed(followingMap) {
-  const targetUids = Object.keys(followingMap || {}).filter(uid => !isDummyUser({ uid }));
-  const feed = [];
+// Playlist activity reflects current membership, including removals while viewing the feed.
+export function watchProfile(uid, onProfile) {
+  let active = true;
+  let stop;
+  let revision = 0;
+  getArchivistProfileAndArchive(uid).then(profile => {
+    if (!active) return;
+    if (!profile) return onProfile(null);
+    function publish(playlist) {
+      const activities = [...profile.activities];
+      for (const game of Object.values(playlist)) {
+        if (!game.gameName) continue;
+        activities.push({
+          id: 'act-pl-'+game.gameId,
+          type: 'playlist',
+          gameId: game.gameId,
+          gameName: game.gameName,
+          gameImage: game.gameImage,
+          timestamp: new Date(game.addedAt || 0),
+          title: 'Added to Playlist'
+        });
+      }
+      activities.sort((a,b) => b.timestamp - a.timestamp);
+      onProfile({...profile,playlist,activities});
+    }
+    stop = onSnapshot(collection(db,'users',profile.uid,'playlist'), async snapshot => {
+      const current = ++revision;
+      const rows = Object.fromEntries(snapshot.docs.map(item => [item.id,item.data()]));
+      await resolveIds(Object.entries(rows).map(([id,row]) => row.gameId ?? id)).catch(()=>{});
+      if (active && current === revision) publish(archiveView(rows));
+    }, () => {
+      revision++;
+      if (active) publish({});
+    });
+  }).catch(() => { if (active) onProfile(null); });
+  return () => {
+    active = false;
+    stop?.();
+  };
+}
 
-  await Promise.all(
-    targetUids.map(async (uid) => {
-      try {
-        const data = await getArchivistProfileAndArchive(uid);
-        if (data && data.activities) {
-          data.activities.forEach((act) => {
-            feed.push({
-              ...act,
-              userUid: data.uid,
-              username: data.username,
-              userAvatar: data.avatar || data.pfp || '',
-              userAvatarColor: data.avatarColor || AVATAR_COLORS[0]
-            });
-          });
-        }
-      } catch {}
+export function watchFriendsFeed(followingMap, onFeed) {
+  const byFriend = new Map();
+  const stops = Object.keys(followingMap || {}).filter(uid => !isDummyUser({uid})).map(uid =>
+    watchProfile(uid, profile => {
+      if (!profile) return;
+      byFriend.set(profile.uid,profile.activities.map(activity => ({
+        ...activity,
+        userUid: profile.uid,
+        username: profile.username,
+        userAvatar: profile.avatar || profile.pfp || '',
+        userAvatarColor: profile.avatarColor || AVATAR_COLORS[0]
+      })));
+      onFeed([...byFriend.values()].flat().sort((a,b) => b.timestamp - a.timestamp));
     })
   );
-
-  return feed.sort((a, b) => b.timestamp - a.timestamp);
+  return () => stops.forEach(stop => stop());
 }

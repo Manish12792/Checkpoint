@@ -17,7 +17,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent 30%, var(--surface-base)),
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--hero-tint) 45%, transparent), var(--surface-base)),
     url('/checkpoint-valley.jpg') center / cover;
   opacity: .65;
 }
@@ -26,7 +26,8 @@
   position: relative;
   z-index: 1;
   background: var(--surface-card);
-  border: 0;
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--popup-shadow);
   border-radius: var(--radius-md, 8px);
   padding: clamp(1.1rem, 5vw, 2.15rem);
   width: 100%;
@@ -41,7 +42,7 @@
   margin-bottom: 24px;
 }
 
-.onboarding-logo .checkpoint-logo { font-size:1.6rem; }
+.onboarding-logo .checkpoint-logo { max-width: 220px; }
 
 /* Steps progress for multi-step signup */
 .onboarding-steps {

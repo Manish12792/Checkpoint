@@ -146,30 +146,76 @@ service cloud.firestore {
 
       match /reviews/{gameId} {
         allow read: if signedIn();
+        function matchesPlay(d) {
+          let log = getAfter(/databases/$(database)/documents/users/$(userId)/playLogs/$(d.playLogId)).data;
+          return log.gameId == d.gameId && log.text == d.text && log.spoiler == d.spoiler;
+        }
+
         function validRow() {
           let d = request.resource.data;
-          return validArchive() && archiveKeys(['gameId', 'gameName', 'gameImage', 'id', 'createdAt', 'rating', 'text', 'spoiler'])
-            && validDate(d.createdAt) && validRating(d.rating) && bounded(d.text,4000) && d.spoiler is bool && bounded(d.id,150);
+          return validArchive() && archiveKeys(['gameId','gameName','gameImage','id','createdAt','rating','text','spoiler','playLogId'])
+            && validDate(d.createdAt) && bounded(d.text,4000) && d.spoiler is bool && bounded(d.id,150)
+            && (validRating(d.rating) || (d.rating == null && d.text.matches('(?s).*\\S.*')))
+            && (d.get('playLogId','') == '' || (d.playLogId.matches('^[a-zA-Z0-9_-]{1,150}$') && matchesPlay(d)));
         }
-        allow create: if isOwner(userId) && validRow() && gameId == request.resource.data.gameId;
-        allow update: if isOwner(userId) && validRow();
+        allow create: if isOwner(userId) && validRow() && gameId == request.resource.data.gameId
+          && request.resource.data.get('playLogId','') != '';
+        allow update: if isOwner(userId) && validRow()
+          && (resource.data.get('playLogId','') == '' || request.resource.data.get('playLogId','') != '');
         allow delete: if isOwner(userId);
+
+        // The review id survives edits and changes when a review is replaced.
+        match /threads/{threadId} {
+          function activeReview() {
+            let review = get(/databases/$(database)/documents/users/$(userId)/reviews/$(gameId));
+            return signedIn() && review.data.get('id', 'legacy') == threadId;
+          }
+
+          match /likes/{likerId} {
+            allow read: if activeReview();
+            allow create: if isOwner(likerId) && activeReview()
+              && request.resource.data.keys().hasOnly(['createdAt'])
+              && request.resource.data.createdAt == request.time;
+            allow delete: if isOwner(likerId) && activeReview();
+          }
+
+          match /comments/{commentId} {
+            allow read: if activeReview();
+            allow create: if activeReview()
+              && request.resource.data.keys().hasOnly(['authorId','username','text','createdAt'])
+              && request.resource.data.authorId == request.auth.uid
+              && request.resource.data.username == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username
+              && request.resource.data.createdAt == request.time
+              && bounded(request.resource.data.text,1000)
+              && request.resource.data.text.matches('(?s).*\\S.*');
+            allow delete: if activeReview() && (isOwner(userId) || isOwner(resource.data.authorId));
+          }
+        }
       }
 
       match /playLogs/{entryId} {
+        function validComment() {
+          return bounded(request.resource.data.get('text',''),4000)
+            && request.resource.data.get('spoiler',false) is bool;
+        }
         allow read: if signedIn();
-        allow create: if isOwner(userId) && validArchive()
-          && request.resource.data.keys().hasOnly(['gameId','gameName','gameImage','replay','loggedAt'])
+        allow create: if isOwner(userId) && validArchive() && validComment()
+          && request.resource.data.keys().hasOnly(['gameId','gameName','gameImage','replay','loggedAt','text','spoiler'])
           && request.resource.data.replay is bool && request.resource.data.loggedAt == request.time;
+        allow update: if isOwner(userId) && validComment()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','spoiler']);
       }
 
       match /gameLists/{listId} {
-        allow read: if signedIn();
+        allow read: if isOwner(userId) || (signedIn() && resource.data.visibility == 'public');
         allow create, update: if isOwner(userId)
-          && request.resource.data.keys().hasOnly(['name'])
+          && request.resource.data.keys().hasOnly(['name','ranked','visibility','order'])
+          && request.resource.data.get('visibility','private') in ['private','public']
+          && request.resource.data.get('ranked',false) is bool
+          && request.resource.data.get('order',[]) is list
           && bounded(request.resource.data.name,80) && request.resource.data.name.size() > 0;
         match /games/{gameId} {
-          allow read: if signedIn();
+          allow read: if isOwner(userId) || (signedIn() && get(/databases/$(database)/documents/users/$(userId)/gameLists/$(listId)).data.visibility == 'public');
           allow create, update: if isOwner(userId) && validArchive()
             && request.resource.data.gameId == gameId
             && request.resource.data.keys().hasOnly(['gameId','gameName','gameImage'])

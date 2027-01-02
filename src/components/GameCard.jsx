@@ -15,7 +15,8 @@ function GameCard({
   onStatusChange,
   onPlaylistToggle,
   isInPlaylist,
-  showRating = true
+  showRating = true,
+  personalOnly = false
 }) {
   const imageUrl = game.background_image || game.gameImage || null;
   const bookmarked = isInPlaylist ?? (status === 'want-to-play');
@@ -33,7 +34,9 @@ function GameCard({
       return <span className="text-status-played font-bold">Played</span>;
     }
     if (status === 'want-to-play' || isInPlaylist) {
-      return <span className="text-accent font-bold">Saved</span>;
+      return <span className="text-accent" role="img" aria-label="In playlist" title="In playlist">
+        <Bookmark size={17} fill="currentColor" aria-hidden="true" />
+      </span>;
     }
     return null;
   };
@@ -96,7 +99,7 @@ function GameCard({
           <GamePoster game={game} alt={name} className="stitch-card-image" loading="lazy" />
         </Link>
 
-        <MetacriticScore score={game.metacritic} />
+        {!personalOnly && <MetacriticScore score={game.metacritic} />}
         {actions}
       </div>
 
@@ -104,12 +107,12 @@ function GameCard({
         <Link to={`/game/${id}`} className="stitch-card-title-link">
           <h3 className="stitch-card-title" title={name}>{name}</h3>
         </Link>
-        <div className="stitch-card-sub">
+        {(category || year) && <div className="stitch-card-sub">
           {category && <span className="truncate" title={category}>{category}</span>}
           {year && <span>{category && ' · '}{year}</span>}
-        </div>
+        </div>}
         <div className="stitch-card-footer">
-          {showRating && <GameScore game={game} personalRating={rating} />}
+          {showRating && (!personalOnly || rating > 0) && <GameScore game={game} personalRating={rating} showSource={!personalOnly} />}
           {getStatusBadge()}
         </div>
       </div>

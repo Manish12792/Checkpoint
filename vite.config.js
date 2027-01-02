@@ -14,7 +14,13 @@ const publicFirebaseKeys = [
 export default defineConfig(({ mode }) => {
   const env = mode === 'offline' ? {} : loadEnv(mode, process.cwd(), 'VITE_FIREBASE_')
   return {
-    plugins: [react()],
+    plugins: [react(), {
+      name: 'checkpoint-share-image',
+      transformIndexHtml(html) {
+        const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+        return host ? html.replace('content="/checkpoint-share.png"', `content="https://${host}/checkpoint-share.png"`) : html
+      }
+    }],
     envPrefix: [],
     define: Object.fromEntries(publicFirebaseKeys.map(key => [
       'import.meta.env.' + key, JSON.stringify(env[key]) ?? 'undefined'

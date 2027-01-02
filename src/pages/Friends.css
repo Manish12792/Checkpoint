@@ -389,7 +389,7 @@
   border-color: var(--gold);
 }
 
-.stitch-main-tab-btn--active .stitch-tab-count { background:rgb(15 17 21 / 12%); }
+.stitch-main-tab-btn--active .stitch-tab-count { background:color-mix(in srgb, var(--forest) 12%, transparent); }
 .stitch-tab-count {
   font-size: 12px;
   background: var(--surface-container);

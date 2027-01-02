@@ -1,9 +1,10 @@
 import {useEffect,useRef,useState} from 'react';
-import {collection,doc,onSnapshot,query,limit,writeBatch,deleteDoc,setDoc} from 'firebase/firestore';
-import {Share2, LibraryBig, ListPlus, Plus, ChevronDown, X} from 'lucide-react';
+import {collection,doc,onSnapshot,query,where,limit,updateDoc,writeBatch,deleteDoc,setDoc} from 'firebase/firestore';
+import {ArrowLeft, Pencil, Search, Share2, LibraryBig, ListPlus, Plus, ChevronDown, X} from 'lucide-react';
+import SortableCovers from './SortableCovers';
 import ListGamePicker from './ListGamePicker';
 import GamePoster from './GamePoster';
-import {Link,useLocation,useParams} from 'react-router-dom';
+import {Link,useLocation,useNavigate,useParams} from 'react-router-dom';
 import {auth,db} from '../config/firebase';
 import {gameId} from '../api/gameIds';
 import './GameLists.css';
@@ -15,13 +16,13 @@ function listError(error,action) {
   return 'Could not '+action+' ('+(error.code || 'unknown error')+').';
 }
 
-function useRows(path) {
+function useRows(path,publicOnly=false,all=false) {
   const [attempt,setAttempt]=useState(0);
   const [count,setCount]=useState(20);
   const [result,setResult]=useState({rows:[],loading:true});
-  useEffect(()=>onSnapshot(query(collection(db,path),limit(count+1)),snapshot=>{
-    setResult({rows:snapshot.docs.slice(0,count).map(d=>({...d.data(),id:d.id})),more:snapshot.size>count});
-  },err=>setResult({rows:[],error:listError(err,'load game lists')})),[path,count,attempt]);
+  useEffect(()=>onSnapshot(query(collection(db,path),...(publicOnly ? [where("visibility","==","public")] : []),...(all ? [] : [limit(count+1)])),snapshot=>{
+    setResult({rows:(all ? snapshot.docs : snapshot.docs.slice(0,count)).map(d=>({...d.data(),id:d.id})),more:!all && snapshot.size>count});
+  },err=>setResult({rows:[],error:listError(err,'load game lists')})),[path,count,attempt,publicOnly,all]);
   return {...result,retry:()=>{setResult({rows:[],loading:true});setAttempt(n=>n+1);},moreButton:result.more && <button className="btn" onClick={()=>setCount(n=>n+20)}>Show more</button>};
 }
 
@@ -44,51 +45,196 @@ function ShareList({uid,listId}) {
   </div>;
 }
 
-export function SharedListPage({user}) {
+export function SharedListPage({user,archive}) {
   const {uid,listId}=useParams();
   const {pathname}=useLocation();
   const valid=[uid,listId].every(id=>id && !id.includes('/') && id!=='.' && id!=='..');
   if (!valid) return <main className="container lists-page">Invalid list link.</main>;
   if (!user?.uid) return <main className="container lists-page"><h1>Shared game list</h1>
     <Link className="list-action-button" to="/onboarding" state={{sharedList:pathname}}>Sign in to view list</Link></main>;
-  return <SharedList key={uid+'/'+listId} path={'users/'+uid+'/gameLists/'+listId}/>;
+  return <SharedList key={uid+'/'+listId} uid={uid} listId={listId} user={user} archive={archive} path={'users/'+uid+'/gameLists/'+listId}/>;
 }
 
-function SharedList({path}) {
+function SharedList({path,uid,listId,user,archive}) {
+  const owner=user.uid===uid;
+  const [picking,setPicking]=useState(false);
+  const {state}=useLocation();
   const [result,setResult]=useState(null);
-  useEffect(()=>onSnapshot(doc(db,path),snap=>setResult(snap.exists()?{name:snap.data().name}:{error:'This list is unavailable.'}),
+  useEffect(()=>onSnapshot(doc(db,path),snap=>setResult(snap.exists()?snap.data():{error:'This list is unavailable.'}),
     error=>setResult({error:listError(error,'open this list')})),[path]);
-  return <main className="container lists-page"><section className="custom-lists glass-card">
-    {result?.name ? <><h1>{result.name}</h1><ListGames path={path+'/games'}/></>
-      : <p role="status">{result?.error || 'Loading list...'}</p>}
-  </section></main>;
+  const back=state?.fromLists || '/lists';
+  return <main className="container lists-page list-detail">
+    <Link className="list-back" to={back}><ArrowLeft size={16}/> My Lists</Link>
+    {result?.name ? <>
+      <header className="collection-header">
+        <h1>{result.name}</h1>
+        {owner && <EditList path={path} list={result}/>}
+      </header>
+      <div className="list-tools">
+        {owner && <button className="list-action-button" aria-haspopup="dialog" onClick={()=>setPicking(true)}><Plus size={16}/> Add game</button>}
+        {result.visibility==='public' && <ShareList uid={uid} listId={listId}/>}
+      </div>
+      {owner && picking && <GameDestination uid={uid} initialId={listId} name={result.name} user={user} archive={archive} onClose={()=>setPicking(false)}/>}
+      <ListGames path={path+'/games'} list={result}/>
+    </> : <p role="status">{result?.error || 'Loading list?'}</p>}
+  </main>;
 }
 
-function ListGames({path,owner,name,user,archive,picking,setPicking,destination,share}) {
-  const {rows,loading,error,moreButton}=useRows(path);
+function GameDestination({uid,initialId,name,user,archive,onClose}) {
+  const path='users/'+uid+'/gameLists';
+  const {rows,moreButton}=useRows(path);
+  const [id,setId]=useState(initialId);
+  const target=rows.find(item=>item.id===id);
+  const destination=<div className="list-destination">
+    <label>Destination list<select value={id} onChange={e=>setId(e.target.value)}>
+      {!rows.some(item=>item.id===initialId) && <option value={initialId}>{name}</option>}
+      {rows.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+    </select></label>{moreButton}
+  </div>;
+  return <DestinationPicker key={id} path={path+'/'+id+'/games'} name={target?.name || name}
+    destination={destination} user={user} archive={archive} onClose={onClose}/>;
+}
+
+function DestinationPicker({path,...props}) {
+  const {rows}=useRows(path,false,true);
+  return <ListGamePicker {...props} rows={rows} onAdd={game=>{
+    const entry=listEntry(game);
+    return setDoc(doc(db,path,entry.gameId),entry);
+  }}/>;
+}
+
+function useListGames(path,list) {
+  const result=useRows(path,false,true);
+  const positions=new Map((list.order || []).map((id,index)=>[id,index]));
+  const rows=[...result.rows].sort((a,b)=>(positions.get(a.id) ?? Infinity)-(positions.get(b.id) ?? Infinity));
+  return {...result,rows};
+}
+
+function ListPreview({uid,list,manage}) {
+  const path='users/'+uid+'/gameLists/'+list.id;
+  const {rows,loading,error}=useListGames(path+'/games',list);
+  const {pathname,search}=useLocation();
+  return <article className="collection-file">
+    <Link className="list-preview" to={'/lists/'+uid+'/'+list.id} state={manage ? {fromLists:pathname+search} : null}>
+      <span className="preview-strip" aria-hidden="true">
+        {rows.slice(0,5).map(row=><span key={row.id}><GamePoster game={row} sizes="80px" className="list-cover-image"/></span>)}
+        {!rows.length && <span className="preview-empty"><LibraryBig size={24}/></span>}
+      </span>
+      <span className="preview-info">
+        <strong>{list.name}</strong>
+        <span>{loading ? 'Loading?' : error ? 'Preview unavailable' : rows.length+(rows.length===1?' game':' games')}
+          {list.ranked && ' ? Ranked'}{manage && list.visibility!=='public' && ' ? Private'}
+        </span>
+      </span>
+    </Link>
+    {manage && <EditList path={path} list={list}/>}
+  </article>;
+}
+
+function ListGames({path,list,editing}) {
+  const {rows,loading,error,moreButton}=useListGames(path,list);
   const [failure,setFailure]=useState('');
+  async function saveOrder(order) {
+    setFailure('');
+    try { await updateDoc(doc(db,path.slice(0,-6)),{order}); }
+    catch { setFailure('Could not save the game order. Try again.'); }
+  }
+  async function removeGame(id) {
+    setFailure('');
+    try { await deleteDoc(doc(db,path,id)); }
+    catch { setFailure('Could not remove game.'); }
+  }
   return <div className="custom-list-items">
-    {(owner || share) && <div className="list-tools">{owner && <button className="list-action-button" aria-haspopup="dialog" onClick={()=>setPicking(true)}><Plus size={16}/> Add game</button>}{share}</div>}
-    {picking && <ListGamePicker destination={destination} name={name} user={user} archive={archive} rows={rows} onClose={()=>setPicking(false)}
-      onAdd={game=>{const entry=listEntry(game);return setDoc(doc(db,path,entry.gameId),entry);}}/>}
     {loading ? 'Loading games...' : error || (!rows.length && 'No games yet.')}
-    {!!rows.length && <div className="list-cover-grid">{rows.map(row=><div className="list-cover-card" key={row.id}>
-      <Link to={'/game/'+row.id}><GamePoster game={row} sizes="104px" className="list-cover-image"/><span title={row.gameName}>{row.gameName}</span></Link>
-      {owner && <button className="btn" aria-label={'Remove '+row.gameName} onClick={()=>deleteDoc(doc(db,path,row.id)).catch(()=>setFailure('Could not remove game.'))}>Remove</button>}
-    </div>)}</div>}
-    {moreButton}{failure && <p role="alert">{failure}</p>}
+    {failure && <p role="alert">{failure}</p>}
+    {!!rows.length && (editing
+      ? <SortableCovers rows={rows} ranked={list.ranked} onReorder={saveOrder} onRemove={removeGame}/>
+      : <div className="list-cover-grid">{rows.map((row,index)=><div className="list-cover-card" key={row.id}>
+          <Link to={'/game/'+row.id} aria-label={(list.ranked ? (index+1)+'. ' : '')+row.gameName}>
+            <GamePoster game={row} sizes="150px" className="list-cover-image"/>
+            {list.ranked && <b className="list-rank" aria-hidden="true">{index+1}</b>}
+          </Link>
+        </div>)}</div>)}
+    {moreButton}
   </div>;
 }
 
-export function GameLists({uid,manage=false,filter="",game,onAdded,user,archive=[]}) {
-  const path='users/'+uid+'/gameLists';
-  const {rows,loading,error,retry,moreButton}=useRows(path);
+function ListSettingsDialog({children,onDismiss,busy}) {
+  const dialog=useRef(null);
+  useEffect(()=>{
+    const node=dialog.current;
+    node.showModal();
+    return ()=>node.close();
+  },[]);
+  return <dialog ref={dialog} className="custom-list-dialog list-settings-dialog"
+    aria-label="Edit list" onCancel={event=>{event.preventDefault();if (!busy) onDismiss();}}>
+    <header><h2>Edit list</h2><button type="button" aria-label="Close editor" disabled={busy} onClick={onDismiss}><X size={18}/></button></header>
+    {children}
+  </dialog>;
+}
+
+function ListOptions({ranked,setRanked,visibility,setVisibility}) {
+  return <>
+    <label>Order<select value={ranked?'ranked':'unranked'} onChange={e=>setRanked(e.target.value==='ranked')}><option value="unranked">Unranked</option><option value="ranked">Ranked</option></select></label>
+    <label>Visibility<select value={visibility} onChange={e=>setVisibility(e.target.value)}><option value="private">Private</option><option value="public">Public</option></select></label>
+  </>;
+}
+
+function EditList({path,list}) {
+  const [editing,setEditing]=useState(false);
   const [name,setName]=useState('');
-  const [open,setOpen]=useState('');
-  const [picking,setPicking]=useState(false);
+  const [ranked,setRanked]=useState(false);
+  const [visibility,setVisibility]=useState('private');
+  const [busy,setBusy]=useState(false);
+  const [failure,setFailure]=useState('');
+  function beginEdit() {
+    setName(list.name);
+    setRanked(!!list.ranked);
+    setVisibility(list.visibility || 'private');
+    setFailure('');
+    setEditing(true);
+  }
+  async function saveSettings(event) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await updateDoc(doc(db,path),{name:name.trim(),ranked,visibility});
+      setEditing(false);
+    } catch (err) { setFailure(listError(err,'update this list')); }
+    finally { setBusy(false); }
+  }
+  return <>
+    <button className="list-edit-trigger" aria-haspopup="dialog" aria-label={'Edit '+list.name} onClick={beginEdit}><Pencil size={14}/> Edit</button>
+    {editing && <ListSettingsDialog busy={busy} onDismiss={()=>setEditing(false)}>
+      <form className="collection-create" onSubmit={saveSettings}>
+        <label>List name<input value={name} maxLength={80} onChange={e=>setName(e.target.value)}/></label>
+        <ListOptions ranked={ranked} setRanked={setRanked} visibility={visibility} setVisibility={setVisibility}/>
+        <button className="btn btn--primary" disabled={busy || !name.trim()}>Save settings</button>
+      </form>
+      {failure && <p role="alert">{failure}</p>}
+      <h3>Arrange games</h3>
+      <ListGames list={{...list,ranked}} editing path={path+'/games'}/>
+    </ListSettingsDialog>}
+  </>;
+}
+
+export function GameLists({uid,manage=false,filter="",onFilterChange,game,onAdded}) {
+  const path='users/'+uid+'/gameLists';
+  const {rows,loading,error,retry,moreButton}=useRows(path,uid!==auth.currentUser?.uid);
+  const navigate=useNavigate();
+  const [ranked,setRanked]=useState(false);
+  const [visibility,setVisibility]=useState('private');
+  const [name,setName]=useState('');
   const [failure,setFailure]=useState('');
   const [busy,setBusy]=useState(false);
   const pending=useRef(false);
+  const [creating,setCreating]=useState(false);
+  const createTrigger=useRef(null);
+  function closeCreator() {
+    setCreating(false);
+    setName('');
+    createTrigger.current?.focus();
+  }
   async function save(list) {
     if (pending.current || (!list && !name.trim())) return;
     pending.current=true;
@@ -96,7 +242,7 @@ export function GameLists({uid,manage=false,filter="",game,onAdded,user,archive=
     try {
       const ref=list ? doc(db,path,list.id) : doc(collection(db,path));
       const batch=writeBatch(db);
-      if (!list) batch.set(ref,{name:name.trim()});
+      if (!list) batch.set(ref,{name:name.trim(),ranked,visibility});
       if (game) {
         const entry=listEntry(game);
         batch.set(doc(ref,'games',entry.gameId),entry);
@@ -104,37 +250,41 @@ export function GameLists({uid,manage=false,filter="",game,onAdded,user,archive=
       await batch.commit();
       setName('');
       if (onAdded) onAdded(list?.name || name.trim());
-      else setOpen(ref.id);
+      else navigate('/lists/'+uid+'/'+ref.id);
     } catch (err) {setFailure(listError(err,'save this list'));}
     finally {pending.current=false;setBusy(false);}
   }
   const matches = rows.filter(row => row.name?.toLowerCase().includes(filter.trim().toLowerCase()));
-  const profileView=!manage && !game;
-  return <section className={'custom-lists glass-card'+(profileView ? ' profile-game-lists' : '')}>
-    <h2>{game ? 'Add to list' : manage ? (!loading && !error && !rows.length ? 'Create your first list' : 'Create a list') : 'Game lists'}</h2>
-    {game && <p>{game.name || game.gameName}</p>}
-    {manage && !game && !loading && !error && !rows.length &&
-      <p>No lists yet. Give your first list a name to get started.</p>}
-    {manage && <form onSubmit={e=>{e.preventDefault();save(null);}}>
-      <input aria-label="New list name" placeholder="New list name" maxLength={80} value={name} onChange={e=>setName(e.target.value)} />
+  const collectionView=!game;
+  const title=manage ? 'My Lists' : 'Game lists';
+  return <section className={collectionView ? 'custom-lists collection-library' : 'custom-lists glass-card'}>
+    {collectionView ? <header className="collection-header">
+      {manage ? <h1>{title}</h1> : <h2>{title}</h2>}
+      {manage && <button type="button" ref={createTrigger} className="btn btn--primary" aria-expanded={creating}
+        onClick={()=>creating ? closeCreator() : (setName(''),setVisibility('private'),setRanked(false),setCreating(true))}><Plus size={17}/> New list</button>}
+    </header> : <><h2>Add to list</h2><p>{game.name || game.gameName}</p></>}
+    {manage && (game || creating) && <form className="collection-create" onSubmit={e=>{e.preventDefault();save(null);}}>
+      <input autoFocus={collectionView} aria-label="New list name" placeholder="New list name" maxLength={80} value={name} onChange={e=>setName(e.target.value)} />
+      <ListOptions ranked={ranked} setRanked={setRanked} visibility={visibility} setVisibility={setVisibility}/>
       <button className="btn btn--primary" disabled={busy || !!error || !name.trim()}>{game ? 'Create and add' : 'Create list'}</button>
+      {collectionView && <button type="button" className="btn" disabled={busy} onClick={closeCreator}>Cancel</button>}
     </form>}
+    {collectionView && manage && (!!rows.length || filter) && <div className="collection-toolbar">
+      <span>{rows.length}{moreButton ? '+' : ''} {rows.length===1 && !moreButton ? 'list' : 'lists'}</span>
+      <label><Search size={16} aria-hidden="true"/><input type="search" aria-label="Filter my lists" placeholder="Find a list" value={filter} onChange={e=>onFilterChange(e.target.value)}/></label>
+    </div>}
+    {collectionView && !loading && !error && !rows.length && <p className="collection-empty">{manage ? 'Create your first list to start collecting games.' : 'No lists yet.'}</p>}
     {loading ? 'Loading lists...' : error ? <div className="list-load-error" role="status">
       <span>{error}</span><button type="button" className="btn" onClick={retry}>Retry</button>
-    </div> : !rows.length && (!manage || game) && 'No lists yet.'}
+    </div> : !rows.length && game && 'No lists yet.'}
     {!loading && !error && filter && !matches.length && <p>No matches in the loaded lists.</p>}
-    {matches.map(list=><div key={list.id}>
-      <button className="custom-list-choice" aria-expanded={game ? undefined : open===list.id} disabled={busy} onClick={()=>game ? save(list) : setOpen(open===list.id?'':list.id)}>
-        {profileView && <span className="list-library-mark"><LibraryBig size={21} aria-hidden="true"/></span>}
-        <span>{list.name}</span>
-        {!game && <ChevronDown size={17} className="list-expand-icon" aria-hidden="true"/>}
-        {game && <Plus size={16} aria-hidden="true"/>}</button>
-      {!game && open===list.id && <ListGames key={list.id} path={path+'/'+list.id+'/games'} owner={manage} name={list.name} user={user} archive={archive}
-        share={<ShareList uid={uid} listId={list.id}/>} picking={picking} setPicking={setPicking} destination={<div className="list-destination">
-          <label>Destination list<select value={open} onChange={e=>setOpen(e.target.value)}>
-            {rows.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
-          </select></label>{moreButton}</div>} />}
-    </div>)}
+    <div className={collectionView ? "collection-grid" : "list-dialog-choices"}>
+    {matches.map(list=>game
+      ? <button key={list.id} className="custom-list-choice" disabled={busy} onClick={()=>save(list)}>
+          <span>{list.name}</span><Plus size={16} aria-hidden="true"/>
+        </button>
+      : <ListPreview key={list.id} uid={uid} list={list} manage={manage}/>)}
+    </div>
     {moreButton}{failure && <p role="alert">{failure}</p>}
   </section>;
 }

@@ -12,9 +12,26 @@ export function gameService(catalog, providers, clock=Date.now) {
     const adult=isAdultCategory(options.genre);
     const listSources=adult ? sources.filter(s=>s==='rawg') : sources;
     const key=JSON.stringify(['exact-first-v1',listSources,options]);
+    const shelf = !options.q && !options.genre && !options.feature && options.page===1 &&
+      ((options.size===16 && options.ordering==='-added' && !options.yearRange) ||
+       (options.size===10 && options.ordering==='-rating' && !options.yearRange) ||
+       (options.size===10 && options.ordering==='-released' && options.yearRange?.startsWith('1970-01-01,')));
     return remember('list/'+key,30000,async () => {
       const cached=await catalog.searchCache(key);
       if (cached && cached.until>clock()) return cached.load();
+      // Use the previous shelf for this visit. Refresh for the next visit without
+      // changing the featured game under the reader.
+      if (shelf && cached) {
+        const previous=await cached.load();
+        if (previous.games.length) {
+          remember('refresh/'+key,0,refresh).catch(()=>{ /* Retry on a later visit. */ });
+          return {...previous,stale:true};
+        }
+      }
+      return refresh(cached);
+    });
+
+    async function refresh(cached) {
       const hasExact=options.q && options.page===1 && !options.feature && !options.genre && !options.yearRange;
       const [exact,responses]=await Promise.all([
         hasExact ? catalog.exact(options.q) : [],
@@ -54,9 +71,9 @@ export function gameService(catalog, providers, clock=Date.now) {
         games.sort((a,b)=>(rating(a)-rating(b))*(options.ordering.startsWith('-')?-1:1));
       }
       const page={games,next:good.some(p=>p.more)?options.page+1:null,partial:good.length !== listSources.length};
-      await catalog.cacheSearch(key,page,options.q ? 3600000 : 120000);
+      await catalog.cacheSearch(key,page,options.q ? 3600000 : shelf ? 1800000 : 120000);
       return page;
-    });
+    }
   }
   async function detail(ref) {
     if (!validRef(ref)) throw new ApiError(400,'Invalid game ID');
@@ -113,7 +130,9 @@ export function gameService(catalog, providers, clock=Date.now) {
     const game=await remember('verify-art/'+ref,0,()=>catalog.verifiedArtGame(ref));
     if (!game) return null;
     if (checkGame) await checkGame(game);
-    return artCache('art/'+coverOnly+'/'+game.id+'/'+game.externalIds.steamGridDb.join(',')+'/'+game.externalIds.steam.join(','),asset=>asset?.partial ? 0 : 3600000,()=>providers.steamGridDb(game,coverOnly));
+    const key = JSON.stringify([coverOnly,game.id,game.externalIds.steamGridDb,game.externalIds.steam,
+      game.allowArtSearch && [game.title,game.releaseYear,game.editionTitle]]);
+    return artCache(key,asset=>asset?.partial ? 0 : 3600000,()=>providers.steamGridDb(game,coverOnly));
   }
   return {list,detail,artwork,async related(ref,checkGame) {
     const game=await catalog.get(ref);

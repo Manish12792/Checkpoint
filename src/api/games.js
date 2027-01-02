@@ -3,7 +3,10 @@ import { registerIds } from './gameIds.js';
 import {hasExplicitTag,isAdultCategory,canViewMatureContent} from '../utils/age.js';
 async function accountRead(path,signal) {
   const {auth}=await import('../config/firebase.js');
-  return read(path,signal,await auth.currentUser?.getIdToken());
+  signal?.throwIfAborted();
+  const token=await auth.currentUser?.getIdToken();
+  if (!token) throw Object.assign(new Error('Sign in required'),{status:403});
+  return read(path,signal,token);
 }
 const root='/api/catalog/games';
 async function read(path,signal,token) {
@@ -23,9 +26,12 @@ async function publicRead(path,signal) {
     const controller=new AbortController();
     entry={controller, users:0};
     entry.promise=read(path,controller.signal).then(value=>{
-      if (value && !value.partial && !value.stale && !controller.signal.aborted) {
+      // Keep a stale shelf just long enough for Home to consume the startup
+      // request if it finished before authentication.
+      const startupShelf = value?.stale && value.games?.length && path.startsWith(root+'?view=cards&');
+      if (value && !value.partial && (!value.stale || startupShelf) && !controller.signal.aborted) {
         if (recent.size>=80) recent.delete(recent.keys().next().value);
-        recent.set(path,{value,until:Date.now()+30000});
+        recent.set(path,{value,until:Date.now()+(startupShelf ? 2000 : 30000)});
       }
       return value;
     }).finally(()=>{ if (active.get(path)===entry) active.delete(path); });
@@ -47,11 +53,12 @@ async function publicRead(path,signal) {
 const objects=values=>values.map(name=>({id:name,name,slug:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')}));
 // Only remember the need for authorization, never private payloads or credentials.
 const restrictedIds=new Set();
+function rememberRestricted(id) {
+  if (restrictedIds.size>=300) restrictedIds.delete(restrictedIds.values().next().value);
+  restrictedIds.add(String(id));
+}
 export function present(g) {
-  if (hasExplicitTag(g)) {
-    if (restrictedIds.size>=300) restrictedIds.delete(restrictedIds.values().next().value);
-    restrictedIds.add(g.id);
-  }
+  if (hasExplicitTag(g)) rememberRestricted(g.id);
   registerIds([...g.externalIds.rawg,...(g.aliases || [])].map(a=>[a,g.id]));
   const score=g.providerRatings.igdb || g.providerRatings.rawg;
   const platforms=objects(normalizePlatforms(g.platforms)).map(platform=>({platform}));
@@ -83,7 +90,19 @@ export async function getGameDetails(id,signal,user) {
     return present(await accountRead(path,signal));
   }
 }
-export const getArtwork=(id,signal,kind='detail',restricted=false)=>(restricted?accountRead:publicRead)(root+'/'+id+'/artwork?kind='+kind,signal);
-export const getPoster=(id,signal,restricted=false)=>(restricted?accountRead:publicRead)(root+'/'+id+'/artwork?kind=cover',signal);
+export async function getArtwork(id,signal,kind='detail',restricted=false) {
+  const path=root+'/'+encodeURIComponent(id)+'/artwork?kind='+kind;
+  if (restricted || restrictedIds.has(String(id))) return accountRead(path,signal);
+  try {
+    return await publicRead(path,signal);
+  } catch (error) {
+    // A playlist entry has no catalog tags. Let the server verify the current
+    // account before returning restricted artwork, without caching its response.
+    if (error.status!==403 || signal?.aborted) throw error;
+    rememberRestricted(id);
+    return accountRead(path,signal);
+  }
+}
+export const getPoster=(id,signal,restricted=false)=>getArtwork(id,signal,'cover',restricted);
 export const getRelated=async(id,signal,restricted=false)=>(await (restricted?accountRead:publicRead)(root+'/'+id+'/related',signal)).map(present);
 export const getCommunity=(id,token,signal)=>read(root+'/'+id+'/community',signal,token);

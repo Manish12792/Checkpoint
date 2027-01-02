@@ -1,4 +1,4 @@
-.stitch-game-card, .stitch-backlog-target-card {
+.stitch-game-card, .stitch-playlist-target-card {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -50,7 +50,7 @@
   bottom: .5rem;
   inset-inline: .5rem;
   border-radius: var(--radius-sm);
-  background: rgb(15 17 21 / 92%);
+  background: color-mix(in srgb, var(--forest) 92%, transparent);
   color: var(--paper);
   padding: .15rem;
   transition: opacity var(--transition-fast);
@@ -72,9 +72,9 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .stitch-game-card:is(:hover,:focus-within) .stitch-card-image-wrapper,
-  .stitch-backlog-target-card:is(:hover,:focus-within) .stitch-target-image-wrapper {
+  .stitch-playlist-target-card:is(:hover,:focus-within) .stitch-target-image-wrapper {
     transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgb(0 0 0 / 20%);
+    box-shadow: 0 0 0 2px var(--accent), 0 8px 20px rgb(0 0 0 / 20%);
   }
   .stitch-game-card:not(:hover,:focus-within) .stitch-card-action-dock {
     opacity: 0;
@@ -123,3 +123,4 @@
 }
 
 .stitch-card-footer > span:not(.catalog-score) { margin-left: auto; font-size: .73rem; }
+.stitch-card-title-link + .stitch-card-footer { margin-top: auto; padding-top: .35rem; }

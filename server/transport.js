@@ -5,17 +5,25 @@ export class ApiError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 
-export function transport({ fetcher = fetch, interval = 300, timeout = 6000, metric = 'upstream',
+export function transport({ fetcher = fetch, interval = 300, timeout = 6000, metric = 'upstream', concurrency = 1,
   wait = ms => new Promise(resolve => setTimeout(resolve, ms)), now = Date.now } = {}) {
   let tail = Promise.resolve(), nextStart = 0, pending = 0;
+  const running = new Set();
   async function once(url, options, deadline) {
     if (pending >= 48) throw new ApiError(503, 'Provider queue is busy');
     pending++;
-    const task = tail.then(async () => {
-      if (cooldown > now()) throw new ApiError(429, 'Provider is cooling down');
-      if (Math.max(now(),nextStart) >= deadline) throw new ApiError(503,'Provider request budget exceeded');
-      if (nextStart > now()) await wait(nextStart - now());
+    // Serialize starts, not downloads. A 429 can extend the wait while we sleep.
+    const start = tail.then(async () => {
+      if (running.size >= concurrency) await Promise.race(running);
+      for (;;) {
+        if (cooldown > now()) throw new ApiError(429, 'Provider is cooling down');
+        if (Math.max(now(),nextStart) >= deadline) throw new ApiError(503,'Provider request budget exceeded');
+        if (nextStart <= now()) break;
+        await wait(nextStart - now());
+      }
       nextStart = now() + interval;
+    });
+    const task = start.then(async () => {
       let response;
       try {
         response = await fetcher(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(Math.max(1, Math.min(timeout,deadline-now()))) });
@@ -34,8 +42,9 @@ export function transport({ fetcher = fetch, interval = 300, timeout = 6000, met
         throw new ApiError(502, 'Provider connection failed');
       }
     });
-    tail = task.catch(() => {});
-    try { return await task; } finally { pending--; }
+    const done = task.catch(() => {});
+    tail = start.then(() => { running.add(done); }, () => {});
+    try { return await task; } finally { running.delete(done); pending--; }
   }
   let cooldown = 0;
   return (url, options = {}) => timed(metric, async () => {

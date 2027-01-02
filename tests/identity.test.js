@@ -56,6 +56,8 @@ test('conflicting Steam edition evidence leaves a moderation record and blocks a
   assert.notEqual((await catalog.ingest(a)).id,(await catalog.ingest(b)).id);
   assert.deepEqual((await catalog.verifiedArtGame(a.id)).externalIds.steam,[]);
   assert.deepEqual((await catalog.verifiedArtGame(b.id)).externalIds.steam,[]);
+  assert.equal((await catalog.verifiedArtGame(a.id)).allowArtSearch,false);
+  assert.equal((await catalog.verifiedArtGame(b.id)).allowArtSearch,false);
 });
 test('parent, remake, edition and expansion references survive normalization',()=>{
   const g=fromIgdb({id:70,name:'Fixture',parent_game:1,remakes:[2],expanded_games:[3],expansions:[4]});
@@ -100,4 +102,10 @@ test('overlapping archive loads share pending resolve requests with same-origin 
   assert.deepEqual(calls,['11,12','13']);
   await resolveIds(['12']);
   assert.equal(calls.at(-1),'12');
+});
+
+test('a review keeps its discussion address when its game gets a canonical ID', () => {
+  const reviews=archiveView({'875123':{id:'review-original',rating:4.5}},false,'reviews');
+  assert.equal(reviews.cp_rawg_875123.reviewDocId,'875123');
+  assert.equal(reviews.cp_rawg_875123.id,'review-original');
 });

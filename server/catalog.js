@@ -71,7 +71,9 @@ export function catalogue(store, levels=thresholds, clock=Date.now) {
       const otherIds=unique(mappings.filter(m=>m && !m.disputed && m.id!==game.id).map(m=>m.id));
       const owners=await lookupMany(store,otherIds);
       const verified=new Set([game.id,...otherIds.filter((_,i)=>owners[i]?.id===game.id)]);
-      return {...game,externalIds:{...game.externalIds,steam:steam.filter((_,i)=>{
+      // A disputed or unverified Steam mapping must not be bypassed by title search.
+      const allowArtSearch = !steam.length && game.sources.some(source => source === 'igdb' || source === 'rawg');
+      return {...game,allowArtSearch,externalIds:{...game.externalIds,steam:steam.filter((_,i)=>{
         const mapping=mappings[i];
         return mapping && !mapping.disputed && verified.has(mapping.id);
       })}};

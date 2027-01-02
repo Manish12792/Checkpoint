@@ -60,21 +60,17 @@ export default function Navbar({
     ));
   }
 
-  const [isLightMode, setIsLightMode] = useState(false);
-
-  useEffect(() => {
-    setIsLightMode(document.documentElement.classList.contains('light-theme'));
-  }, []);
+  const [isLightMode, setIsLightMode] = useState(() => document.documentElement.classList.contains('light-theme'));
 
   const toggleTheme = () => {
-    if (isLightMode) {
-      document.documentElement.classList.remove('light-theme');
-      setIsLightMode(false);
-      localStorage.setItem('cp_theme', 'dark');
-    } else {
-      document.documentElement.classList.add('light-theme');
-      setIsLightMode(true);
-      localStorage.setItem('cp_theme', 'light');
+    const light = !isLightMode;
+    document.documentElement.classList.toggle('light-theme', light);
+    setIsLightMode(light);
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--header').trim();
+    try {
+      localStorage.setItem('cp_theme', light ? 'light' : 'dark');
+    } catch {
+      // The current tab can still switch themes when storage is unavailable.
     }
   };
 
@@ -158,7 +154,7 @@ export default function Navbar({
         {/* Brand & Search Cluster */}
         <div className="stitch-nav-left">
           {/* Brand Logo */}
-          <Link to="/" className="stitch-brand-logo" id="nav-logo" title="Checkpoint">
+          <Link to="/" className="stitch-brand-logo" id="nav-logo" title="Checkpoint" aria-label="Checkpoint home">
             <CheckpointLogo />
           </Link>
 

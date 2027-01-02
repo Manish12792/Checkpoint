@@ -1,100 +1,97 @@
-import { useEffect, useRef, useState } from 'react';
-import { X, AlertTriangle } from 'lucide-react';
+﻿import GamePoster from './GamePoster';
+import {useEffect,useRef,useState} from 'react';
+import {collection,getDocs,limit,query,where} from 'firebase/firestore';
+import {X} from 'lucide-react';
+import {db} from '../config/firebase';
 import StarRating from './StarRating';
 import './ReviewModal.css';
 
-export default function ReviewModal({ game, existingReview, userRating = 0, onSubmit, onClose }) {
-  const [rating, setRating] = useState(existingReview?.rating || userRating || 0);
-  const [text, setText] = useState(existingReview?.text || '');
-  const [spoiler, setSpoiler] = useState(existingReview?.spoiler || false);
+export default function ReviewModal({game,uid,existingReview,userRating,playedBefore,editing,onSubmit,onClose}) {
+  const dialog = useRef(null);
+  const saving = useRef(false);
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState('');
+  const [previous,setPrevious] = useState(null);
+  const [known,setKnown] = useState(playedBefore);
+  const [rating,setRating] = useState(userRating || existingReview?.rating || 0);
+  const [text,setText] = useState(editing ? existingReview.text : '');
+  const [spoiler,setSpoiler] = useState(editing && !!(existingReview.spoiler || existingReview.containsSpoilers));
 
-  const dialogRef = useRef(null);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  useEffect(()=>{
+    const node=dialog.current;
+    node.showModal();
+    return ()=>node.close();
+  },[]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (rating === 0) return;
+  useEffect(()=>{
+    if (editing || playedBefore) return;
+    let active=true;
+    getDocs(query(collection(db,'users',uid,'playLogs'),where('gameId','==',game.id),limit(1)))
+      .then(snapshot=>{if (active && !snapshot.empty) setKnown(true);}).catch(()=>{});
+    return ()=>{active=false;};
+  },[editing,playedBefore,uid,game.id]);
 
-    onSubmit({
-      gameName: game.name,
-      gameImage: game.background_image,
-      rating,
-      text,
-      spoiler,
-    });
-    onClose();
-  };
+  async function save(event) {
+    event.preventDefault();
+    if (saving.current) return;
+    saving.current=true;
+    setBusy(true);
+    setError('');
+    const comment=text.trim();
+    try {
+      await onSubmit(game,{editing,previous:previous ?? known,rating,text:comment,spoiler:!!comment && spoiler});
+      onClose(true);
+    } catch {
+      saving.current=false;
+      setBusy(false);
+      setError('Could not save. Your changes are still here. Please try again.');
+    }
+  }
 
-  return (
-    <dialog ref={dialogRef} className="review-modal" aria-labelledby="review-editor-title" onCancel={onClose} onClick={e=>{if (e.target===e.currentTarget) onClose();}}>
-      <div className="review-modal-body">
-        {/* Header */}
-        <div className="review-modal-header">
-          <div className="review-modal-game">
-            {game.background_image && (
-              <img src={game.background_image} alt="" className="review-modal-game-img" />
-            )}
-            <div>
-              <h3 id="review-editor-title" className="review-modal-title">
-                {existingReview ? 'Edit Review' : 'Write a Review'}
-              </h3>
-              <p className="review-modal-game-name">{game.name}</p>
-            </div>
+  return <dialog ref={dialog} className="review-modal" aria-labelledby="review-editor-title"
+    onCancel={event=>{event.preventDefault(); if (!busy) onClose();}}>
+    <div className="review-modal-body">
+      <header className="review-modal-header">
+        <div className="review-modal-game">
+          <GamePoster game={game} alt="" className="review-modal-game-img"/>
+          <div>
+            <h2 id="review-editor-title" className="review-modal-title">{editing ? 'Edit review' : 'Log a play'}</h2>
+            <p className="review-modal-game-name">{game.name}</p>
           </div>
-          <button aria-label="Close review editor" className="review-modal-close" onClick={onClose}>
-            <X size={20} />
-          </button>
         </div>
-
-        <form onSubmit={handleSubmit}>
-          {/* Rating */}
+        <button type="button" disabled={busy} aria-label="Close" className="review-modal-close" onClick={()=>onClose()}><X size={20}/></button>
+      </header>
+      <form onSubmit={save}>
+        <fieldset disabled={busy}>
+          {!editing && <label className="review-modal-spoiler">
+            <input type="checkbox" checked={previous ?? known} onChange={event=>setPrevious(event.target.checked)}/>
+            Previously played
+          </label>}
           <div className="review-modal-section">
-            <label className="review-modal-label">Your Rating *</label>
-            <StarRating value={rating} onChange={setRating} size="lg" />
+            <span className="review-modal-label">Rating (optional)</span>
+            <StarRating value={rating} onChange={setRating} size="lg"/>
           </div>
-
-          {/* Review text */}
           <div className="review-modal-section">
-            <label htmlFor="review-text" className="review-modal-label">Your Review</label>
-            <textarea maxLength={4000} id="review-text" autoFocus
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Add a review"
-              className="review-modal-textarea"
-              rows={5}
-            />
+            <label htmlFor="review-text" className="review-modal-label">{editing ? 'Review' : 'Comment (optional)'}</label>
+            <textarea id="review-text" className="review-modal-textarea" rows={4} maxLength={4000}
+              value={text} placeholder="What did you think?" onChange={event=>setText(event.target.value)}/>
+            {!editing && <p className="review-modal-game-name">{existingReview
+              ? 'A comment updates your public review. Leave it blank to keep your current review.'
+              : 'Your comment will appear as a public review.'}</p>}
           </div>
-
-          {/* Spoiler toggle */}
           <label className="review-modal-spoiler">
-            <input
-              type="checkbox"
-              checked={spoiler}
-              onChange={(e) => setSpoiler(e.target.checked)}
-            />
-            <AlertTriangle size={14} />
-            <span>Contains spoilers</span>
+            <input type="checkbox" checked={spoiler} onChange={event=>setSpoiler(event.target.checked)}/>
+            Contains spoilers
           </label>
-
-          {/* Actions */}
+          {error && <p role="alert">{error}</p>}
           <div className="review-modal-actions">
-            <button type="button" className="btn btn--secondary" onClick={onClose}>
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="btn btn--primary"
-              disabled={rating === 0}
-            >
-              {existingReview ? 'Update Review' : 'Save Review'}
+            <button type="button" className="btn btn--secondary" onClick={()=>onClose()}>Cancel</button>
+            <button type="submit" className="btn btn--primary" disabled={busy || (editing && !text.trim() && !rating)}>
+              {busy ? 'Saving…' : editing ? 'Save changes' : 'Save play'}
             </button>
           </div>
-        </form>
-      </div>
-    </dialog>
-  );
+        </fieldset>
+      </form>
+    </div>
+  </dialog>;
 }

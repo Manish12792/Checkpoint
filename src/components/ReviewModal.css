@@ -134,3 +134,28 @@
 
 .review-modal::backdrop { background: color-mix(in srgb, var(--ink) 70%, transparent); }
 .review-modal-body { padding: clamp(1rem, 4vw, 2rem); }
+
+.review-modal fieldset { border: 0; min-width: 0; padding: 0; }
+.review-modal-game-name { overflow-wrap: anywhere; }
+.review-modal-textarea:focus-visible { outline: 2px solid var(--text-accent); }
+.review-copy { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: .55rem; }
+.review-warning {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding: .65rem .8rem;
+  margin-block: .6rem;
+  background: var(--surface-base);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: .82rem;
+}
+.review-warning button {
+  color: var(--text-accent);
+  font-weight: 650;
+  margin-left: auto;
+  padding-block: .3rem;
+}
+.review-warning button:hover { text-decoration: underline; }

@@ -1,11 +1,13 @@
+import ReviewText from '../components/ReviewText';
+import ReviewActions from '../components/ReviewActions';
+import GamePoster from '../components/GamePoster';
 import { ProfileHeader, ProfileTabs } from '../components/ProfileHeader';
 import {PlayHistory} from '../components/PlayHistory';
 import { GameLists } from '../components/GameLists';
 import { completedGameRating, formatRating } from '../utils/rating.js';
 import { useState, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ImageOff, Star, StarHalf, Heart, TriangleAlert, BookOpen } from 'lucide-react';
-import GameImage from '../components/GameImage';
+import { ArrowRight, Star, StarHalf, Heart, BookOpen } from 'lucide-react';
 import GameCard from '../components/GameCard';
 import StarRating from '../components/StarRating';
 import TopFiveShowcase from '../components/TopFiveShowcase';
@@ -150,7 +152,7 @@ export default function Profile({
           icon: BookOpen,
           label: 'Reviewed',
           score: r.rating,
-          detailText: r.text || '',
+          review: r,
           gameId: r.gameId,
           gameName: r.gameName,
           gameImage: r.gameImage,
@@ -169,7 +171,6 @@ export default function Profile({
             icon: Star,
             label: 'Rated',
             score: r.rating,
-            detailText: '',
             gameId: r.gameId,
             gameName: r.gameName,
             gameImage: r.gameImage,
@@ -187,7 +188,6 @@ export default function Profile({
           type: 'like',
           icon: Heart,
           label: 'Liked',
-          detailText: '',
           gameId: l.gameId,
           gameName: l.gameName,
           gameImage: l.gameImage,
@@ -207,7 +207,7 @@ export default function Profile({
         <div className="container stitch-profile-empty">
           <h3 className="text-2xl text-pure-white">{searchParams.get('tab') === 'reviews' ? 'Your Reviews' : searchParams.get('tab') === 'playlist' ? 'Your Playlist' : 'Your Profile'}</h3>
           <p className="text-xs text-slate-gray max-w-sm mt-2">
-            Sign in to track games, save your playlist, and write reviews.
+            Sign in to track games, save your playlist, and log plays.
           </p>
           <Link to="/onboarding" className="btn btn--primary mt-4">
             Sign In / Create Account
@@ -272,6 +272,8 @@ export default function Profile({
                 <TopFiveShowcase
                   user={user}
                   topGames={topGames}
+                  ratings={ratings}
+                  reviews={reviews}
                   onSetTopGame={setTopGame}
                   onRemoveTopGame={removeTopGame}
                   libraryGames={libraryGames}
@@ -337,7 +339,7 @@ export default function Profile({
                     {recentActivities.slice(0, 4).map(activity => (
                       <Link key={activity.id} to={activity.gameId ? '/game/' + activity.gameId : '?tab=activity'}
                         className="activity-preview-row">
-                        <GameImage src={activity.gameImage} thumbnail sizes="32px" className="activity-preview-cover" />
+                        <GamePoster game={activity} sizes="32px" className="activity-preview-cover" />
                         <span className="activity-preview-info">
                           <strong className="truncate">{activity.gameName}</strong>
                           <span>
@@ -361,7 +363,7 @@ export default function Profile({
                     </div>
                     <div className="stitch-cards-grid">
                       {playingGames.map((item) => (
-                        <GameCard
+                        <GameCard personalOnly
                           key={item.gameId}
                           game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
                           rating={completedGameRating(item.gameId, ratings, reviews)}
@@ -391,22 +393,19 @@ export default function Profile({
                   <div className="stitch-user-reviews-list space-y-4">
                     {allReviews.slice(0, 3).map((rev) => (
                       <div key={rev.id || rev.gameId} className="stitch-journal-review-entry">
-                        <GameImage src={rev.gameImage} alt="" loading="lazy" thumbnail sizes="80px" className="journal-review-cover" />
+                        <GamePoster game={rev} alt="" loading="lazy" sizes="80px" className="journal-review-cover" />
                         <div className="journal-review-content">
                           <div className="stitch-journal-review-header">
                             <Link to={`/game/${rev.gameId}`} className="text-base text-pure-white font-bold hover:text-accent">
                               {rev.gameName}
                             </Link>
-                            <StarRating value={rev.rating} readOnly size="sm" />
+                            {rev.rating > 0 && <StarRating value={Number(rev.rating)} size="sm" readOnly />}
                           </div>
-                          {rev.text && (
-                            <p className="text-xs text-on-surface leading-relaxed mt-2">
-                              "{rev.text}"
-                            </p>
-                          )}
+                          <ReviewText review={rev} className="text-xs leading-relaxed"/>
                           <div className="text-[10px] text-slate-gray mt-2">
                             Logged on {new Date(rev.createdAt).toLocaleDateString()}
                           </div>
+                          <ReviewActions review={rev} owner={user.uid} viewer={user}/>
                         </div>
                       </div>
                     ))}
@@ -419,7 +418,7 @@ export default function Profile({
                 <section className="stitch-shelf-section">
                   <div className="stitch-shelf-header">
                     <div className="stitch-shelf-title-wrap">
-                      <h2 className="stitch-shelf-title">Backlog & Playlist</h2>
+                      <h2 className="stitch-shelf-title">Playlist</h2>
                     </div>
                     <button
                       type="button"
@@ -431,7 +430,7 @@ export default function Profile({
                   </div>
                   <div className="stitch-cards-grid">
                     {playlistItems.slice(0, 4).map((item) => (
-                      <GameCard
+                      <GameCard personalOnly
                         key={item.gameId}
                         game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
                         rating={completedGameRating(item.gameId, ratings, reviews)}
@@ -467,34 +466,30 @@ export default function Profile({
               ) : (
                 <div className="stitch-activity-feed-list">
                   {recentActivities.map((act) => (
-                    <Link
-                      key={act.id}
-                      to={act.gameId ? `/game/${act.gameId}` : '#'}
-                      className="stitch-activity-msg"
-                    >
-                      <div className="stitch-activity-msg-thumb">
-                        {act.gameImage ? (
-                          <img src={act.gameImage} alt="" />
-                        ) : (
-                          <span className="stitch-activity-msg-placeholder"><ImageOff size={19} aria-hidden="true" /></span>
-                        )}
-                      </div>
-                      <div className="stitch-activity-msg-body">
-                        <span className="stitch-activity-msg-action">
-                          <act.icon className="profile-inline-icon" size={15} aria-hidden="true" />
-                          {act.label} "{act.gameName}"
-                          {act.score > 0 && ` · ${formatRating(act.score)}/5`}
-                        </span>
-                        {act.detailText && (
-                          <span className="stitch-activity-msg-detail">
-                            "{act.detailText}"
+                    <div key={act.id}>
+                      <Link
+                        to={act.gameId ? `/game/${act.gameId}` : '#'}
+                        className="stitch-activity-msg"
+                      >
+                        <div className="stitch-activity-msg-thumb">
+                          <GamePoster game={act} alt={act.gameName} />
+                        </div>
+                        <div className="stitch-activity-msg-body">
+                          <span className="stitch-activity-msg-action">
+                            <act.icon className="profile-inline-icon" size={15} aria-hidden="true" />
+                            {act.label} "{act.gameName}"
+                            {act.score > 0 && ` · ${formatRating(act.score)}/5`}
                           </span>
-                        )}
-                      </div>
-                      <span className="stitch-activity-msg-time">
-                        {formatActivityTime(act.timestamp)}
-                      </span>
-                    </Link>
+                        </div>
+                        <span className="stitch-activity-msg-time">
+                          {formatActivityTime(act.timestamp)}
+                        </span>
+                      </Link>
+                      {act.review && <div className="activity-review">
+                        <ReviewText review={act.review}/>
+                        <ReviewActions review={act.review} owner={user.uid} viewer={user}/>
+                      </div>}
+                    </div>
                   ))}
                 </div>
               )}
@@ -508,35 +503,27 @@ export default function Profile({
                 <div className="stitch-empty-tab-box">
                   <p className="text-xs text-slate-gray">You haven't written any game reviews yet.</p>
                   <Link to="/discover" className="text-accent text-xs font-bold hover:underline mt-2">
-                    Browse games to review
+                    Find a game to log
                   </Link>
                 </div>
               ) : (
                 allReviews.map((rev) => (
                   <div key={rev.id || rev.gameId} className="stitch-journal-review-entry">
-                    <GameImage src={rev.gameImage} alt="" loading="lazy" thumbnail sizes="80px" className="journal-review-cover" />
+                    <GamePoster game={rev} alt="" loading="lazy" sizes="80px" className="journal-review-cover" />
                     <div className="journal-review-content">
                       <div className="flex items-center justify-between border-b border-surface-border pb-2">
                         <Link to={`/game/${rev.gameId}`} className="text-lg text-pure-white font-bold hover:text-accent">
                           {rev.gameName}
                         </Link>
                         <div className="flex items-center gap-3">
-                          <StarRating value={rev.rating} readOnly size="sm" />
+                          {rev.rating > 0 && <StarRating value={Number(rev.rating)} size="sm" readOnly />}
                           <span className="text-slate-gray text-xs">
                             {new Date(rev.createdAt).toLocaleDateString()}
                           </span>
                         </div>
                       </div>
-                      {rev.spoiler && (
-                        <div className="stitch-spoiler-tag text-[10px] text-accent mt-2">
-                          <TriangleAlert className="profile-inline-icon" size={15} aria-hidden="true" /> Contains Story Spoilers
-                        </div>
-                      )}
-                      {rev.text && (
-                        <p className="text-sm text-on-surface leading-relaxed my-3">
-                          "{rev.text}"
-                        </p>
-                      )}
+                      <ReviewText review={rev} className="text-sm leading-relaxed"/>
+                      <ReviewActions review={rev} owner={user.uid} viewer={user}/>
                       <div className="flex justify-end">
                         <Link to={`/game/${rev.gameId}`} className="text-accent text-xs font-bold hover:underline">
                           View Game Page
@@ -554,7 +541,7 @@ export default function Profile({
             <div className="stitch-playlist-tab">
               {playlistItems.length === 0 ? (
                 <div className="stitch-empty-tab-box">
-                  <p className="text-xs text-slate-gray">Your playlist backlog is currently empty.</p>
+                  <p className="text-xs text-slate-gray">Your playlist is empty.</p>
                   <Link to="/discover" className="text-accent text-xs font-bold hover:underline mt-2">
                     Add games to your playlist
                   </Link>
@@ -562,7 +549,7 @@ export default function Profile({
               ) : (
                 <div className="stitch-cards-grid">
                   {playlistItems.map((item) => (
-                    <GameCard
+                    <GameCard personalOnly
                       key={item.gameId}
                       game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
                       rating={completedGameRating(item.gameId, ratings, reviews)}
@@ -584,7 +571,7 @@ export default function Profile({
               ) : (
                 <div className="stitch-cards-grid">
                   {likedGames.map((item) => (
-                    <GameCard
+                    <GameCard personalOnly
                       key={item.gameId}
                       game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
                       rating={completedGameRating(item.gameId, ratings, reviews)}
@@ -606,7 +593,7 @@ export default function Profile({
               ) : (
                 <div className="stitch-cards-grid">
                   {playingGames.map((item) => (
-                    <GameCard
+                    <GameCard personalOnly
                       key={item.gameId}
                       game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
                       rating={completedGameRating(item.gameId, ratings, reviews)}
@@ -628,7 +615,7 @@ export default function Profile({
               ) : (
                 <div className="stitch-cards-grid">
                   {playedGames.map((item) => (
-                    <GameCard
+                    <GameCard personalOnly
                       key={item.gameId}
                       game={{ id: item.gameId, name: item.gameName, background_image: item.gameImage }}
                       rating={completedGameRating(item.gameId, ratings, reviews)}
@@ -640,7 +627,7 @@ export default function Profile({
             </div>
           )}
         </div>
-        {user?.uid && <PlayHistory key={'history/'+ user.uid} uid={user.uid} />}
+        {activeTab === 'activity' && user?.uid && <PlayHistory key={'history/'+ user.uid} uid={user.uid} />}
         {user?.uid && <GameLists key={'lists/'+ user.uid} uid={user.uid} />}
       </main>
     </div>

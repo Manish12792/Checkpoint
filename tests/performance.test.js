@@ -8,6 +8,20 @@ import { getCommunity,getPoster,searchGames } from '../src/api/games.js';
 import { memoryStore,pair } from './fixtures.js';
 
 const options=listOptions(new URLSearchParams({q:'fixture'}));
+test('an expired home shelf paints from stored IDs before the provider finishes',async()=>{
+  const gate=Promise.withResolvers(),saved=Promise.withResolvers();
+  const [game]=pair('Example',2000);
+  const cat={
+    searchCache:async()=>({until:0,load:async()=>({games:[game]})}),
+    ingest:async row=>row,cacheSearch:async()=>saved.resolve()
+  };
+  const svc=gameService(cat,{igdb:{list:()=>gate.promise}});
+  const shelf=await svc.list(listOptions(new URLSearchParams()));
+  assert.equal(shelf.stale,true);
+  assert.equal(shelf.games[0].id,game.id);
+  gate.resolve({games:[game],more:false});
+  await saved.promise;
+});
 test('refreshing an expired page reads old rows only during a recoverable outage',async()=>{
   let now=100000, down=false, batches=0;
   const store=memoryStore();
@@ -76,7 +90,8 @@ test('a completed counterpart miss survives cold instances and gets checked agai
 
 test('CDN headers are restricted to complete anonymous catalogue responses',async()=>{
   const [game]=pair('Fixture',2000);
-  const service={list:async opts=>({games:[game],partial:opts.page===2}),detail:async()=>game};
+  const service={list:async opts=>({games:[game],partial:opts.page===2}),detail:async()=>game,
+    artwork:async (_,kind)=>({assets:{},partial:kind==='fallback'})};
   const run=handler({service,status:{},catalog:{}});
   async function call(path,headers={}) {
     const res={setHeader(k,v){this[k]=v;},end(body){this.body=JSON.parse(body);}};
@@ -89,6 +104,10 @@ test('CDN headers are restricted to complete anonymous catalogue responses',asyn
   assert.equal('relationships' in cards.body.games[0],false);
   assert.match(cards['Server-Timing'],/^total;dur=[0-9.]+$/);
   assert.ok((await call('games')).body.games[0].relationships);
+  const artPath='games/'+game.id+'/artwork';
+  assert.equal((await call(artPath+'?kind=hero'))['Cache-Control'],'private, max-age=1800');
+  assert.equal((await call(artPath+'?kind=fallback'))['Cache-Control'],'no-store');
+  assert.equal((await call(artPath,{authorization:'Bearer fixture'}))['Cache-Control'],'no-store');
   for (const [path,headers] of [
     ['games?q=private'],['games?page=2'],['games',{cookie:'fixture'}],
     ['games/'+game.id,{authorization:'Bearer fixture'}],['games/'+game.id+'/community'],

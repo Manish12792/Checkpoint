@@ -1,16 +1,27 @@
+import ReviewText from '../components/ReviewText';
+import ReviewActions from '../components/ReviewActions';
+import GamePoster from '../components/GamePoster';
 import { ProfileHeader, ProfileTabs } from '../components/ProfileHeader';
 import {PlayHistory} from '../components/PlayHistory';
 import { GameLists } from '../components/GameLists';
 import { completedGameRating, formatRating } from '../utils/rating.js';
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ImageOff, EyeOff, BookmarkPlus,
+import { BookmarkPlus,
   Star,
-  Check, ArrowLeft, UserPlus, UserCheck
+  Bookmark, ArrowLeft, UserPlus, UserCheck
 } from 'lucide-react';
-import { getArchivistProfileAndArchive } from '../api/friends';
+import { watchProfile } from '../api/friends';
 import StarRating from '../components/StarRating';
 import './UserProfile.css';
+
+function ProfileScore({game,profile}) {
+  const rating=completedGameRating(game.gameId,profile.ratings,profile.reviews);
+  if (!rating) return null;
+  return <span className="profile-game-score" aria-label={profile.username+"'s rating: "+rating+" out of 5"}>
+    <Star size={13} fill="currentColor" aria-hidden="true"/> {formatRating(rating)}
+  </span>;
+}
 
 export default function UserProfile({
   currentUser,
@@ -26,24 +37,13 @@ export default function UserProfile({
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [followingState, setFollowingState] = useState(false);
-  const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
   useEffect(() => {
-    let active=true;
-    async function loadData() {
-      setLoading(true);
-      try {
-        const data = await getArchivistProfileAndArchive(uid);
-        if (active) setProfile(data);
-      } catch (err) {
-        if (active) setProfile(null);
-        console.error("Failed to load user profile:", err);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    loadData();
-    return ()=>{active=false;};
+    setLoading(true);
+    return watchProfile(uid, data => {
+      setProfile(data);
+      setLoading(false);
+    });
   }, [uid]);
 
   useEffect(() => {
@@ -57,10 +57,6 @@ export default function UserProfile({
     if (!profile) return;
     const nowFollowing = await toggleFollow(profile);
     setFollowingState(nowFollowing);
-  };
-
-  const toggleSpoiler = (id) => {
-    setRevealedSpoilers(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
   const reviewsList = useMemo(() => {
@@ -87,7 +83,9 @@ export default function UserProfile({
 
   const topGamesList = useMemo(() => {
     if (!profile?.topGames) return [];
-    return Object.values(profile.topGames).sort((a, b) => a.slot - b.slot);
+    return Object.values(profile.topGames).sort((a, b) => a.slot - b.slot).map(game => ({
+      ...game, rating: completedGameRating(game.gameId, profile.ratings, profile.reviews)
+    }));
   }, [profile]);
 
   if (loading) {
@@ -182,11 +180,7 @@ export default function UserProfile({
                       className="stitch-friend-top5-card group"
                     >
                       <div className="stitch-top5-poster">
-                        {item.gameImage ? (
-                          <img src={item.gameImage} alt={item.gameName} />
-                        ) : (
-                          <div className="stitch-top5-fallback"><ImageOff size={18} aria-hidden="true" /></div>
-                        )}
+                        <GamePoster game={item} alt={item.gameName} />
                         <span className="stitch-top5-rank-badge">
                           #{index + 1}
                         </span>
@@ -225,18 +219,14 @@ export default function UserProfile({
                   {playingList.map((g) => (
                     <div key={g.gameId} className="stitch-playing-card">
                       <div className="stitch-playing-thumb">
-                        {g.gameImage ? (
-                          <img src={g.gameImage} alt={g.gameName} />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center"><ImageOff size={18} aria-hidden="true" /></div>
-                        )}
+                        <GamePoster game={g} alt={g.gameName} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <Link to={`/game/${g.gameId}`} className="font-bold text-pure-white hover:text-accent truncate block">
                           {g.gameName}
                         </Link>
                         <span className="text-[11px] text-slate-gray">
-                          Session in progress
+                          <ProfileScore game={g} profile={profile}/> Session in progress
                         </span>
                       </div>
                       <Link to={`/game/${g.gameId}`} className="stitch-card-link-btn">
@@ -269,25 +259,20 @@ export default function UserProfile({
                   {reviewsList.slice(0, 3).map((r) => (
                     <div key={r.id || r.gameId} className="stitch-friend-review-card">
                       <div className="stitch-friend-review-poster">
-                        {r.gameImage ? (
-                          <img src={r.gameImage} alt={r.gameName} />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center"><ImageOff size={18} aria-hidden="true" /></div>
-                        )}
+                        <GamePoster game={r} alt={r.gameName} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
                           <Link to={`/game/${r.gameId}`} className="font-bold text-pure-white hover:text-accent">
                             {r.gameName}
                           </Link>
-                          <StarRating value={r.rating || 0} size="sm" readOnly />
+                          {r.rating > 0 && <StarRating value={Number(r.rating)} size="sm" readOnly />}
                         </div>
-                        <p className="text-xs text-slate-gray line-clamp-2 mt-1">
-                          {r.text}
-                        </p>
+                        <ReviewText review={r} className="text-xs text-slate-gray line-clamp-2"/>
                         <div className="text-[10px] text-slate-gray mt-2">
                           Logged on {new Date(r.createdAt || Date.now()).toLocaleDateString()}
                         </div>
+                        <ReviewActions review={r} owner={profile.uid} viewer={currentUser} onRequireAuth={onRequireAuth}/>
                       </div>
                     </div>
                   ))}
@@ -301,10 +286,7 @@ export default function UserProfile({
         {activeTab === 'activity' && (
           <div className="stitch-friend-section-box">
             <div className="stitch-section-heading">
-              <h2 className="text-lg font-bold text-pure-white">
-                Archival Activity Timeline
-              </h2>
-              <span className="text-xs text-slate-gray">CHRONOLOGICAL FEED</span>
+              <h2>Activity</h2>
             </div>
 
             {profile.activities && profile.activities.length > 0 ? (
@@ -313,36 +295,19 @@ export default function UserProfile({
                   <div key={act.id} className="stitch-timeline-item">
                     <div className="stitch-timeline-dot"></div>
                     <div className="stitch-timeline-card">
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className={`stitch-activity-badge ${
-                            act.type === 'review' ? 'stitch-activity-badge--review' :
-                            act.type === 'status' ? 'stitch-activity-badge--status' :
-                            'stitch-activity-badge--playlist'
-                          }`}>
+                      <GamePoster game={act} sizes="36px" alt="" className="timeline-cover" />
+                      <div className="timeline-content">
+                        <div className="timeline-meta">
+                          <span className={`stitch-activity-badge stitch-activity-badge--${act.type}`}>
                             {act.title}
                           </span>
+                          <span>{new Date(act.timestamp).toLocaleDateString()}</span>
                         </div>
-                        <span className="text-[11px] text-slate-gray">
-                          {new Date(act.timestamp).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        {act.gameImage && (
-                          <div className="w-12 h-12 rounded overflow-hidden flex-shrink-0 bg-surface-card">
-                            <img src={act.gameImage} alt={act.gameName} className="w-full h-full object-cover" />
-                          </div>
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <Link to={`/game/${act.gameId}`} className="text-sm font-bold text-pure-white hover:text-accent block truncate">
-                            {act.gameName}
-                          </Link>
-                          {act.text && (
-                            <p className="text-xs text-slate-gray mt-1 line-clamp-2">
-                              &ldquo;{act.text}&rdquo;
-                            </p>
-                          )}
-                        </div>
+                        <Link to={`/game/${act.gameId}`} className="text-sm font-bold text-pure-white hover:text-accent">
+                          {act.gameName}
+                        </Link>
+                        <ReviewText review={act} className="text-xs text-slate-gray line-clamp-2"/>
+                        {act.type==='review' && <ReviewActions review={act} owner={profile.uid} viewer={currentUser} onRequireAuth={onRequireAuth}/>}
                       </div>
                     </div>
                   </div>
@@ -370,37 +335,18 @@ export default function UserProfile({
                 {reviewsList.map((r) => (
                   <div key={r.id || r.gameId} className="stitch-critique-full-card">
                     <div className="stitch-critique-poster">
-                      {r.gameImage ? (
-                        <img src={r.gameImage} alt={r.gameName} />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center"><ImageOff size={18} aria-hidden="true" /></div>
-                      )}
+                      <GamePoster game={r} alt={r.gameName} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
                         <Link to={`/game/${r.gameId}`} className="text-base font-bold text-pure-white hover:text-accent">
                           {r.gameName}
                         </Link>
-                        <div className="flex items-center gap-2">
-                          <StarRating value={r.rating || 0} size="sm" readOnly />
-                          <span className="text-amber-rating font-bold text-xs">{formatRating(r.rating)}<Star size={13} className="text-amber-rating" fill="currentColor" /></span>
-                        </div>
+                        {r.rating > 0 && <StarRating value={Number(r.rating)} size="sm" readOnly />}
                       </div>
 
-                      {r.containsSpoilers && !revealedSpoilers[r.id || r.gameId] ? (
-                        <div
-                          className="stitch-spoiler-banner cursor-pointer"
-                          onClick={() => toggleSpoiler(r.id || r.gameId)}
-                        >
-                          <EyeOff size={16} />
-                          <span>Review contains spoilers. Click to reveal critique.</span>
-                        </div>
-                      ) : (
-                        <p className="text-xs text-pure-white/90 leading-relaxed whitespace-pre-wrap">
-                          {r.text}
-                        </p>
-                      )}
-
+                      <ReviewText review={r} className="text-xs leading-relaxed"/>
+                      <ReviewActions review={r} owner={profile.uid} viewer={currentUser} onRequireAuth={onRequireAuth}/>
                       <div className="flex items-center justify-between text-[10px] text-slate-gray mt-4 pt-3 border-t border-surface-border">
                         <span>Logged on {new Date(r.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
                         <Link to={`/game/${r.gameId}`} className="text-accent hover:underline">
@@ -424,7 +370,7 @@ export default function UserProfile({
           <div className="stitch-friend-section-box">
             <div className="stitch-section-heading">
               <h2 className="text-lg font-bold text-pure-white">
-                Playlist & Queued Backlog ({playlistList.length})
+                Playlist ({playlistList.length})
               </h2>
             </div>
 
@@ -436,22 +382,20 @@ export default function UserProfile({
                   return (
                     <div key={item.gameId} className="stitch-playlist-item-card">
                       <div className="stitch-playlist-thumb">
-                        {item.gameImage ? (
-                          <img src={item.gameImage} alt={item.gameName} />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center"><ImageOff size={18} aria-hidden="true" /></div>
-                        )}
+                        <GamePoster game={item} alt={item.gameName} />
                       </div>
                       <div className="stitch-playlist-caption">
                         <Link to={`/game/${item.gameId}`} className="font-bold text-pure-white text-sm hover:text-accent block truncate">
                           {item.gameName}
                         </Link>
                         <div className="text-[10px] text-slate-gray mt-1">
-                          Added {new Date(item.addedAt || Date.now()).toLocaleDateString()}
+                          <ProfileScore game={item} profile={profile}/> Added {new Date(item.addedAt || Date.now()).toLocaleDateString()}
                         </div>
                         <button
                           type="button"
                           className={`stitch-playlist-sync-btn mt-3 ${inMyPlaylist ? 'stitch-playlist-sync-btn--active' : ''}`}
+                          aria-label={inMyPlaylist ? 'In your playlist' : 'Add to my playlist'}
+                          aria-disabled={inMyPlaylist}
                           onClick={() => {
                             if (inMyPlaylist) return;
                             if (onRequireAuth && !onRequireAuth()) return;
@@ -463,8 +407,7 @@ export default function UserProfile({
                             }
                           }}
                         >
-                          {inMyPlaylist ? <Check size={14} /> : <BookmarkPlus size={14} />}
-                          <span>{inMyPlaylist ? 'In Your Playlist' : 'Add to My Playlist'}</span>
+                          {inMyPlaylist ? <Bookmark size={16} fill="currentColor" /> : <><BookmarkPlus size={14} /> Add to My Playlist</>}
                         </button>
                       </div>
                     </div>
@@ -493,12 +436,13 @@ export default function UserProfile({
                   {playingList.map((g) => (
                     <div key={g.gameId} className="stitch-playing-card">
                       <div className="stitch-playing-thumb">
-                        {g.gameImage ? <img src={g.gameImage} alt={g.gameName} /> : <div><ImageOff size={18} aria-hidden="true" /></div>}
+                        <GamePoster game={g} alt={g.gameName} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <Link to={`/game/${g.gameId}`} className="font-bold text-pure-white hover:text-accent truncate block">
                           {g.gameName}
                         </Link>
+                        <ProfileScore game={g} profile={profile}/>
                         <span className="text-[10px] text-status-playing font-bold">STATUS: PLAYING</span>
                       </div>
                       <Link to={`/game/${g.gameId}`} className="stitch-card-link-btn">
@@ -522,7 +466,7 @@ export default function UserProfile({
                   {playedList.map((g) => (
                     <div key={g.gameId} className="stitch-playing-card">
                       <div className="stitch-playing-thumb">
-                        {g.gameImage ? <img src={g.gameImage} alt={g.gameName} /> : <div><ImageOff size={18} aria-hidden="true" /></div>}
+                        <GamePoster game={g} alt={g.gameName} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <Link to={`/game/${g.gameId}`} className="font-bold text-pure-white hover:text-accent truncate block">
@@ -545,7 +489,7 @@ export default function UserProfile({
             </div>
           </div>
         )}
-        {currentUser?.uid && profile?.uid && <PlayHistory key={'history/'+ profile.uid} uid={profile.uid} />}
+        {activeTab === 'activity' && currentUser?.uid && profile?.uid && <PlayHistory key={'history/'+ profile.uid} uid={profile.uid} />}
         {currentUser?.uid && profile?.uid && <GameLists key={'lists/'+ profile.uid} uid={profile.uid} />}
       </main>
     </div>

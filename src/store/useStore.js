@@ -87,10 +87,10 @@ function useArchive(user, collection, localName = collection) {
   const [snapshot, setSnapshot] = useState(() => ({key, rows:loadLocal(key)}));
   const latest = useRef(snapshot);
   const identityVersion = useSyncExternalStore(subscribeIds, idVersion);
-  const rows = useMemo(()=>archiveView(snapshot.key === key ? snapshot.rows : {}, slots),
+  const rows = useMemo(()=>archiveView(snapshot.key === key ? snapshot.rows : {}, slots, collection),
     // archiveView also reads the external alias map identified by this version.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [snapshot,key,slots,identityVersion]);
+    [snapshot,key,slots,identityVersion,collection]);
   useEffect(() => {
     let active = true;
     const initial = {key, rows:loadLocal(key)};
@@ -119,14 +119,28 @@ function useArchive(user, collection, localName = collection) {
   }, [uid,key,collection]);
 
   function write(ref,data,batch) {
-    if (!uid || latest.current.key !== key) return;
+    if (!uid || latest.current.key !== key) {
+      if (batch?.afterCommit) throw new Error('Account changed');
+      return;
+    }
     const id = slots ? String(ref) : gameId(ref);
     const next = {...latest.current.rows};
     const matches = slots ? [id] : Object.keys(next).filter(k=>gameId(next[k].gameId ?? k) === id);
     if (data) {
       const dest = matches.includes(id) ? id : matches[0] || id;
       next[dest] = {...data,gameId:gameId(slots ? data.gameId : id)};
-      saveUserData(uid,collection,dest,next[dest],batch);
+      const entry = next[dest];
+      saveUserData(uid,collection,dest,entry,batch?.batch ?? batch);
+      if (batch?.afterCommit) {
+        batch.afterCommit.push(() => {
+          if (latest.current.key !== key) return;
+          const rows = {...latest.current.rows,[dest]:entry};
+          latest.current = {key,rows};
+          setSnapshot(latest.current);
+          saveLocal(key,rows);
+        });
+        return;
+      }
     } else for (const k of matches) {
       delete next[k];
       removeUserData(uid,collection,k);

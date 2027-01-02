@@ -1,16 +1,19 @@
-import { GameScore } from './CatalogScores';
-import { formatRating } from '../utils/rating.js';
+import { gameId } from '../api/gameIds';
+import { completedGameRating, formatRating } from '../utils/rating.js';
 import { filterMatureGames } from '../utils/age';
 import GamePoster from './GamePoster';
+import { protectArtworkSurface } from './artworkProtection';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Plus, Edit2, Trash2, X, Search, Check, Loader2, ImageOff } from 'lucide-react';
+import { Star, Plus, Edit2, Trash2, X, Search, Check, Loader2 } from 'lucide-react';
 import { searchGames } from '../api/games';
 import './TopFiveShowcase.css';
 
 export default function TopFiveShowcase({
   user,
   topGames = {},
+  ratings,
+  reviews,
   onSetTopGame,
   onRemoveTopGame,
   libraryGames = []
@@ -28,9 +31,9 @@ export default function TopFiveShowcase({
   const slots = useMemo(() => {
     return [0, 1, 2, 3, 4].map(idx => {
       const entry = topGames[String(idx)] || topGames[idx] || null;
-      return entry;
+      return entry && {...entry, rating:completedGameRating(entry.gameId, ratings, reviews)};
     });
-  }, [topGames]);
+  }, [topGames, ratings, reviews]);
 
   // Open modal targeted to a specific slot
   const handleOpenModal = (slotIndex = 0) => {
@@ -86,7 +89,8 @@ export default function TopFiveShowcase({
   const handleSelectGame = (game) => {
     if (!onSetTopGame) return;
 
-    onSetTopGame(activeSlot, game);
+    const personal = completedGameRating(gameId(game.gameId || game.id),ratings,reviews);
+    onSetTopGame(activeSlot, {...game,rating:personal ?? 0});
 
     const nextEmptyIndex = slots.findIndex((s, idx) => idx !== activeSlot && !s);
     if (nextEmptyIndex !== -1) {
@@ -165,23 +169,14 @@ export default function TopFiveShowcase({
                 </div>
 
                 {/* Cover Image */}
-                {game.gameImage ? (
-                  <img
-                    src={game.gameImage}
-                    alt={game.gameName}
-                    className="top-five-cover-img"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-slate-900 text-slate-600">
-                    <ImageOff size={28} />
-                  </div>
-                )}
+                <GamePoster game={game} alt={game.gameName} className="top-five-cover-img" />
 
                 {/* Scrim Overlay & Title Link */}
                 <Link
                   to={`/game/${game.gameId}`}
                   className="top-five-card-scrim text-left"
+                  onContextMenu={protectArtworkSurface}
+                  draggable={false}
                 >
                   <div className="top-five-game-title" title={game.gameName}>
                     {game.gameName}
@@ -341,6 +336,7 @@ export default function TopFiveShowcase({
                     </div>
                   ) : searchResults.length > 0 ? (
                     searchResults.map((game) => {
+                      const personal = completedGameRating(gameId(game.id),ratings,reviews);
                       const assignedIdx = getAssignedSlot(game.id);
                       const isAssigned = assignedIdx !== -1;
                       return (
@@ -352,7 +348,7 @@ export default function TopFiveShowcase({
                             <div className="top-five-game-row-title">{game.name}</div>
                             <div className="top-five-game-row-meta">
                               {game.released && <span>{new Date(game.released).getFullYear()}</span>}
-                              <GameScore game={game} />
+                              {personal && <span className="text-amber-rating"><Star size={13} fill="currentColor"/> {formatRating(personal)}</span>}
                               {game.genres?.[0]?.name && <span>· {game.genres[0].name}</span>}
                             </div>
                           </div>
@@ -401,24 +397,19 @@ export default function TopFiveShowcase({
                       const id = game.gameId || game.id;
                       const name = game.gameName || game.name;
                       const image = game.gameImage || game.background_image;
+                      const personal = completedGameRating(id,ratings,reviews);
                       const assignedIdx = getAssignedSlot(id);
                       const isAssigned = assignedIdx !== -1;
 
                       return (
                         <div key={id} className="top-five-game-row">
                           <div className="top-five-game-row-thumb">
-                            {image ? (
-                              <img src={image} alt="" />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-slate-500">
-                                <ImageOff size={20} />
-                              </div>
-                            )}
+                            <GamePoster game={game} alt="" sizes="48px" />
                           </div>
                           <div className="top-five-game-row-info">
                             <div className="top-five-game-row-title">{name}</div>
                             <div className="top-five-game-row-meta">
-                              {game.rating > 0 && <span className="text-amber-400"><Star size={13} className="text-amber-rating" fill="currentColor" /> {formatRating(game.rating)}</span>}
+                              {personal && <span className="text-amber-400"><Star size={13} className="text-amber-rating" fill="currentColor" /> {formatRating(personal)}</span>}
                               <span className="text-slate-400">From Archive</span>
                             </div>
                           </div>
